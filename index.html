@@ -91,8 +91,8 @@ function catalogHoliday(now, query) {
      обычном Safari, из-за чего тап по PDF уходил в WebApp.openLink() (==
      window.open) и меню "Поделиться" не показывалось; плюс лишний запрос к
      telegram.org, который на части сетей подвисает. Убрана целиком. -->
-<script src="photos.js?v=c8976642f7" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
-<script src="banners.js?v=46700a5af5" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
+<script src="photos.js?v=de45d3af9a" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="banners.js?v=927d2bb018" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- Шрифты Google Fonts подключены АСИНХРОННО (preload + подмена rel на
      "stylesheet" по onload), а не обычным блокирующим <link rel="stylesheet">.
      Причина: обычный <link rel="stylesheet"> — блокирующий ресурс, и любой
@@ -727,6 +727,8 @@ function catalogHoliday(now, query) {
   .item-disc-box { max-width: 380px; width: 92%; text-align: left; }
   .item-disc-name { font-size: 0.78rem; color: var(--dark); margin-bottom: 8px; }
   .item-disc-types { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+  #itemDiscountModal .item-disc-types:has(#itemDiscTypeRate:not([hidden])) { flex-wrap: wrap; }
+  #itemDiscountModal .item-disc-types:has(#itemDiscTypeRate:not([hidden])) .field-input { flex-basis: 100%; }
   .item-disc-types .field-input { flex: 1; min-width: 0; margin: 0; }
   .item-disc-type { border: 1px solid var(--light-border); background: none; border-radius: 10px; padding: 9px 12px; font-weight: 700; font-family: inherit; color: var(--dark); cursor: pointer; }
   .item-disc-type.on { background: var(--wine); color: #fff; border-color: var(--wine); }
@@ -3488,8 +3490,7 @@ function catalogHoliday(now, query) {
 .holiday-slide.ny-calm:not(.holiday-today) .ny-row{display:flex}
 .holiday-slide.ny-last .ny-clock{top:47%}
 .holiday-slide.holiday-today .holiday-greeting{display:block;inset:32% 10% auto;color:#ffe9d2;font:italic 8em/1.05 Georgia,serif;text-wrap:balance}
-.h3-mother .holiday-slide:before,.h3-mother .holiday-slide:after{content:'';position:absolute;width:21%;height:65%;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTUwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9InBldGFsIj48c3RvcCBzdG9wLWNvbG9yPSIjZjliNmFkIi8+PHN0b3Agb2Zmc2V0PSIuNjUiIHN0b3AtY29sb3I9IiNkZDg0ODciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhOTU2NjciLz48L3JhZGlhbEdyYWRpZW50PjxnIGlkPSJwZXQiPjxwYXRoIGQ9Ik0wIDQgQy0xOSAxIC0yMiAtMjAgLTEyIC0yNyBRLTYgLTMxIDAgLTI2IFE4IC0zMyAxNCAtMjUgQzIyIC0xNSAxNCAwIDAgNCIgZmlsbD0idXJsKCNwZXRhbCkiIHN0cm9rZT0iI2YyYjdhYyIgc3Ryb2tlLXdpZHRoPSIuNiIvPjwvZz48ZyBpZD0icm9zZSI+PHVzZSBocmVmPSIjcGV0Ii8+PHVzZSBocmVmPSIjcGV0IiB0cmFuc2Zvcm09InJvdGF0ZSg3MikiLz48dXNlIGhyZWY9IiNwZXQiIHRyYW5zZm9ybT0icm90YXRlKDE0NCkiLz48dXNlIGhyZWY9IiNwZXQiIHRyYW5zZm9ybT0icm90YXRlKDIxNikiLz48dXNlIGhyZWY9IiNwZXQiIHRyYW5zZm9ybT0icm90YXRlKDI4OCkiLz48Y2lyY2xlIHI9IjUiIGZpbGw9IiNlOWI4NzgiLz48Y2lyY2xlIHI9IjIiIGZpbGw9IiM4ODU5NDYiLz48L2c+PGcgaWQ9InNwcmF5Ij48cGF0aCBkPSJNLTggMTQ4IFE1MyA5NSA2NSAwIE0yNCAxMDUgUTEwIDc5IDggNjEgTTQ2IDY4IFE3MCA2MyA4OSAzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYmVhMjdiIiBzdHJva2Utd2lkdGg9IjIiLz48ZyBmaWxsPSIjOTI5OTg1Ij48cGF0aCBkPSJNMjkgMTAwIFEyMiA3MSA0NCA2MSBRNDYgODAgMjkgMTAwTTUyIDUxIFEzMiAzNiAzOSAxOSBRNTUgMzEgNTIgNTFNNjYgNTggUTc0IDM0IDk5IDMzIFE4OCA1MyA2NiA1OCIvPjwvZz48dXNlIGhyZWY9IiNyb3NlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMiA3Mykgcm90YXRlKC0xNCkiLz48dXNlIGhyZWY9IiNyb3NlIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MiAxNCkgc2NhbGUoLjYxKSIvPjx1c2UgaHJlZj0iI3Jvc2UiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE4IDEyNCkgc2NhbGUoLjY2KSByb3RhdGUoMzgpIi8+PC9nPjwvZGVmcz48dXNlIGhyZWY9IiNzcHJheSIvPjwvc3ZnPg==) center/contain no-repeat;pointer-events:none}
-.h3-mother .holiday-slide:before{bottom:0;left:-3%}.h3-mother .holiday-slide:after{top:0;right:-3%;transform:rotate(180deg)}
+html.h3-mother { --mother-bouquet: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2252%22 height=%2252%22 viewBox=%220 0 52 52%22%3E%3Cdefs%3E%3CradialGradient id=%22pk%22 cx=%22.38%22 cy=%22.32%22 r=%22.85%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffc061%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f07f1c%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b3430a%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22fire%22 cx=%22.5%22 cy=%22.6%22 r=%22.7%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff7b0%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffb300%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22halo%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffb326%22 stop-opacity=%22.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffb326%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3ClinearGradient id=%22gh%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d9d2ea%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22rose%22 cx=%22.4%22 cy=%22.35%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23fbd0dc%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ee86a6%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22rose2%22 cx=%22.4%22 cy=%22.35%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23f6a3bb%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d9507c%22/%3E%3C/radialGradient%3E%3ClinearGradient id=%22leaf%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%239cc487%22/%3E%3Cstop offset=%221%22 stop-color=%22%235f9455%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22bow%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f59ab4%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d4507a%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22rbow%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23e2413f%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a81c26%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22gold%22 cx=%22.4%22 cy=%22.35%22 r=%22.9%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff3b8%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f0c64e%22/%3E%3Cstop offset=%221%22 stop-color=%22%23c8962a%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22ghalo%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe9a0%22 stop-opacity=%22.7%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffe9a0%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22berry%22 cx=%22.35%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff7a6e%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b3161f%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M9 45Q15.5 32.5 30 16%22 fill=%22none%22 stroke=%22%236f9f5f%22 stroke-width=%221.5%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M9 45Q10.0 32.0 19 15%22 fill=%22none%22 stroke=%22%236f9f5f%22 stroke-width=%221.5%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M9 45Q19.5 38.5 38 28%22 fill=%22none%22 stroke=%22%236f9f5f%22 stroke-width=%221.5%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M9 45Q13.5 37.5 26 26%22 fill=%22none%22 stroke=%22%236f9f5f%22 stroke-width=%221.5%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22translate%2814.00 27.00%29 rotate%28-70%29 scale%280.7083%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2827.00 37.00%29 rotate%28-12%29 scale%280.6667%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2840.00 20.00%29 rotate%28-60%29 scale%280.5417%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2812.00 20.00%29 rotate%28-110%29 scale%280.4583%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2818.00 13.00%29 rotate%280%29 scale%280.6250%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cellipse cx=%2217.60%22 cy=%2212.00%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%280 17.60 12.00%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2216.53%22 cy=%2215.29%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%2836 16.53 15.29%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2213.73%22 cy=%2217.33%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%2872 13.73 17.33%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2210.27%22 cy=%2217.33%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28108 10.27 17.33%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%227.47%22 cy=%2215.29%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28144 7.47 15.29%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%226.40%22 cy=%2212.00%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28180 6.40 12.00%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%227.47%22 cy=%228.71%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28216 7.47 8.71%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2210.27%22 cy=%226.67%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28252 10.27 6.67%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2213.73%22 cy=%226.67%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28288 13.73 6.67%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2216.53%22 cy=%228.71%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28324 16.53 8.71%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223.3%22 fill=%22url%28%23gold%29%22/%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%22.9%22 fill=%22%23fff%22 fill-opacity=%22.5%22/%3E%3C/g%3E%3Cg transform=%22translate%2839.00 29.00%29 rotate%280%29 scale%280.5833%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Ccircle cx=%2212.00%22 cy=%226.80%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2216.95%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2215.06%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%228.94%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%227.05%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2213.53%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2214.47%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212.00%22 cy=%2214.60%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%229.53%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2210.47%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.3%22 fill=%22%23b83c66%22/%3E%3Cpath d=%22M10.6 12.2c.2-1.2 1.3-1.8 2.4-1.4M11.3 13.2c1 .5 2.2 0 2.5-1%22 fill=%22none%22 stroke=%22%23fbd0dc%22 stroke-width=%22.5%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2830.00 15.00%29 rotate%280%29 scale%280.8333%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Ccircle cx=%2212.00%22 cy=%226.80%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2216.95%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2215.06%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%228.94%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%227.05%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2213.53%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2214.47%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212.00%22 cy=%2214.60%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%229.53%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2210.47%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.3%22 fill=%22%23d9507c%22/%3E%3Cpath d=%22M10.6 12.2c.2-1.2 1.3-1.8 2.4-1.4M11.3 13.2c1 .5 2.2 0 2.5-1%22 fill=%22none%22 stroke=%22%23fbd0dc%22 stroke-width=%22.5%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2824.00 27.00%29 rotate%2825%29 scale%280.3750%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M12 4c3.5 2.5 4.5 7 0 12-4.5-5-3.5-9.5 0-12z%22 fill=%22url%28%23rose2%29%22/%3E%3Cpath d=%22M8 14c1 3.5 7 3.5 8 0-1.5 1.2-2.6 1.5-4 1.5s-2.5-.3-4-1.5z%22 fill=%22%236f9f5f%22/%3E%3Cpath d=%22M12 16v5%22 stroke=%22%236f9f5f%22 stroke-width=%221.4%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2810.50 41.00%29 rotate%28-35%29 scale%280.5417%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M11.2 13.4L6.6 21.5l2.6-.8 1.6 2 2-8.2z%22 fill=%22url%28%23bow%29%22/%3E%3Cpath d=%22M12.8 13.4l4.6 8.1-2.6-.8-1.6 2-2-8.2z%22 fill=%22url%28%23bow%29%22/%3E%3Cpath d=%22M12 12C8.5 5.5 2 5.6 1.8 10.6 1.6 16 8 17 12 12z%22 fill=%22url%28%23bow%29%22 stroke=%22%23b83c66%22 stroke-width=%22.4%22/%3E%3Cpath d=%22M12 12c3.5-6.5 10-6.4 10.2-1.4C22.4 16 16 17 12 12z%22 fill=%22url%28%23bow%29%22 stroke=%22%23b83c66%22 stroke-width=%22.4%22/%3E%3Cpath d=%22M4.2 10.2c1.6-1.6 4-1.2 6 1M19.8 10.2c-1.6-1.6-4-1.2-6 1%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.5%22 stroke-width=%22.6%22 stroke-linecap=%22round%22/%3E%3Crect x=%2210%22 y=%229.6%22 width=%224%22 height=%224.8%22 rx=%221.5%22 fill=%22%23b83c66%22/%3E%3C/g%3E%3C/svg%3E"); }
 .holiday-slide::before,.holiday-slide::after{content:'';position:absolute;width:21%;height:57%;background:var(--holiday-art,none) center/contain no-repeat;pointer-events:none}
 .holiday-slide::before{bottom:3%;left:1%;transform:rotate(-12deg)}
 .holiday-slide::after{top:3%;right:1%;transform:rotate(12deg)}
@@ -3570,15 +3571,16 @@ html:not(.a11y-on) .holiday-slide.holiday-today .ny-k::after {
 .h3-mother .holiday-slide::before,
 .h3-mother .holiday-slide::after {
   top: auto;
-  bottom: -8%;
-  width: 29%;
-  height: 98%;
+  bottom: 8%;
+  width: 17%;
+  height: 38%;
+  background: var(--mother-bouquet) center / contain no-repeat;
   z-index: -1;
   opacity: .94;
   filter: drop-shadow(0 4px 7px #21091675);
 }
-.h3-mother .holiday-slide::before { left: -3%; transform: rotate(-12deg); }
-.h3-mother .holiday-slide::after { right: -3%; transform: scaleX(-1) rotate(-12deg); }
+.h3-mother .holiday-slide::before { left: 5%; transform: none; }
+.h3-mother .holiday-slide::after { top: 8%; bottom: auto; right: 5%; transform: scaleX(-1); }
 .h3-mother .holiday-slide .ny-in {
   border: 1px solid #ffd9ab68;
   border-radius: 9px;
@@ -3594,7 +3596,9 @@ html:not(.a11y-on) .holiday-slide.holiday-today .ny-k::after {
 .h3-mother .holiday-slide .ny-n { font-size: 18em; }
 .h3-mother .holiday-slide .ny-w { font-size: 6.7em; }
 .h3-mother .holiday-slide .ny-clock { top: 65%; }
-.h3-mother .holiday-slide.ny-last .ny-clock { top: 44%; }
+.h3-mother .holiday-slide.ny-last:not(.holiday-today):not(.ny-calm) .ny-k { top: 25%; }
+.h3-mother .holiday-slide.ny-last .ny-clock { top: 48%; }
+.h3-mother .holiday-slide.ny-last .ny-clock b { font-size: 7.5em; }
 .h3-mother .holiday-slide .ny-clock b {
   background: #2c1028b5;
   box-shadow: inset 0 0 0 1px #ffd9ab55, 0 3px 6px #200e1e55;
@@ -4927,7 +4931,7 @@ html.h3-mother .pc-nav-h { position: relative; margin-bottom: 26px; }
 html.h3-mother .pc-nav-h::after { content: ''; position: absolute; left: 4px; right: 4px; bottom: -18px; height: 30px; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22132%22 height=%2230%22 viewBox=%220 0 132 30%22%3E%3Cdefs%3E%3CradialGradient id=%22pk%22 cx=%22.38%22 cy=%22.32%22 r=%22.85%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffc061%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f07f1c%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b3430a%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22fire%22 cx=%22.5%22 cy=%22.6%22 r=%22.7%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff7b0%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffb300%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22halo%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffb326%22 stop-opacity=%22.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffb326%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3ClinearGradient id=%22gh%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d9d2ea%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22rose%22 cx=%22.4%22 cy=%22.35%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23fbd0dc%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ee86a6%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22rose2%22 cx=%22.4%22 cy=%22.35%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23f6a3bb%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d9507c%22/%3E%3C/radialGradient%3E%3ClinearGradient id=%22leaf%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%239cc487%22/%3E%3Cstop offset=%221%22 stop-color=%22%235f9455%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22bow%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f59ab4%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d4507a%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22rbow%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23e2413f%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a81c26%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22gold%22 cx=%22.4%22 cy=%22.35%22 r=%22.9%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff3b8%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f0c64e%22/%3E%3Cstop offset=%221%22 stop-color=%22%23c8962a%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22ghalo%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe9a0%22 stop-opacity=%22.7%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffe9a0%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22berry%22 cx=%22.35%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff7a6e%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b3161f%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M0 13 Q16.5 4 33 13 T66 13 T99 13 T132 13%22 fill=%22none%22 stroke=%22%237fa66a%22 stroke-width=%221.3%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22translate%287.00 10.50%29 rotate%28-150%29 scale%280.3750%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2826.00 10.20%29 rotate%28-25%29 scale%280.3750%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2840.00 15.60%29 rotate%28150%29 scale%280.3750%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2858.00 16.00%29 rotate%2830%29 scale%280.3750%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2873.00 10.50%29 rotate%28-150%29 scale%280.3750%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2892.00 10.20%29 rotate%28-25%29 scale%280.3750%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%28106.00 15.60%29 rotate%28150%29 scale%280.3750%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%28124.00 16.00%29 rotate%2830%29 scale%280.3750%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2816.50 9.50%29 rotate%280%29 scale%280.6250%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Ccircle cx=%2212.00%22 cy=%226.80%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2216.95%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2215.06%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%228.94%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%227.05%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2213.53%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2214.47%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212.00%22 cy=%2214.60%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%229.53%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2210.47%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.3%22 fill=%22%23d9507c%22/%3E%3Cpath d=%22M10.6 12.2c.2-1.2 1.3-1.8 2.4-1.4M11.3 13.2c1 .5 2.2 0 2.5-1%22 fill=%22none%22 stroke=%22%23fbd0dc%22 stroke-width=%22.5%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2849.50 17.50%29 rotate%280%29 scale%280.5000%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cellipse cx=%2217.60%22 cy=%2212.00%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%280 17.60 12.00%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2216.53%22 cy=%2215.29%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%2836 16.53 15.29%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2213.73%22 cy=%2217.33%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%2872 13.73 17.33%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2210.27%22 cy=%2217.33%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28108 10.27 17.33%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%227.47%22 cy=%2215.29%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28144 7.47 15.29%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%226.40%22 cy=%2212.00%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28180 6.40 12.00%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%227.47%22 cy=%228.71%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28216 7.47 8.71%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2210.27%22 cy=%226.67%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28252 10.27 6.67%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2213.73%22 cy=%226.67%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28288 13.73 6.67%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2216.53%22 cy=%228.71%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28324 16.53 8.71%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223.3%22 fill=%22url%28%23gold%29%22/%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%22.9%22 fill=%22%23fff%22 fill-opacity=%22.5%22/%3E%3C/g%3E%3Cg transform=%22translate%2882.50 9.50%29 rotate%280%29 scale%280.5417%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Ccircle cx=%2212.00%22 cy=%226.80%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2216.95%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2215.06%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%228.94%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%227.05%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2213.53%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2214.47%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212.00%22 cy=%2214.60%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%229.53%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2210.47%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.3%22 fill=%22%23b83c66%22/%3E%3Cpath d=%22M10.6 12.2c.2-1.2 1.3-1.8 2.4-1.4M11.3 13.2c1 .5 2.2 0 2.5-1%22 fill=%22none%22 stroke=%22%23fbd0dc%22 stroke-width=%22.5%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%28115.50 17.50%29 rotate%280%29 scale%280.4583%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cellipse cx=%2217.60%22 cy=%2212.00%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%280 17.60 12.00%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2216.53%22 cy=%2215.29%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%2836 16.53 15.29%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2213.73%22 cy=%2217.33%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%2872 13.73 17.33%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2210.27%22 cy=%2217.33%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28108 10.27 17.33%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%227.47%22 cy=%2215.29%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28144 7.47 15.29%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%226.40%22 cy=%2212.00%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28180 6.40 12.00%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%227.47%22 cy=%228.71%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28216 7.47 8.71%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2210.27%22 cy=%226.67%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28252 10.27 6.67%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2213.73%22 cy=%226.67%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28288 13.73 6.67%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2216.53%22 cy=%228.71%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28324 16.53 8.71%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223.3%22 fill=%22url%28%23gold%29%22/%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%22.9%22 fill=%22%23fff%22 fill-opacity=%22.5%22/%3E%3C/g%3E%3Cg transform=%22translate%2833.00 20.00%29 rotate%28160%29 scale%280.3333%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M12 4c3.5 2.5 4.5 7 0 12-4.5-5-3.5-9.5 0-12z%22 fill=%22url%28%23rose2%29%22/%3E%3Cpath d=%22M8 14c1 3.5 7 3.5 8 0-1.5 1.2-2.6 1.5-4 1.5s-2.5-.3-4-1.5z%22 fill=%22%236f9f5f%22/%3E%3Cpath d=%22M12 16v5%22 stroke=%22%236f9f5f%22 stroke-width=%221.4%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2899.00 20.00%29 rotate%28200%29 scale%280.3333%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M12 4c3.5 2.5 4.5 7 0 12-4.5-5-3.5-9.5 0-12z%22 fill=%22url%28%23rose2%29%22/%3E%3Cpath d=%22M8 14c1 3.5 7 3.5 8 0-1.5 1.2-2.6 1.5-4 1.5s-2.5-.3-4-1.5z%22 fill=%22%236f9f5f%22/%3E%3Cpath d=%22M12 16v5%22 stroke=%22%236f9f5f%22 stroke-width=%221.4%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 0 / auto 100%; pointer-events: none; }
 html.h3-mother .product-card { position: relative; }
 
-html.h3-mother .product-card::after { content: ''; position: absolute; top: -17px; right: -11px; width: 56px; height: 56px; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2252%22 height=%2252%22 viewBox=%220 0 52 52%22%3E%3Cdefs%3E%3CradialGradient id=%22pk%22 cx=%22.38%22 cy=%22.32%22 r=%22.85%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffc061%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f07f1c%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b3430a%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22fire%22 cx=%22.5%22 cy=%22.6%22 r=%22.7%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff7b0%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffb300%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22halo%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffb326%22 stop-opacity=%22.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffb326%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3ClinearGradient id=%22gh%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d9d2ea%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22rose%22 cx=%22.4%22 cy=%22.35%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23fbd0dc%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ee86a6%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22rose2%22 cx=%22.4%22 cy=%22.35%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23f6a3bb%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d9507c%22/%3E%3C/radialGradient%3E%3ClinearGradient id=%22leaf%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%239cc487%22/%3E%3Cstop offset=%221%22 stop-color=%22%235f9455%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22bow%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f59ab4%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d4507a%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22rbow%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23e2413f%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a81c26%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22gold%22 cx=%22.4%22 cy=%22.35%22 r=%22.9%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff3b8%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f0c64e%22/%3E%3Cstop offset=%221%22 stop-color=%22%23c8962a%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22ghalo%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe9a0%22 stop-opacity=%22.7%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffe9a0%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22berry%22 cx=%22.35%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff7a6e%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b3161f%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M9 45Q15.5 32.5 30 16%22 fill=%22none%22 stroke=%22%236f9f5f%22 stroke-width=%221.5%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M9 45Q10.0 32.0 19 15%22 fill=%22none%22 stroke=%22%236f9f5f%22 stroke-width=%221.5%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M9 45Q19.5 38.5 38 28%22 fill=%22none%22 stroke=%22%236f9f5f%22 stroke-width=%221.5%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M9 45Q13.5 37.5 26 26%22 fill=%22none%22 stroke=%22%236f9f5f%22 stroke-width=%221.5%22 stroke-linecap=%22round%22/%3E%3Cg transform=%22translate%2814.00 27.00%29 rotate%28-70%29 scale%280.7083%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2827.00 37.00%29 rotate%28-12%29 scale%280.6667%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2840.00 20.00%29 rotate%28-60%29 scale%280.5417%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2812.00 20.00%29 rotate%28-110%29 scale%280.4583%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M2 12C7 4.5 16 4.5 22 12 16 19.5 7 19.5 2 12z%22 fill=%22url%28%23leaf%29%22/%3E%3Cpath d=%22M3 12h17%22 stroke=%22%234d7d45%22 stroke-width=%22.8%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2818.00 13.00%29 rotate%280%29 scale%280.6250%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cellipse cx=%2217.60%22 cy=%2212.00%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%280 17.60 12.00%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2216.53%22 cy=%2215.29%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%2836 16.53 15.29%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2213.73%22 cy=%2217.33%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%2872 13.73 17.33%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2210.27%22 cy=%2217.33%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28108 10.27 17.33%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%227.47%22 cy=%2215.29%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28144 7.47 15.29%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%226.40%22 cy=%2212.00%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28180 6.40 12.00%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%227.47%22 cy=%228.71%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28216 7.47 8.71%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2210.27%22 cy=%226.67%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28252 10.27 6.67%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2213.73%22 cy=%226.67%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28288 13.73 6.67%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2216.53%22 cy=%228.71%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28324 16.53 8.71%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223.3%22 fill=%22url%28%23gold%29%22/%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%22.9%22 fill=%22%23fff%22 fill-opacity=%22.5%22/%3E%3C/g%3E%3Cg transform=%22translate%2839.00 29.00%29 rotate%280%29 scale%280.5833%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Ccircle cx=%2212.00%22 cy=%226.80%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2216.95%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2215.06%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%228.94%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%227.05%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2213.53%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2214.47%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212.00%22 cy=%2214.60%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%229.53%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2210.47%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose2%29%22 stroke=%22%23b83c66%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.3%22 fill=%22%23b83c66%22/%3E%3Cpath d=%22M10.6 12.2c.2-1.2 1.3-1.8 2.4-1.4M11.3 13.2c1 .5 2.2 0 2.5-1%22 fill=%22none%22 stroke=%22%23fbd0dc%22 stroke-width=%22.5%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2830.00 15.00%29 rotate%280%29 scale%280.8333%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Ccircle cx=%2212.00%22 cy=%226.80%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2216.95%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2215.06%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%228.94%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%227.05%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2213.53%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2214.47%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212.00%22 cy=%2214.60%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%229.53%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2210.47%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.3%22 fill=%22%23d9507c%22/%3E%3Cpath d=%22M10.6 12.2c.2-1.2 1.3-1.8 2.4-1.4M11.3 13.2c1 .5 2.2 0 2.5-1%22 fill=%22none%22 stroke=%22%23fbd0dc%22 stroke-width=%22.5%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2824.00 27.00%29 rotate%2825%29 scale%280.3750%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M12 4c3.5 2.5 4.5 7 0 12-4.5-5-3.5-9.5 0-12z%22 fill=%22url%28%23rose2%29%22/%3E%3Cpath d=%22M8 14c1 3.5 7 3.5 8 0-1.5 1.2-2.6 1.5-4 1.5s-2.5-.3-4-1.5z%22 fill=%22%236f9f5f%22/%3E%3Cpath d=%22M12 16v5%22 stroke=%22%236f9f5f%22 stroke-width=%221.4%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate%2810.50 41.00%29 rotate%28-35%29 scale%280.5417%29 translate%28-12.0 -12.0%29%22 opacity=%221%22%3E%3Cpath d=%22M11.2 13.4L6.6 21.5l2.6-.8 1.6 2 2-8.2z%22 fill=%22url%28%23bow%29%22/%3E%3Cpath d=%22M12.8 13.4l4.6 8.1-2.6-.8-1.6 2-2-8.2z%22 fill=%22url%28%23bow%29%22/%3E%3Cpath d=%22M12 12C8.5 5.5 2 5.6 1.8 10.6 1.6 16 8 17 12 12z%22 fill=%22url%28%23bow%29%22 stroke=%22%23b83c66%22 stroke-width=%22.4%22/%3E%3Cpath d=%22M12 12c3.5-6.5 10-6.4 10.2-1.4C22.4 16 16 17 12 12z%22 fill=%22url%28%23bow%29%22 stroke=%22%23b83c66%22 stroke-width=%22.4%22/%3E%3Cpath d=%22M4.2 10.2c1.6-1.6 4-1.2 6 1M19.8 10.2c-1.6-1.6-4-1.2-6 1%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.5%22 stroke-width=%22.6%22 stroke-linecap=%22round%22/%3E%3Crect x=%2210%22 y=%229.6%22 width=%224%22 height=%224.8%22 rx=%221.5%22 fill=%22%23b83c66%22/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; z-index: 3; filter: drop-shadow(0 2px 2px rgba(120,60,80,.2)); }
+html.h3-mother .product-card::after { content: ''; position: absolute; top: -17px; right: -11px; width: 56px; height: 56px; background: var(--mother-bouquet) center / contain no-repeat; pointer-events: none; z-index: 3; filter: drop-shadow(0 2px 2px rgba(120,60,80,.2)); }
 html.h3-mother .shelf-card { position: relative; }
 html.h3-mother .shelf-card::after { content: ''; position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cdefs%3E%3CradialGradient id=%22pk%22 cx=%22.38%22 cy=%22.32%22 r=%22.85%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffc061%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f07f1c%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b3430a%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22fire%22 cx=%22.5%22 cy=%22.6%22 r=%22.7%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff7b0%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffb300%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22halo%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffb326%22 stop-opacity=%22.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffb326%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3ClinearGradient id=%22gh%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d9d2ea%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22rose%22 cx=%22.4%22 cy=%22.35%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23fbd0dc%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ee86a6%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22rose2%22 cx=%22.4%22 cy=%22.35%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23f6a3bb%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d9507c%22/%3E%3C/radialGradient%3E%3ClinearGradient id=%22leaf%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%239cc487%22/%3E%3Cstop offset=%221%22 stop-color=%22%235f9455%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22bow%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f59ab4%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d4507a%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22rbow%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23e2413f%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a81c26%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22gold%22 cx=%22.4%22 cy=%22.35%22 r=%22.9%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff3b8%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f0c64e%22/%3E%3Cstop offset=%221%22 stop-color=%22%23c8962a%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22ghalo%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe9a0%22 stop-opacity=%22.7%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffe9a0%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22berry%22 cx=%22.35%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff7a6e%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b3161f%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2212.00%22 cy=%226.80%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2216.95%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2215.06%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%228.94%22 cy=%2216.21%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%227.05%22 cy=%2210.39%22 r=%224.6%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.35%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2213.53%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2214.47%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212.00%22 cy=%2214.60%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%229.53%22 cy=%2212.80%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2210.47%22 cy=%229.90%22 r=%223.3%22 fill=%22url%28%23rose%29%22 stroke=%22%23d9507c%22 stroke-opacity=%22.45%22 stroke-width=%22.3%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.3%22 fill=%22%23d9507c%22/%3E%3Cpath d=%22M10.6 12.2c.2-1.2 1.3-1.8 2.4-1.4M11.3 13.2c1 .5 2.2 0 2.5-1%22 fill=%22none%22 stroke=%22%23fbd0dc%22 stroke-width=%22.5%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; z-index: 3; filter: drop-shadow(0 1px 1px rgba(120,60,80,.25)); }
 html.h3-mother .shelf-card:nth-child(2n)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22 viewBox=%220 0 24 24%22%3E%3Cdefs%3E%3CradialGradient id=%22pk%22 cx=%22.38%22 cy=%22.32%22 r=%22.85%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffc061%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f07f1c%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b3430a%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22fire%22 cx=%22.5%22 cy=%22.6%22 r=%22.7%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff7b0%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffb300%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22halo%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffb326%22 stop-opacity=%22.55%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffb326%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3ClinearGradient id=%22gh%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d9d2ea%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22rose%22 cx=%22.4%22 cy=%22.35%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23fbd0dc%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ee86a6%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22rose2%22 cx=%22.4%22 cy=%22.35%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23f6a3bb%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d9507c%22/%3E%3C/radialGradient%3E%3ClinearGradient id=%22leaf%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%239cc487%22/%3E%3Cstop offset=%221%22 stop-color=%22%235f9455%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22bow%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f59ab4%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d4507a%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22rbow%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23e2413f%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a81c26%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22gold%22 cx=%22.4%22 cy=%22.35%22 r=%22.9%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff3b8%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f0c64e%22/%3E%3Cstop offset=%221%22 stop-color=%22%23c8962a%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22ghalo%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe9a0%22 stop-opacity=%22.7%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffe9a0%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22berry%22 cx=%22.35%22 cy=%22.3%22 r=%22.8%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff7a6e%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b3161f%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx=%2217.60%22 cy=%2212.00%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%280 17.60 12.00%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2216.53%22 cy=%2215.29%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%2836 16.53 15.29%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2213.73%22 cy=%2217.33%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%2872 13.73 17.33%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2210.27%22 cy=%2217.33%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28108 10.27 17.33%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%227.47%22 cy=%2215.29%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28144 7.47 15.29%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%226.40%22 cy=%2212.00%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28180 6.40 12.00%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%227.47%22 cy=%228.71%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28216 7.47 8.71%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2210.27%22 cy=%226.67%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28252 10.27 6.67%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2213.73%22 cy=%226.67%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28288 13.73 6.67%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Cellipse cx=%2216.53%22 cy=%228.71%22 rx=%224%22 ry=%221.9%22 transform=%22rotate%28324 16.53 8.71%29%22 fill=%22%23fff%22 stroke=%22%23e3d3c2%22 stroke-width=%22.4%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223.3%22 fill=%22url%28%23gold%29%22/%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%22.9%22 fill=%22%23fff%22 fill-opacity=%22.5%22/%3E%3C/svg%3E"); width: 20px; height: 20px; }
@@ -5165,7 +5169,10 @@ html.dec-skin:not([class*="h3-"]):not(.hol) {
   }
   html:is([class*="h3-"], .hol-val, .dec-skin):not(.a11y-on) body:not(.manager-mode) .cat-tab.active {
     color: var(--festival-ink);
-    background-color: var(--festival-wash);
+    background-color: transparent;
+  }
+  html:is([class*="h3-"], .hol-val, .dec-skin):not(.a11y-on) .cat-medal.active .cm-ic {
+    box-shadow: 0 0 0 2px var(--festival-wash), 0 2px 8px rgb(95 57 42 / 14%);
   }
   html:is([class*="h3-"], .hol-val, .dec-skin):not(.a11y-on) body:not(.manager-mode) .cat-tab.active::after {
     background: linear-gradient(to right, var(--festival-detail), var(--festival-ink));
@@ -5363,7 +5370,42 @@ body.manager-mode .search-icons { left: 22px; right: 22px; height: 46px; justify
 .cc-manager-heading .manager-copy-btn .mi { width: 17px; height: 17px; margin: 0; }
 .cc-manager-heading .manager-copy-btn:active { background: var(--light-border); }
 </style>
-</head>
+<style>
+/* Индивидуальная порция: отдельный компактный дизайн подтверждения. */
+#confirmModal.weight-request .confirm-box { width: calc(100% - 32px); max-width: 360px; box-sizing: border-box; padding: 24px 20px 20px; border: 1px solid #E6DDD2; border-radius: 20px; background: #FFFCF8; text-align: left; }
+#confirmModal.weight-request .gn2-badge { display: none; }
+#confirmModal.weight-request .cf2-msg { margin: 0 0 20px; }
+#confirmModal.weight-request .wr-eyebrow { display: block; margin-bottom: 8px; font: 600 .6rem/1.3 var(--font-main); letter-spacing: .1em; text-transform: uppercase; color: var(--wine); }
+#confirmModal.weight-request .wr-title { display: block; font: 600 1.5rem/1.15 var(--font-display, "Cormorant Garamond", serif); color: var(--dark); }
+#confirmModal.weight-request .wr-product { display: block; margin-top: 8px; font: 400 .72rem/1.4 var(--font-main); color: #6E665D; overflow-wrap: anywhere; }
+#confirmModal.weight-request .wr-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 14px; }
+#confirmModal.weight-request .wr-request, #confirmModal.weight-request .wr-usual { display: flex; flex-direction: column; gap: 8px; padding: 14px 12px; border-radius: 12px; min-width: 0; }
+#confirmModal.weight-request .wr-request { background: #F5E8EB; border: 1px solid #DFC2CA; color: var(--wine); }
+#confirmModal.weight-request .wr-usual { background: #F1EDE6; border: 1px solid #E6DED3; color: #756B60; }
+#confirmModal.weight-request .wr-label { font: 500 .68rem/1.2 var(--font-main); }
+#confirmModal.weight-request .wr-compare strong { font: 700 1.75rem/1 var(--font-main); white-space: nowrap; }
+#confirmModal.weight-request .wr-unit { font-size: .85rem; font-weight: 500; }
+#confirmModal.weight-request .wr-note { display: block; font: 400 .75rem/1.5 var(--font-main); color: #6E665D; }
+#confirmModal.weight-request .confirm-actions { gap: 10px; }
+#confirmModal.weight-request .confirm-btn { min-width: 0; min-height: 44px; padding: 10px 8px; border-radius: 10px; font-size: .76rem; line-height: 1.3; }
+#confirmModal.weight-request .confirm-no { background: transparent; border: 1px solid #DCD2C6; box-shadow: none; color: #655B50; }
+#confirmModal.weight-request .confirm-yes { background: var(--wine); color: #fff; }
+</style><style>.manager-coupon, #managerCouponRow[hidden] { display: none; }
+body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
+.manager-coupon .field-input { margin: 0; }
+.manager-coupon .manager-coupon-sign { flex: 0 0 52px; padding-inline: 8px; }
+#managerCouponRow:not([hidden]) { display: flex; justify-content: space-between; }</style>
+<style>
+.cart-inline-rate { display: inline-flex; align-items: center; gap: 4px; color: var(--wine); white-space: nowrap; }
+#cartBody .cart-inline-rate .cart-weight-input {
+  width: 62px; min-height: 27px; padding: 3px 4px; font: 600 1rem/1.2 var(--font-main);
+}
+</style>
+<style>
+#confirmModal.cdek-box-warning .confirm-actions { flex-direction: column; }
+#confirmModal.cdek-box-warning #confirmNo { background: var(--wine); color: #fff; }
+#confirmModal.cdek-box-warning #confirmYes { background: transparent; color: var(--wine); box-shadow: none; }
+</style></head>
 <body>
 <!-- 08.10: гравюрные значки разделов (вариант D «Гравюра») -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="gravureIcons"><defs>
@@ -5792,7 +5834,7 @@ body.manager-mode .search-icons { left: 22px; right: 22px; height: 46px; justify
       <div class="delivery-methods">
         <button class="method-btn" id="methodBtn-courier" onclick="setDeliveryMethod('courier')">Курьером</button>
         <button class="method-btn" id="methodBtn-pickup" onclick="setDeliveryMethod('pickup')">Самовывоз</button>
-        <button class="method-btn" id="methodBtn-cdek" onclick="setDeliveryMethod('cdek')">СДЭК</button>
+        <button class="method-btn" id="methodBtn-cdek" onclick="chooseCdekDelivery()">СДЭК</button>
       </div>
       <p class="field-note" id="seafoodCdekNote" role="status" hidden></p>
       <!-- 13.11: декабрьское уведомление об очереди — см. updateDecQueueNote() -->
@@ -5854,7 +5896,7 @@ body.manager-mode .search-icons { left: 22px; right: 22px; height: 46px; justify
           <span class="sab-icon" aria-hidden="true">🌙</span>
           <span class="sab-text">
             <span class="sab-title">Экспресс с утра</span>
-            <span class="sab-sub">сейчас закрыто — соберём в приоритете</span>
+            <span class="sab-sub">Соберём в приоритете</span>
           </span>
           <span class="toggle-switch">
             <input type="checkbox" id="nightExpressCheck" onchange="onNightExpressToggle()">
@@ -5984,8 +6026,22 @@ body.manager-mode .search-icons { left: 22px; right: 22px; height: 46px; justify
     <div class="field-note" id="promoStatusNote" style="margin:4px 0 10px;"></div>
     <div class="field-note" id="promoRulesNote" hidden style="margin:-6px 0 10px;">Скидка не действует на товары с пометкой SALE и на технические позиции (упаковка, аккумулятор холода и т.п.)</div>
     <div class="field-note" id="promoBlockNote" style="margin:4px 0 10px;color:#2e7d46;display:none;"></div>
+    <div class="manager-coupon">
+      <label class="field-label" for="managerCouponAmount">Купон на заказ</label>
+      <div class="promo-row">
+        <select class="field-input manager-coupon-sign" id="managerCouponSign" aria-label="Знак суммы купона">
+          <option value="-1">−</option>
+          <option value="1">+</option>
+        </select>
+        <input class="field-input" id="managerCouponAmount" type="text" inputmode="numeric" placeholder="Сумма, ₽"
+          onkeydown="if(event.key==='Enter'){applyManagerCoupon();event.preventDefault();}">
+        <button class="promo-btn promo-apply" type="button" onclick="applyManagerCoupon()">Применить</button>
+        <button class="promo-btn promo-clear" type="button" onclick="applyManagerCoupon(true)" aria-label="Убрать купон">✕</button>
+      </div>
+    </div>
 
     </div>
+    <div class="discount-row" id="managerCouponRow" hidden></div>
     <div class="total-row">
       <span class="total-label">Итого</span>
       <span class="total-sum" id="totalSum">0 ₽</span>
@@ -6208,21 +6264,22 @@ body.manager-mode .search-icons { left: 22px; right: 22px; height: 46px; justify
 <div class="confirm-overlay" id="itemDiscountModal" onclick="if (event.target === this) closeItemDiscount();">
   <div class="confirm-box item-disc-box">
     <div class="quick-order-header">
-      <b>🏷 Скидка на позицию</b>
+      <b>Цена позиции</b>
       <button class="quick-order-close" onclick="closeItemDiscount()" aria-label="Закрыть">✕</button>
     </div>
     <div id="itemDiscName" class="item-disc-name"></div>
-    <div class="item-disc-types" role="group" aria-label="Тип скидки">
+    <div class="item-disc-types" role="group" aria-label="Как изменить цену">
       <button type="button" id="itemDiscTypePct" class="item-disc-type on" onclick="setItemDiscType('pct')">−%</button>
       <button type="button" id="itemDiscTypeRub" class="item-disc-type" onclick="setItemDiscType('rub')">−₽</button>
       <button type="button" id="itemDiscTypePrice" class="item-disc-type" onclick="setItemDiscType('price')" title="Точная цена позиции">Цена</button>
+      <button type="button" id="itemDiscTypeRate" class="item-disc-type" onclick="setItemDiscType('rate')" hidden>За 100 г</button>
       <input class="field-input" id="itemDiscValue" type="text" inputmode="decimal" autocomplete="off" placeholder="10" oninput="updateItemDiscPreview()" onfocus="moveCaretToEnd(this)">
     </div>
     <div id="itemDiscPreview" class="item-disc-preview"></div>
     <label class="item-disc-label" for="itemDiscReason">Причина (по желанию — попадёт в текст заказа)</label>
     <input class="field-input" id="itemDiscReason" type="text" maxlength="120" autocomplete="off" placeholder="Например: постоянный клиент" onfocus="moveCaretToEnd(this)" onkeydown="if(event.key==='Enter'){applyItemDiscount();event.preventDefault();}">
     <div class="confirm-actions" style="margin-top:12px">
-      <button class="confirm-btn confirm-no" id="itemDiscClearBtn" onclick="clearItemDiscount()">Убрать скидку</button>
+      <button class="confirm-btn confirm-no" id="itemDiscClearBtn" onclick="clearItemDiscount()">Вернуть цену</button>
       <button class="confirm-btn confirm-yes" onclick="applyItemDiscount()">Применить</button>
     </div>
   </div>
@@ -6466,7 +6523,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-11-28-v55');
+console.log('[Mr.Mouse] Версия скрипта: 2026-11-28-v61');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -6781,18 +6838,30 @@ function setConfirmMessage(el, message, badgeEl, kind) {
   if (m) { el.appendChild(document.createTextNode(' ')); const b = document.createElement('span'); b.className = 'gn2-text cf2-b'; b.textContent = m[2]; el.appendChild(b); }
   if (badgeEl) { badgeEl.className = 'gn2-badge cf2-badge cf2-' + kind; badgeEl.innerHTML = CF2_ICONS[kind] || CF2_ICONS.q; }
 }
-function askConfirm(message, yesLabel = 'Да', noLabel = 'Нет') {
+function askConfirm(message, yesLabel = 'Да', noLabel = 'Нет', variant = '') {
   return new Promise(resolve => {
     const modal = document.getElementById('confirmModal');
+    const weightRequest = variant === 'weight-request' || variant?.type === 'weight-request';
+    modal.classList.toggle('weight-request', weightRequest);
+    modal.classList.toggle('cdek-box-warning', variant === 'cdek-box-warning');
     // 12.11: окно в стиле .gn2 — значок в кружке, первая фраза заголовком, остальное текстом
     setConfirmMessage(document.getElementById('confirmText'), message, document.getElementById('confirmBadge'), noLabel === '' ? 'info' : 'q');
+    if (weightRequest && typeof variant === 'object') {
+      document.getElementById('confirmText').innerHTML =
+        '<span class="wr-eyebrow">Индивидуальная порция</span>' +
+        '<span class="wr-title">Нужен кусок поменьше?</span>' +
+        (variant.name ? '<span class="wr-product">' + esc(variant.name) + '</span>' : '') +
+        '<span class="wr-compare"><span class="wr-request"><span class="wr-label">Вы просите</span><strong>' + esc(String(variant.weight)) + '<span class="wr-unit"> г</span></strong></span>' +
+        '<span class="wr-usual"><span class="wr-label">Обычно от</span><strong>' + esc(String(variant.minimum)) + '<span class="wr-unit"> г</span></strong></span></span>' +
+        '<span class="wr-note">Постараемся подобрать кусок нужного веса. Возможность подтвердит менеджер.</span>';
+    }
     const yesBtn = document.getElementById('confirmYes');
     const noBtn = document.getElementById('confirmNo');
     yesBtn.textContent = yesLabel;
     noBtn.textContent = noLabel;
     modal.classList.add('open');
     function cleanup(result) {
-      modal.classList.remove('open');
+      modal.classList.remove('open', 'weight-request', 'cdek-box-warning');
       yesBtn.onclick = null;
       noBtn.onclick = null;
       modal.onclickOutside = null;
@@ -6966,8 +7035,8 @@ async function resolveWeight(rawWeight, product, explicitPieces) {
     }
     if (productMinGrams && productMinGrams > MIN_WEIGHT && weight < productMinGrams) {
       const ok = await askConfirm(
-        `Обычно минимум для этого товара — ${productMinGrams} г, но можем поискать и ${weight} г 🙂`,
-        'Добавить', 'Отмена'
+        `Добавить ${weight} г? Обычно этот товар продаётся от ${productMinGrams} г. Постараемся подобрать кусок нужного веса — возможность подтвердит менеджер.`,
+        `Добавить ${weight} г`, 'Вернуться', { type: 'weight-request', weight, minimum: productMinGrams, name: product.name || '' }
       );
       if (!ok) return null;
       note = `меньше обычного минимума (${productMinGrams}гр)`;
@@ -11656,6 +11725,7 @@ function resetCartAndOrderFields() {
   // доставки и заметки о клиенте, оставшиеся от предыдущего заказа, чтобы
   // они случайно не прилипли к следующему
   if (isManagerMode()) {
+    setManagerCoupon(0);
     clearPromo();
     const deliveryCostEl = document.getElementById('managerDeliveryCost');
     if (deliveryCostEl) deliveryCostEl.value = '';
@@ -12042,27 +12112,56 @@ function cleanGoneName(name) {
 // 31.10: type 'price' — менеджер вписал точную цену позиции (value = итог строки, ₽).
 function sanitizeItemDiscount(d) {
   if (!d) return null;
-  const type = d.type === 'rub' ? 'rub' : (d.type === 'price' ? 'price' : 'pct');
+  const type = ['rub', 'price', 'rate'].includes(d.type) ? d.type : 'pct';
   const v = Number(d.value);
-  if (!Number.isFinite(v) || (type === 'price' ? v < 0 : v <= 0)) return null;
-  return { type, value: type === 'price' ? Math.round(v) : v, reason: String(d.reason || '').trim().slice(0, 120) };
+  if (!Number.isFinite(v) || (type === 'price' || type === 'rate' ? v < 0 : v <= 0)) return null;
+  return { type, value: type === 'price' || type === 'rate' ? Math.round(v) : v, reason: String(d.reason || '').trim().slice(0, 120) };
+}
+function setCartItemRate(id, raw) {
+  if (!isManagerMode()) return;
+  const item = cart.find(entry => entry.product.id === id);
+  if (!item?.product.weighted || item.preorder) return;
+  const text = String(raw).trim().replace(/\s/g, '');
+  const amount = Number(text);
+  if (!/^\d*$/.test(text) || !Number.isSafeInteger(amount)) {
+    showToast('Введите цену целыми рублями');
+    renderCart();
+    return;
+  }
+  if (text === '' || amount === item.product.price) {
+    if (item.discount?.type === 'rate') delete item.discount;
+  } else {
+    item.discount = { type: 'rate', value: amount, reason: item.discount?.type === 'rate' ? item.discount.reason : '' };
+  }
+  updateCartCount();
+  renderCart();
+}
+function cartItemTotalAtRate(item, rate) {
+  const grams = (item.pieces || []).reduce((sum, piece) => sum + (Number(piece.weight) || 0), 0);
+  return Math.round(rate * grams / (item.product.priceBaseGrams || 100));
 }
 function cartItemDiscountAmount(item) {
   const d = item && item.discount;
   if (!d || !isManagerMode()) return 0;
   const v = Number(d.value);
-  if (!Number.isFinite(v) || (d.type === 'price' ? v < 0 : v <= 0)) return 0;
+  if (!Number.isFinite(v) || (d.type === 'price' || d.type === 'rate' ? v < 0 : v <= 0)) return 0;
   const gross = cartItemLinePrice(item);
-  const amt = d.type === 'price' ? gross - Math.round(v)
-    : d.type === 'rub' ? Math.round(v) : Math.round(gross * Math.min(100, v) / 100);
+  if (d.type === 'price') return gross - Math.round(v);
+  if (d.type === 'rate') return item.product.weighted ? gross - cartItemTotalAtRate(item, v) : 0;
+  const amt = d.type === 'rub' ? Math.round(v) : Math.round(gross * Math.min(100, v) / 100);
   return Math.max(0, Math.min(gross, amt));
 }
 function cartItemNetPrice(item) { return cartItemLinePrice(item) - cartItemDiscountAmount(item); }
 // «Скидка −10% (−200 ₽): причина → 1800 ₽» — строка под позицией в тексте заказа
 function itemDiscountLine(item) {
+  const d = item.discount;
+  if (isManagerMode() && item.product.weighted && d?.type === 'rate') {
+    const unit = item.product.priceBaseGrams === 1000 ? 'кг' : '100гр';
+    return `    Цена за вес: ${d.value} ₽/${unit}${d.reason ? ' — ' + d.reason : ''}`;
+  }
   const amt = cartItemDiscountAmount(item);
   if (!amt) return '';
-  const d = item.discount;
+  if (d.type === 'price') return `    Цена позиции: ${cartItemNetPrice(item)} ₽${d.reason ? ' — ' + d.reason : ''}`;
   const head = d.type === 'pct' ? `Скидка −${+d.value}% (−${amt} ₽)` : `Скидка −${amt} ₽`;
   return `    ${head}${d.reason ? ': ' + d.reason : ''} → ${cartItemNetPrice(item)} ₽`;
 }
@@ -12070,6 +12169,36 @@ function itemDiscountLine(item) {
 // Считает подытог, скидку по промокоду (не действует на товары с isSale) и итог.
 // Используется и в корзине, и при формировании текста заказа — чтобы суммы не расходились.
 let appliedPromoCode = '';
+let managerCouponAmount = 0;
+
+function setManagerCoupon(amount) {
+  managerCouponAmount = Number.isSafeInteger(amount) ? amount : 0;
+  document.getElementById('managerCouponSign').value = managerCouponAmount > 0 ? '1' : '-1';
+  document.getElementById('managerCouponAmount').value = managerCouponAmount ? String(Math.abs(managerCouponAmount)) : '';
+}
+
+function applyManagerCoupon(clear = false) {
+  if (!isManagerMode() || !cart.length) return;
+  const raw = document.getElementById('managerCouponAmount').value.trim().replace(/\s/g, '');
+  const amount = clear ? 0 : Number(raw);
+  if (!clear && (!/^\d*$/.test(raw) || !Number.isSafeInteger(amount))) {
+    showToast('Введите сумму купона целыми рублями');
+    return;
+  }
+  setManagerCoupon(amount * Number(document.getElementById('managerCouponSign').value));
+  updateCartCount();
+  renderCart();
+}
+
+function formatManagerCoupon(amount) {
+  return (amount < 0 ? '−' : '+') + Math.abs(amount) + ' ₽';
+}
+
+function renderManagerCouponRow(amount) {
+  const row = document.getElementById('managerCouponRow');
+  row.hidden = !amount;
+  row.innerHTML = amount ? '<span>Купон</span><span>' + formatManagerCoupon(amount) + '</span>' : '';
+}
 
 function applyPromo() {
   updatePromoStatus(document.getElementById('promoInput').value.trim());
@@ -12283,7 +12412,7 @@ function computeCartTotals() {
     const linePrice = cartItemNetPrice(item);
     subtotal += linePrice;
     // позиция с ручной скидкой менеджера — вне промокода/авто-скидки (как SALE)
-    if (!item.product.isSale && !item.product.isTechnical && !cartItemDiscountAmount(item)) discountable += linePrice;
+    if (!item.product.isSale && !item.product.isTechnical && !cartItemDiscountAmount(item) && !(isManagerMode() && item.discount?.type === 'rate')) discountable += linePrice;
   });
 
   const discount = percent ? Math.round(discountable * percent / 100) : 0;
@@ -12303,6 +12432,7 @@ function computeCartTotals() {
   // промокод), а не с подытогом до скидки — по решению пользователя: если
   // из-за скидки итог заказа (напр. 11 300₽) ниже порога подарка (12 000₽),
   // подарок не положен. Доставка/комиссия СДЭК сюда не входят — только товары.
+  const managerCoupon = isManagerMode() && cart.length ? Math.max(managerCouponAmount, -(subtotal - discount)) : 0;
   const giftBase = subtotal - discount;
   const giftCandidates = getGiftCandidates(giftBase);
   const giftProduct = resolveSelectedGift(giftCandidates);
@@ -12315,15 +12445,15 @@ function computeCartTotals() {
     const managerCost = parseFloat(document.getElementById('managerDeliveryCost')?.value) || 0;
     const MANAGER_CDEK_FEE = 250;
     const cdekFeeChecked = !!document.getElementById('managerCdekFeeCheck')?.checked;
-    const netGoodsM = subtotal - discount;
+    const netGoodsM = giftBase;
     // status-2026-09-26: комиссия СДЭК у менеджера — по тому же порогу, что
     // и у клиента (только для заказов суммой < 5000₽ после скидки). Даже если
     // галочка по какой-то причине осталась включённой, при сумме от порога
     // комиссия в итог не попадает (сама галочка при этом снимается в
     // syncManagerCdekFeeAllowed() при ближайшем renderCart()).
     const cdekSurchargeM = (cdekFeeChecked && netGoodsM < MANAGER_CDEK_FEE_THRESHOLD) ? MANAGER_CDEK_FEE : 0;
-    const totalM = netGoodsM + managerCost + cdekSurchargeM;
-    return { subtotal, discount, total: totalM, percent, promoRaw, deliveryCost: managerCost, deliveryLabel: '', deliveryNote: '', cdekSurcharge: cdekSurchargeM, isAutoDiscount, autoDiscountLabel, giftProduct, giftCandidates };
+    const totalM = netGoodsM + managerCoupon + managerCost + cdekSurchargeM;
+    return { subtotal, discount, total: totalM, managerCoupon, percent, promoRaw, deliveryCost: managerCost, deliveryLabel: '', deliveryNote: '', cdekSurcharge: cdekSurchargeM, isAutoDiscount, autoDiscountLabel, giftProduct, giftCandidates };
   }
 
   const delivery = computeDeliveryCost();
@@ -12483,6 +12613,8 @@ function renderCartInner() {
     // на экране всё ещё показана, пока не добавишь что-то ещё).
     const discountRowEmpty = document.getElementById('discountRow');
     if (discountRowEmpty) discountRowEmpty.style.display = 'none';
+    if (isManagerMode()) setManagerCoupon(0);
+    renderManagerCouponRow(0);
     // Та же логика — пустая корзина сбрасывает и выбор подарка (см.
     // getGiftCandidates/computeCartTotals): кандидатов больше нет, поэтому
     // новое достижение порога в будущем должно снова спросить клиента.
@@ -12527,7 +12659,7 @@ function renderCartInner() {
   // Сначала — снять комиссию СДЭК у менеджера, если сумма заказа доросла до
   // порога (см. syncManagerCdekFeeAllowed), чтобы итог ниже уже был верным.
   syncManagerCdekFeeAllowed();
-  const { subtotal, discount, total: finalTotal, percent, deliveryCost, deliveryLabel, deliveryNote, cdekSurcharge, isAutoDiscount, autoDiscountLabel, giftProduct, giftCandidates } = computeCartTotals();
+  const { subtotal, discount, total: finalTotal, managerCoupon, percent, deliveryCost, deliveryLabel, deliveryNote, cdekSurcharge, isAutoDiscount, autoDiscountLabel, giftProduct, giftCandidates } = computeCartTotals();
 
   // Прежний выбор подарка стал недействительным (порог перестал выполняться,
   // сам подарочный товар добавили в корзину как платный и т.п.) — сбрасываем,
@@ -12572,6 +12704,7 @@ function renderCartInner() {
     }
     let linePrice = null;
     let detailText = '';
+    let rateEditor = '';
     let extraHtml = '';
 
     // "Последний из наличия" — см. status-2026-09-15. Только у менеджера
@@ -12609,8 +12742,12 @@ function renderCartInner() {
       const weightMinAttr = isApproxManagerLine ? '' : ' min="300"';
       const pieces = item.pieces || [];
       const totalWeight = pieces.reduce((s, pc) => s + (Number(pc.weight) || 0), 0);
+      const rate = isManagerMode() && item.discount?.type === 'rate' ? item.discount.value : p.price;
       linePrice = Math.round(p.price * totalWeight / priceBaseGrams);
-      detailText = totalWeight + 'гр × ' + p.price + '₽/' + baseLabel;
+      detailText = totalWeight + 'гр × ' + rate + '₽/' + baseLabel;
+      if (isManagerMode()) {
+        rateEditor = `${totalWeight}гр × <label class="cart-inline-rate"><input type="text" inputmode="numeric" class="cart-weight-input" data-fkey="rate${p.id}" value="${esc(String(rate))}" aria-label="Цена за ${baseLabel}" title="Пустое поле возвращает цену каталога" onchange="deferCartChange(setCartItemRate, ${p.id}, this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"><span>₽/${baseLabel}</span></label>${pieces.length > 1 ? ` — ${esc(formatPiecesBreakdown(pieces))}` : ''}`;
+      }
       if (pieces.length > 1) {
         detailText += ' — ' + formatPiecesBreakdown(pieces);
       }
@@ -12656,7 +12793,7 @@ function renderCartInner() {
               <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},${idx},1)">+</button>
               <span style="font-size:0.62rem;color:var(--gray)">гр</span>
             </div>
-            <span class="piece-price">${Math.round(p.price * weight / priceBaseGrams)}₽${note ? ' · '+esc(note) : ''}</span>
+            <span class="piece-price">${Math.round(rate * weight / priceBaseGrams)}₽${note ? ' · '+esc(note) : ''}</span>
             ${(!isApproxManagerLine && weight >= MIN_WEIGHT * 2) ? `<button class="piece-split-btn" onclick="splitCartPiece(${p.id},${idx})">✂️</button>` : ''}
             <button class="piece-remove" onclick="removeCartPiece(${p.id},${idx})">✕</button>
           </div>
@@ -12737,7 +12874,7 @@ function renderCartInner() {
     }
 
     const itemDiscAmt = cartItemDiscountAmount(item);
-    if (itemDiscAmt) {
+    if (itemDiscAmt && item.discount.type !== 'rate') {
       const dd = item.discount;
       detailText += ` · ${dd.type === 'price' ? 'цена ' + (linePrice - itemDiscAmt) + ' ₽' : 'скидка ' + (dd.type === 'rub' ? '−' + itemDiscAmt + ' ₽' : '−' + dd.value + '%')}${dd.reason ? ' (' + dd.reason + ')' : ''}`;
     }
@@ -12747,14 +12884,14 @@ function renderCartInner() {
         <div style="flex:1;min-width:0">
           <div class="cart-item-name">${esc(p.name)}${p.isCustom ? ' <span class="badge-custom">своя</span>' : ''}${isLastInStock ? ' <span class="badge-laststock">Последний из наличия</span>' : ''}</div>
           ${(isManagerMode() && p.priceMode === 'weight' && p.bestBefore) ? `<span class="cart-exp${(p.daysLeft !== null && p.daysLeft !== undefined && p.daysLeft < 31) ? ' soon' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 4 4 5 4 9s-4 5-4 9M16 3c0 4-4 5-4 9s4 5 4 9"/></svg>Годен до ${esc(shortBestBefore(p.bestBefore))}</span>` : ''}
-          <div class="cart-item-detail">${esc(detailText)}</div>
+          <div class="cart-item-detail">${rateEditor || esc(detailText)}</div>
           ${isLastInStock ? `<div class="cart-item-detail" style="color:#a91409;font-weight:600;">⚠️ Это последняя позиция из остатка (${lastInStockLimit}${stockUnit(p)}) — уберите товар из каталога</div>` : ''}
           ${extraHtml}
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
           <button class="cart-item-remove" onclick="removeFromCart(${p.id})">✕</button>
           ${itemDiscAmt ? `<span class="cart-item-price"><s class="cart-item-old">${linePrice}₽</s> ${linePrice - itemDiscAmt}₽</span>` : `<span class="cart-item-price">${linePrice ? linePrice+'₽' : (item.preorder ? 'предзаказ' : '—')}</span>`}
-          ${isManagerMode() && linePrice ? `<button class="cart-item-disc${itemDiscAmt ? ' on' : ''}" onclick="openItemDiscount(${cart.indexOf(item)})">${itemDiscAmt ? '🏷 изменить' : '🏷 скидка'}</button>` : ''}
+          ${isManagerMode() && !item.preorder && linePrice != null ? `<button class="cart-item-disc${itemDiscAmt ? ' on' : ''}" onclick="openItemDiscount(${cart.indexOf(item)})">Изменить цену</button>` : ''}
           ${isManagerMode() && p.isCustom ? `<button class="cart-item-disc" onclick="openCustomItem(${cart.indexOf(item)})">✎ правка</button>` : ''}
         </div>
       </div>
@@ -12827,6 +12964,7 @@ function renderCartInner() {
   body.innerHTML = html;
   restoreCartInputState(body, cartInputState);
 
+  renderManagerCouponRow(managerCoupon);
   const discountRow = document.getElementById('discountRow');
   if (discount > 0) {
     discountRow.style.display = 'flex';
@@ -12948,6 +13086,18 @@ function isDecemberMsk() {
 function updateDecQueueNote() {
   const n = document.getElementById('decQueueNote');
   if (n) n.style.display = (deliveryMethod && !isManagerMode() && isDecemberMsk()) ? 'flex' : 'none';
+}
+async function chooseCdekDelivery() {
+  if (!cartHasSeafood() && cart.some(({ product }) =>
+    /бокс.*хамонера.*mr\.?\s*mouse.*нож/iu.test(product?.name || '')
+  )) {
+    const proceed = await askConfirm(
+      'Рекомендуем другой способ доставки. При перевозке СДЭК конструкция товара «Бокс „Хамонера“ MR.MOUSE + нож» может повредиться. Лучше выбрать курьера или самовывоз.',
+      'Продолжить со СДЭК', 'Выбрать другой способ', 'cdek-box-warning'
+    );
+    if (!proceed) { document.getElementById('methodBtn-cdek')?.focus(); return; }
+  }
+  setDeliveryMethod('cdek');
 }
 function setDeliveryMethod(method) {
   if (method === 'cdek' && cartHasSeafood()) { showToast(SEAFOOD_CDEK_NOTE); return; }
@@ -13551,9 +13701,9 @@ function computeDeliveryCost() {
     return { cost: 899, label: 'Экспресс с утра', note: 'Соберём и отправим в приоритете, как только откроемся. Точную стоимость сможем сказать после оформления доставки — курьера отправим после предоплаты.' };
   }
   if (deliveryDateType === 'today') {
-    return { cost: 650, label: 'Доставка день в день', note: 'Произведём перерасчёт после оформления\u00a0доставки.' };
+    return { cost: isDecemberMsk() ? 750 : 650, label: 'Доставка день в день', note: 'Произведём перерасчёт после оформления\u00a0доставки.' };
   }
-  return { cost: 550, label: 'Доставка на выбранную дату', note: 'Произведём перерасчёт после оформления\u00a0доставки.' };
+  return { cost: isDecemberMsk() ? 650 : 550, label: 'Доставка на выбранную дату', note: 'Произведём перерасчёт после оформления\u00a0доставки.' };
 }
 
 // Собирает текст заказа: состав + способ получения + контакты
@@ -13660,6 +13810,13 @@ function splitCdekAddress(addr) {
   return city ? [city, street] : [street, ''];
 }
 
+function managerGiftLine(item, lineNum) {
+  if (!isManagerMode() || item.preorder || !item.discount || cartItemNetPrice(item) !== 0) return '';
+  const weight = item.product.weighted ? (item.pieces || []).map(piece => piece.weight + 'гр').join(', ') : '';
+  const quantity = weight || (item.qty > 1 ? item.qty + ' шт' : '');
+  return lineNum + ')\u00a0' + item.product.name.replace(/\s+/g, ' ').trim() + ' — 🎁' + (quantity ? ' · ' + quantity : '');
+}
+
 function buildOrderText(channel) {
   const managerMode = isManagerMode();
   // Читаем состояние "Экспресс с утра" здесь же, в самом начале — чтобы
@@ -13676,6 +13833,12 @@ function buildOrderText(channel) {
   let lineNum = 1;
 
   cart.forEach(item => {
+    const freeLine = managerGiftLine(item, lineNum);
+    if (freeLine) {
+      lines.push(freeLine);
+      lineNum++;
+      return;
+    }
     const p = item.product;
     const saleTag = p.isSale ? ' [SALE]' : '';
     // Приписка у самой строки товара, который даёт скидку на ВЕСЬ заказ —
@@ -13755,7 +13918,7 @@ function buildOrderText(channel) {
     if (itemDiscLine) lines.push(itemDiscLine);
   });
 
-  const { subtotal, discount, total, percent, promoRaw, deliveryCost, cdekSurcharge, isAutoDiscount, giftProduct } = computeCartTotals();
+  const { subtotal, discount, total, managerCoupon, percent, promoRaw, deliveryCost, cdekSurcharge, isAutoDiscount, giftProduct } = computeCartTotals();
 
   // Акция "подарок от суммы" — показываем отдельной строкой заказа, той же
   // нумерацией, что и обычные товары (см. getGiftCandidates/computeCartTotals):
@@ -13784,6 +13947,7 @@ function buildOrderText(channel) {
       ? `Промокод: (−${percent}%) за акционную позицию в заказе = −${discount}₽`
       : `Промокод: ${promoRaw} (−${percent}%) = −${discount}₽`);
   }
+  if (managerCoupon) lines.push('Купон: ' + formatManagerCoupon(managerCoupon));
   if (deliveryCost > 0) {
     // Менеджер вписывает стоимость доставки вручную (это уже финальное
     // число, а не автоматическая оценка) — фраза про перерасчёт актуальна
@@ -14964,7 +15128,7 @@ async function openQuickOrder() {
   if (cart.length) {
     const wipe = await askConfirm('В корзине уже что-то есть. Очистить её перед началом быстрого заказа?', 'Очистить', 'Оставить как есть');
     if (wipe) {
-      cart = [];
+      resetCartAndOrderFields();
       updateCartCount();
       renderProducts();
     }
@@ -15059,9 +15223,9 @@ function openItemDiscount(idx) {
   const item = cart[idx]; if (!item || !isManagerMode()) return;
   itemDiscIdx = idx;
   const d = item.discount;
-  itemDiscType = d ? d.type : 'pct';
+  itemDiscType = d ? d.type : 'price';
   document.getElementById('itemDiscName').textContent = item.product.name + ' — ' + cartItemLinePrice(item) + ' ₽';
-  document.getElementById('itemDiscValue').value = d ? d.value : '';
+  document.getElementById('itemDiscValue').value = d ? d.value : cartItemLinePrice(item);
   document.getElementById('itemDiscReason').value = d ? d.reason : '';
   document.getElementById('itemDiscClearBtn').style.display = d ? '' : 'none';
   setItemDiscType(itemDiscType);
@@ -15071,14 +15235,22 @@ function openItemDiscount(idx) {
 function closeItemDiscount() { document.getElementById('itemDiscountModal').classList.remove('open'); itemDiscIdx = -1; }
 function setItemDiscType(t) {
   const prev = itemDiscType;
-  itemDiscType = t === 'rub' ? 'rub' : (t === 'price' ? 'price' : 'pct');
+  const item = cart[itemDiscIdx];
+  const rateBtn = document.getElementById('itemDiscTypeRate');
+  const weighted = !!item?.product.weighted;
+  rateBtn.hidden = !weighted;
+  rateBtn.textContent = item?.product.priceBaseGrams === 1000 ? 'За кг' : 'За 100 г';
+  itemDiscType = t === 'rate' ? (weighted ? 'rate' : 'price') : (['rub', 'price'].includes(t) ? t : 'pct');
+  rateBtn.classList.toggle('on', itemDiscType === 'rate');
   document.getElementById('itemDiscTypePct').classList.toggle('on', itemDiscType === 'pct');
   document.getElementById('itemDiscTypeRub').classList.toggle('on', itemDiscType === 'rub');
   document.getElementById('itemDiscTypePrice').classList.toggle('on', itemDiscType === 'price');
-  const item = cart[itemDiscIdx], inp = document.getElementById('itemDiscValue');
+  const inp = document.getElementById('itemDiscValue');
   const gross = item ? cartItemLinePrice(item) : 0;
   // при смене вида — пересчитываем уже введённое число в новый вид, чтобы итог не «прыгал»
-  if (item && prev !== itemDiscType && inp.value.trim()) {
+  if (item && prev !== itemDiscType && (prev === 'rate' || itemDiscType === 'rate')) {
+    inp.value = itemDiscType === 'rate' ? item.product.price : itemDiscType === 'price' ? cartItemNetPrice(item) : '';
+  } else if (item && prev !== itemDiscType && inp.value.trim()) {
     const v = readItemDiscValue();
     if (Number.isFinite(v)) {
       const amt = prev === 'price' ? gross - Math.round(v) : prev === 'rub' ? Math.round(v) : Math.round(gross * Math.min(100, v) / 100);
@@ -15086,17 +15258,21 @@ function setItemDiscType(t) {
       inp.value = itemDiscType === 'price' ? String(gross - a) : itemDiscType === 'rub' ? String(a) : (gross ? String(Math.round(a / gross * 1000) / 10) : '');
     }
   }
-  inp.placeholder = itemDiscType === 'pct' ? '10' : (itemDiscType === 'price' ? String(gross || 1500) : '200');
+  inp.placeholder = itemDiscType === 'rate' ? String(item.product.price) : itemDiscType === 'pct' ? '10' : (itemDiscType === 'price' ? String(gross || 1500) : '200');
   updateItemDiscPreview();
 }
 function readItemDiscValue() { return parseFloat(String(document.getElementById('itemDiscValue').value).replace(/\s/g, '').replace(',', '.')); }
 function updateItemDiscPreview() {
   const item = cart[itemDiscIdx], el = document.getElementById('itemDiscPreview'); if (!item) return;
   const v = readItemDiscValue(), gross = cartItemLinePrice(item);
+  if (itemDiscType === 'rate') {
+    el.textContent = v >= 0 ? 'К оплате за позицию: ' + cartItemTotalAtRate(item, Math.round(v)) + ' ₽' : 'Введите цену за вес';
+    return;
+  }
   if (itemDiscType === 'price') {
     if (!(v >= 0)) { el.textContent = `Сейчас ${gross} ₽ — впишите новую цену позиции`; return; }
     const p = Math.round(v);
-    el.textContent = p >= gross ? `Цена должна быть ниже текущей (${gross} ₽)` : `Цена ${p} ₽ вместо ${gross} ₽ (скидка −${gross - p} ₽)`;
+    el.textContent = 'К оплате за позицию: ' + p + ' ₽';
     return;
   }
   if (!(v > 0)) { el.textContent = ''; return; }
@@ -15106,9 +15282,9 @@ function updateItemDiscPreview() {
 function applyItemDiscount() {
   const item = cart[itemDiscIdx]; if (!item) return;
   const v = readItemDiscValue();
-  if (itemDiscType === 'price') {
-    if (!(v >= 0)) { showToast('Впишите цену позиции'); return; }
-    if (Math.round(v) >= cartItemLinePrice(item)) { showToast('Цена должна быть ниже текущей (' + cartItemLinePrice(item) + ' ₽)'); return; }
+  if (itemDiscType === 'rate' && !item.product.weighted) return;
+  if (itemDiscType === 'price' || itemDiscType === 'rate') {
+    if (!Number.isSafeInteger(Math.round(v)) || v < 0) { showToast('Впишите корректную цену позиции'); return; }
   } else if (!(v > 0)) { showToast('Введите размер скидки'); return; }
   if (itemDiscType === 'pct' && v > 100) { showToast('Скидка не может быть больше 100%'); return; }
   item.discount = sanitizeItemDiscount({ type: itemDiscType, value: v, reason: document.getElementById('itemDiscReason').value });
@@ -15571,6 +15747,9 @@ function parseAndFillDelivery(text, action = 'replace') {
   }
 
   if (isManagerMode()) {
+    const coupon = /^Купон:[ \t]*([+−-]?[\d \u00a0]+)[ \t]*₽/mi.exec(text);
+    if (coupon) setManagerCoupon(Number(coupon[1].replace(/[ \u00a0]/g, '').replace('−', '-')));
+    else if (action === 'replace') setManagerCoupon(0);
     // Стоимость доставки, которую клиент видел у себя в предварительной
     // детализации (строка "Доставка: 400₽ (ориентировочно...)") — подставляем
     // как отправную точку в менеджерское поле "Стоимость доставки", а не
@@ -16581,7 +16760,7 @@ function ocrCleanText(t) {
     if (/^№?\d+[.)]\s*\S/.test(l) && !/₽\s*(?:\[[^\]]*\]\s*)?(?:\([^)]*\)\s*)?$/.test(l)) {
       let j = i + 1, joined = 0;
       while (j < lines.length && joined < 3 && !/^№?\d+[.)]\s*\S/.test(lines[j])
-        && !/^(?:подытог|итого|скидка|промокод|доставка|телефон|адрес|комментарий|способ|куски|день|время)/i.test(lines[j])) {
+        && !/^(?:подытог|итого|скидка|промокод|купон|доставка|телефон|адрес|комментарий|способ|куски|день|время)/i.test(lines[j])) {
         l += ' ' + lines[j]; j++; joined++;
         if (/₽\s*(?:\[[^\]]*\]\s*)?(?:\([^)]*\)\s*)?$/.test(l)) break;
       }
@@ -16919,7 +17098,7 @@ async function runVerifyOrder() {
   // никем не заказанную позицию. Эти строки и так разбираются отдельно и
   // надёжно регулярками в parseAndFillDelivery() — в поиск товара по имени
   // им попадать вообще не нужно.
-  const META_LINE_RE = /^(?:Подытог|Итого|Промокод|Доставка|Способ получения|Адрес|День доставки|Время|Оплата|Город|Пункт выдачи\/адрес|ФИО получателя|Телефон|Комментарий|Услуги ТК СДЭК|С условиями отправки ТК СДЭК|Срочная доставка)\s*:?/;
+  const META_LINE_RE = /^(?:Подытог|Итого|Промокод|Купон|Доставка|Способ получения|Адрес|День доставки|Время|Оплата|Город|Пункт выдачи\/адрес|ФИО получателя|Телефон|Комментарий|Услуги ТК СДЭК|С условиями отправки ТК СДЭК|Срочная доставка)\s*:?/;
 
   // Строка автоматического подарка за заказ, ровно как её печатает
   // buildOrderText: "N) Товар — 🎁 подарок за заказ от M₽, бесплатно".
@@ -17008,6 +17187,26 @@ async function runVerifyOrder() {
   for (const rawLine of rawLines) {
     let m;
 
+    if ((m = /^Цена за вес:\s*(\d+)\s*₽\/(кг|100гр)(?:\s+—\s+(.*))?$/i.exec(rawLine))) {
+      const last = rebuiltCart[rebuiltCart.length - 1];
+      if (last?.product.weighted && isManagerMode()) {
+        const sourceBase = m[2].toLowerCase() === 'кг' ? 1000 : 100;
+        const value = Number(m[1]) * (last.product.priceBaseGrams || 100) / sourceBase;
+        const adjustment = sanitizeItemDiscount({ type: 'rate', value, reason: m[3] });
+        if (adjustment) last.discount = adjustment;
+      }
+      lastWeightResult = null;
+      continue;
+    }
+    if ((m = /^Цена позиции:\s*(\d+)\s*₽(?:\s+—\s+(.*))?$/i.exec(rawLine))) {
+      const last = rebuiltCart[rebuiltCart.length - 1];
+      if (last && isManagerMode()) {
+        const adjustment = sanitizeItemDiscount({ type: 'price', value: Number(m[1]), reason: m[2] });
+        if (adjustment) last.discount = adjustment;
+      }
+      lastWeightResult = null;
+      continue;
+    }
     // 26.10: «Скидка −10% (−200 ₽): причина → 1800 ₽» — скидка менеджера на предыдущую позицию (только в менеджерском режиме)
     if ((m = /^Скидка\s*[−\-–]\s*([\d.,]+)\s*(%|₽)(?:\s*\([^)]*\))?\s*(?::\s*(.*?))?(?:\s*→.*)?$/.exec(rawLine))) {
       const last = rebuiltCart[rebuiltCart.length - 1];
@@ -17032,6 +17231,27 @@ async function runVerifyOrder() {
     // применяем через selectedGiftId уже после сборки остальной корзины
     // (см. ниже), чтобы он показался как настоящий бесплатный подарок, а не
     // ещё одна платная строка. См. status-2026-09-18.
+    if ((m = /^(?:№?\d+[.)]?\s+)?(.+?)\s*—\s*🎁(?:\s*·\s*(.+))?\s*$/u.exec(rawLine))) {
+      lastWeightResult = null;
+      const name = m[1].trim();
+      const product = isManagerMode() ? products.find(p => normalizeSearch(p.name) === normalizeSearch(name)) : null;
+      const quantity = m[2] || '';
+      const count = quantity.match(/^(\d+)\s*шт$/i);
+      const pieces = /^\d+гр(?:,\s*\d+гр)*$/i.test(quantity)
+        ? quantity.split(',').map(part => ({ weight: parseInt(part, 10), note: '' }))
+        : [];
+      const qty = count ? Number(count[1]) : 1;
+      const valid = product && (product.weighted ? pieces.length && pieces.every(piece => piece.weight > 0)
+        : (!quantity || count) && Number.isSafeInteger(qty) && qty > 0);
+      if (valid) {
+        const discount = { type: 'price', value: 0, reason: '' };
+        rebuiltCart.push(product.weighted ? { product, pieces, discount } : { product, qty, discount });
+      }
+      results.push({ num: '🎁', name, status: valid ? 'ok' : 'unknown',
+        text: valid ? 'добавлен бесплатно' : 'подарок требует ручной проверки' });
+      continue;
+    }
+
     if ((m = GIFT_LINE_RE.exec(rawLine))) {
       lastWeightResult = null;
       const giftNamePart = m[2].trim();
