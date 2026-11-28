@@ -3647,14 +3647,16 @@ html.h3-nov4 { --holiday-art: url("data:image/svg+xml,%3Csvg xmlns=%22http://www
 .holiday-slide.holiday-illustrated .holiday-art-image {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  opacity: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   pointer-events: none;
 }
-.holiday-slide.holiday-art-ready .holiday-art-image { opacity: 1; }
-.holiday-slide.holiday-art-ready::before,
-.holiday-slide.holiday-art-ready::after { content: none; }
-.holiday-slide.holiday-art-ready .ny-in {
+.holiday-slide.holiday-illustrated::before,
+.holiday-slide.holiday-illustrated::after { z-index: -1; }
+.holiday-slide.holiday-illustrated .ny-in {
+  z-index: 1;
   background: radial-gradient(ellipse at center, #170d19a8, transparent 78%);
 }
 .holiday-slide.holiday-illustrated .ny-in {
@@ -6641,7 +6643,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-11-29-v63');
+console.log('[Mr.Mouse] Версия скрипта: 2026-11-29-v64');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -35577,8 +35579,8 @@ function syncHolidayCalendar() {
 let calendarNyOn;
 function bannerSlideHtml(b, eager) {
   if (b.holiday) return `<div class="banner-slide holiday-slide holiday-illustrated">
-    <img class="holiday-art-image" src="holiday-art/${b.holiday}-storybook.jpg" alt=""
-      loading="${eager ? 'eager' : 'lazy'}" onload="this.parentElement.classList.add('holiday-art-ready')">
+    <img class="holiday-art-image" src="holiday-art/${b.holiday}-storybook.jpg?v=2" alt=""
+      loading="eager" onerror="this.hidden = true">
     <div class="ny-in">
       <div class="ny-k"></div>
       <div class="ny-row"><span class="ny-n"></span><span class="ny-w"></span></div>
