@@ -5525,7 +5525,8 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
 #confirmModal.cdek-box-warning .confirm-actions { flex-direction: column; }
 #confirmModal.cdek-box-warning #confirmNo { background: var(--wine); color: #fff; }
 #confirmModal.cdek-box-warning #confirmYes { background: transparent; color: var(--wine); box-shadow: none; }
-</style></head>
+</style><style>#cartBody .ci-step .cart-inline-qty { width: 42px; height: 30px; padding: 2px; font-size: 1rem; }</style>
+</head>
 <body>
 <!-- 08.10: гравюрные значки разделов (вариант D «Гравюра») -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="gravureIcons"><defs>
@@ -6643,7 +6644,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-11-29-v64');
+console.log('[Mr.Mouse] Версия скрипта: 2026-11-29-v66');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -12240,7 +12241,7 @@ function sanitizeItemDiscount(d) {
 function setCartItemRate(id, raw) {
   if (!isManagerMode()) return;
   const item = cart.find(entry => entry.product.id === id);
-  if (!item?.product.weighted || item.preorder) return;
+  if (!item || item.preorder) return;
   const text = String(raw).trim().replace(/\s/g, '');
   const amount = Number(text);
   if (!/^\d*$/.test(text) || !Number.isSafeInteger(amount)) {
@@ -12248,7 +12249,7 @@ function setCartItemRate(id, raw) {
     renderCart();
     return;
   }
-  if (text === '' || amount === item.product.price) {
+  if (text === '' || amount === (item.product.weighted ? item.product.price : item.product.unitPrice)) {
     if (item.discount?.type === 'rate') delete item.discount;
   } else {
     item.discount = { type: 'rate', value: amount, reason: item.discount?.type === 'rate' ? item.discount.reason : '' };
@@ -12257,6 +12258,7 @@ function setCartItemRate(id, raw) {
   renderCart();
 }
 function cartItemTotalAtRate(item, rate) {
+  if (!item.product.weighted) return rate * (Number(item.qty) || 0);
   const grams = (item.pieces || []).reduce((sum, piece) => sum + (Number(piece.weight) || 0), 0);
   return Math.round(rate * grams / (item.product.priceBaseGrams || 100));
 }
@@ -12267,7 +12269,7 @@ function cartItemDiscountAmount(item) {
   if (!Number.isFinite(v) || (d.type === 'price' || d.type === 'rate' ? v < 0 : v <= 0)) return 0;
   const gross = cartItemLinePrice(item);
   if (d.type === 'price') return gross - Math.round(v);
-  if (d.type === 'rate') return item.product.weighted ? gross - cartItemTotalAtRate(item, v) : 0;
+  if (d.type === 'rate') return item.preorder ? 0 : gross - cartItemTotalAtRate(item, v);
   const amt = d.type === 'rub' ? Math.round(v) : Math.round(gross * Math.min(100, v) / 100);
   return Math.max(0, Math.min(gross, amt));
 }
@@ -12275,9 +12277,9 @@ function cartItemNetPrice(item) { return cartItemLinePrice(item) - cartItemDisco
 // «Скидка −10% (−200 ₽): причина → 1800 ₽» — строка под позицией в тексте заказа
 function itemDiscountLine(item) {
   const d = item.discount;
-  if (isManagerMode() && item.product.weighted && d?.type === 'rate') {
-    const unit = item.product.priceBaseGrams === 1000 ? 'кг' : '100гр';
-    return `    Цена за вес: ${d.value} ₽/${unit}${d.reason ? ' — ' + d.reason : ''}`;
+  if (isManagerMode() && !item.preorder && d?.type === 'rate') {
+    const unit = !item.product.weighted ? 'шт' : item.product.priceBaseGrams === 1000 ? 'кг' : '100гр';
+    return `    ${item.product.weighted ? 'Цена за вес' : 'Цена за штуку'}: ${d.value} ₽/${unit}${d.reason ? ' — ' + d.reason : ''}`;
   }
   const amt = cartItemDiscountAmount(item);
   if (!amt) return '';
@@ -12982,11 +12984,15 @@ function renderCartInner() {
       detailText = item.exactGrams ? item.exactGrams + 'гр × ' + p.price + '₽/' + (p.priceBaseGrams === 1000 ? 'кг' : '100гр')
         : item.qty > 1 ? item.qty + ' шт × ' + p.unitPrice + '₽' : p.unitPrice + '₽';
       if (p.priceMode === 'approxPiece' && !item.exactGrams) detailText += ` (${p.isExactLastPieceWeight ? '' : '~'}${p.pieceWeightGrams}гр/шт)`;
+      if (isManagerMode()) {
+        const rate = item.discount?.type === 'rate' ? item.discount.value : p.unitPrice;
+        rateEditor = `${item.qty > 1 ? item.qty + ' шт × ' : ''}<label class="cart-inline-rate"><input type="text" inputmode="numeric" class="cart-weight-input" data-fkey="rate${p.id}" value="${esc(String(rate))}" aria-label="Цена за шт" title="Пустое поле возвращает цену каталога" onchange="deferCartChange(setCartItemRate, ${p.id}, this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"><span>₽/шт</span></label>${item.exactGrams ? ' · ' + item.exactGrams + 'гр' : ''}`;
+      }
       extraHtml = `
         <div class="ci-step" style="margin-top:4px;display:flex;align-items:center;gap:6px">
           <button class="qty-btn" onclick="cartQtyMinus(${p.id})">−</button>
-          ${isManagerMode() && !mobileClientLayout
-            ? `<input class="qty-num-boxed" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" onfocus="moveCaretToEnd(this)" data-fkey="q${p.id}" value="${item.qty}" onchange="deferCartChange(setExactQty, ${p.id}, this.value, this)" title="Точное количество">`
+          ${isManagerMode()
+            ? `<input class="qty-num-boxed cart-inline-qty" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" onfocus="moveCaretToEnd(this)" data-fkey="q${p.id}" value="${item.qty}" onchange="deferCartChange(setExactQty, ${p.id}, this.value, this)" aria-label="Количество, шт" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">`
             : `<span class="qty-num">${item.qty}</span>`}
           <button class="qty-btn" onclick="changeQty(${p.id},1)">+</button>
         </div>
@@ -15358,9 +15364,11 @@ function setItemDiscType(t) {
   const item = cart[itemDiscIdx];
   const rateBtn = document.getElementById('itemDiscTypeRate');
   const weighted = !!item?.product.weighted;
-  rateBtn.hidden = !weighted;
-  rateBtn.textContent = item?.product.priceBaseGrams === 1000 ? 'За кг' : 'За 100 г';
-  itemDiscType = t === 'rate' ? (weighted ? 'rate' : 'price') : (['rub', 'price'].includes(t) ? t : 'pct');
+  const rateAllowed = !!item && !item.preorder;
+  const catalogRate = weighted ? item.product.price : item?.product.unitPrice;
+  rateBtn.hidden = !rateAllowed;
+  rateBtn.textContent = !weighted ? 'За штуку' : item?.product.priceBaseGrams === 1000 ? 'За кг' : 'За 100 г';
+  itemDiscType = t === 'rate' ? (rateAllowed ? 'rate' : 'price') : (['rub', 'price'].includes(t) ? t : 'pct');
   rateBtn.classList.toggle('on', itemDiscType === 'rate');
   document.getElementById('itemDiscTypePct').classList.toggle('on', itemDiscType === 'pct');
   document.getElementById('itemDiscTypeRub').classList.toggle('on', itemDiscType === 'rub');
@@ -15369,7 +15377,7 @@ function setItemDiscType(t) {
   const gross = item ? cartItemLinePrice(item) : 0;
   // при смене вида — пересчитываем уже введённое число в новый вид, чтобы итог не «прыгал»
   if (item && prev !== itemDiscType && (prev === 'rate' || itemDiscType === 'rate')) {
-    inp.value = itemDiscType === 'rate' ? item.product.price : itemDiscType === 'price' ? cartItemNetPrice(item) : '';
+    inp.value = itemDiscType === 'rate' ? catalogRate : itemDiscType === 'price' ? cartItemNetPrice(item) : '';
   } else if (item && prev !== itemDiscType && inp.value.trim()) {
     const v = readItemDiscValue();
     if (Number.isFinite(v)) {
@@ -15378,7 +15386,7 @@ function setItemDiscType(t) {
       inp.value = itemDiscType === 'price' ? String(gross - a) : itemDiscType === 'rub' ? String(a) : (gross ? String(Math.round(a / gross * 1000) / 10) : '');
     }
   }
-  inp.placeholder = itemDiscType === 'rate' ? String(item.product.price) : itemDiscType === 'pct' ? '10' : (itemDiscType === 'price' ? String(gross || 1500) : '200');
+  inp.placeholder = itemDiscType === 'rate' ? String(catalogRate) : itemDiscType === 'pct' ? '10' : (itemDiscType === 'price' ? String(gross || 1500) : '200');
   updateItemDiscPreview();
 }
 function readItemDiscValue() { return parseFloat(String(document.getElementById('itemDiscValue').value).replace(/\s/g, '').replace(',', '.')); }
@@ -15402,7 +15410,7 @@ function updateItemDiscPreview() {
 function applyItemDiscount() {
   const item = cart[itemDiscIdx]; if (!item) return;
   const v = readItemDiscValue();
-  if (itemDiscType === 'rate' && !item.product.weighted) return;
+  if (itemDiscType === 'rate' && item.preorder) return;
   if (itemDiscType === 'price' || itemDiscType === 'rate') {
     if (!Number.isSafeInteger(Math.round(v)) || v < 0) { showToast('Впишите корректную цену позиции'); return; }
   } else if (!(v > 0)) { showToast('Введите размер скидки'); return; }
@@ -17307,11 +17315,12 @@ async function runVerifyOrder() {
   for (const rawLine of rawLines) {
     let m;
 
-    if ((m = /^Цена за вес:\s*(\d+)\s*₽\/(кг|100гр)(?:\s+—\s+(.*))?$/i.exec(rawLine))) {
+    if ((m = /^Цена за (?:вес|штуку):\s*(\d+)\s*₽\/(кг|100гр|шт)(?:\s+—\s+(.*))?$/i.exec(rawLine))) {
       const last = rebuiltCart[rebuiltCart.length - 1];
-      if (last?.product.weighted && isManagerMode()) {
-        const sourceBase = m[2].toLowerCase() === 'кг' ? 1000 : 100;
-        const value = Number(m[1]) * (last.product.priceBaseGrams || 100) / sourceBase;
+      const unit = m[2].toLowerCase();
+      if (last && !last.preorder && isManagerMode() && !!last.product.weighted === (unit !== 'шт')) {
+        const sourceBase = unit === 'кг' ? 1000 : 100;
+        const value = unit === 'шт' ? Number(m[1]) : Number(m[1]) * (last.product.priceBaseGrams || 100) / sourceBase;
         const adjustment = sanitizeItemDiscount({ type: 'rate', value, reason: m[3] });
         if (adjustment) last.discount = adjustment;
       }
