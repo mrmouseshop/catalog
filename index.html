@@ -5524,7 +5524,14 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
 <style>
 #confirmModal.cdek-box-warning .confirm-actions { flex-direction: column; }
 #confirmModal.cdek-box-warning #confirmNo { background: var(--wine); color: #fff; }
-#confirmModal.cdek-box-warning #confirmYes { background: transparent; color: var(--wine); box-shadow: none; }
+#confirmModal.cdek-box-warning #confirmYes {
+  background: transparent;
+  color: var(--wine);
+  border: 1px solid currentColor;
+  box-shadow: none;
+  min-height: 44px;
+}
+#confirmModal.cdek-box-warning .confirm-actions { gap: 12px; }
 </style><style>#cartBody .ci-step .cart-inline-qty { width: 42px; height: 30px; padding: 2px; font-size: 1rem; }</style>
 </head>
 <body>
@@ -6645,7 +6652,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-11-30-v68');
+console.log('[Mr.Mouse] Версия скрипта: 2026-11-30-v69');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -13762,9 +13769,10 @@ function onExpressToggle() {
 // Если наличные уже отмечены, а человек пытается включить срочную доставку —
 // предупреждение покажет onExpressToggle. Здесь просто прячем предупреждение,
 // если наличные сняли вручную.
-function cashDeliveryDateAllowed(now = new Date()) {
+function cashDeliveryDateAllowed(now = mskNow()) {
   if (deliveryMethod !== 'courier' || deliveryDateType === 'today') return true;
   const value = document.getElementById('deliveryDateInput')?.value || '';
+  if (!value) return true;
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return false;
   const day = Date.UTC(+match[1], +match[2] - 1, +match[3]);
