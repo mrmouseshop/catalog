@@ -91,8 +91,8 @@ function catalogHoliday(now, query) {
      обычном Safari, из-за чего тап по PDF уходил в WebApp.openLink() (==
      window.open) и меню "Поделиться" не показывалось; плюс лишний запрос к
      telegram.org, который на части сетей подвисает. Убрана целиком. -->
-<script src="photos.js?v=33fca705ae" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
-<script src="banners.js?v=46700a5af5" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
+<script src="photos.js?v=de45d3af9a" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="banners.js?v=927d2bb018" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- Шрифты Google Fonts подключены АСИНХРОННО (preload + подмена rel на
      "stylesheet" по onload), а не обычным блокирующим <link rel="stylesheet">.
      Причина: обычный <link rel="stylesheet"> — блокирующий ресурс, и любой
@@ -6041,6 +6041,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
         <div class="field-note" id="cashExpressWarning" style="display:none;color:#c0392b;">
           Только предоплата. При срочной доставке (в т.ч. «Экспресс с утра») оплата наличными недоступна — такой заказ везёт курьер сторонней курьерской организации (Яндекс) или собирается вне обычного расписания, и приём оплаты на месте не гарантирован.
         </div>
+        <div class="field-note" id="cashDateWarning" role="status" style="display:none;color:#c0392b;">Наличные доступны при доставке сегодня, завтра или послезавтра. Без оплаты заказ храним не дольше двух дней. Перенесите доставку на более ранний срок или смените способ оплаты.</div>
         <div class="field-note" id="lateOrderNote" style="display:none;color:#c0392b;">
           Сегодня уже поздно для доставки курьером по расписанию — доступна только срочная доставка (галочка выше проставлена автоматически) либо оформление на завтра.
         </div>
@@ -6644,7 +6645,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-11-29-v66');
+console.log('[Mr.Mouse] Версия скрипта: 2026-11-30-v68');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -7515,7 +7516,7 @@ function computeStockFields(rec, kind) {
   return { reserveWord, isReserved, stockQty, reserveQty, publicQty, stockQtyPieces, stockPiecesInfo, newStockCols: newCols };
 }
 
-function mapRecord(rec) {
+function mapRecord(rec, productId = idCounter++) {
   const rawCat = (rec.Category || rec['Категория'] || "Без категории").trim();
   // Новое поле New (Checkbox) — приоритетный источник; пока не все товары
   // мигрированы, оставляем старую проверку по тексту как запасной вариант
@@ -7763,7 +7764,7 @@ function mapRecord(rec) {
   }
 
   return {
-    id: idCounter++,
+    id: productId,
     recId: rec.Id,
     name: rawName || "Без названия",
     cat: cleanCat,
@@ -7963,13 +7964,45 @@ function applyRawRecords(rawRecords) {
   // Подстраховка: пустые/незаполненные строки в NocoDB (без названия) не
   // должны попадать на витрину, даже если по ошибке помечены "в наличии"
   const withName = rawRecords.filter(rec => (rec.Name || '').toString().trim());
-  products = withName.filter(isAvailable).map(mapRecord);
+  products = withName.filter(isAvailable).map(rec => mapRecord(rec));
   replacePromoCodes(rawRecords);
   rebuildCatalogCategories();
   // Пересчитываем вкладки категорий сразу же — иначе "Успейте" останется
   // скрытой (какой была до загрузки данных) даже если товары с истекающим
   // сроком годности на самом деле есть
   renderCategories();
+}
+
+async function fetchLiveCatalog() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    const res = await fetch('catalog.json?t=' + Date.now(), {
+      cache: 'no-store', headers: { 'X-Live': '1' }, signal: controller.signal
+    });
+    if (!res.ok) throw new Error('catalog.json: HTTP ' + res.status);
+    const records = await res.json();
+    const ids = new Set();
+    if (!Array.isArray(records)) throw new Error('Некорректный формат каталога');
+    for (const rec of records) {
+      const id = rec && rec.Id;
+      if ((typeof id !== 'number' && typeof id !== 'string') || !String(id).trim() || ids.has(String(id))) {
+        throw new Error('Некорректный или повторяющийся Id в каталоге');
+      }
+      ids.add(String(id));
+    }
+    return records;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function showCatalogSnapshotStatus(message) {
+  const banner = document.getElementById('offlineSnapshotBanner');
+  if (banner) {
+    banner.textContent = message;
+    banner.classList.toggle('show', !!message);
+  }
 }
 
 async function loadCatalog() {
@@ -7991,7 +8024,7 @@ async function loadCatalog() {
 
   const forceRefresh = new URLSearchParams(location.search).get('refresh') === '1';
 
-  let cached = readCatalogCache();
+  let cached = forceRefresh ? null : readCatalogCache();
   if (cached && !forceRefresh) {
     try {
       applyRawRecords(cached.records);
@@ -8002,6 +8035,7 @@ async function loadCatalog() {
   }
   if (cached && !forceRefresh) {
     catalogFullyLoaded = true;
+    showCatalogSnapshotStatus('Показан сохранённый каталог. Проверяем обновления…');
     renderProducts();
     maybeShowOfflinePrompt();
     // Важно: НЕЛЬЗЯ повторно вызвать applyRawRecords() на свежих данных
@@ -8027,30 +8061,28 @@ async function loadCatalog() {
   }, 6000);
 
   try {
-    // ЗАГРУЖАЕМ ЛОКАЛЬНУЮ СТАТИКУ ИЗ КЭША НА GITHUB
-    const res = await fetch('catalog.json?t=' + Date.now(), { cache: 'no-store' });
-    clearTimeout(slowLoadTimer);
-    
-    if (!res.ok) throw new Error("Ошибка загрузки catalog.json: " + res.status);
-    
-    const allRawRecords = await res.json();
-
+    const allRawRecords = await fetchLiveCatalog();
     applyRawRecords(allRawRecords);
+    lastStockRefreshTime = Date.now();
+    lastStockRefreshOk = true;
+    showCatalogSnapshotStatus('');
     catalogFullyLoaded = true;
     renderProducts();
     writeCatalogCache(allRawRecords);
     maybeShowOfflinePrompt();
   } catch (err) {
+    // Поддержка устройств, где старая версия сохранила каталог только в Cache Storage.
+    const fallback = !forceRefresh && window.caches &&
+      await window.caches.match(new URL('catalog.json', location.href).href).catch(() => null);
+    if (!fallback?.ok) throw err;
+    applyRawRecords(await fallback.json());
+    catalogFullyLoaded = true;
+    lastStockRefreshOk = false;
+    showCatalogSnapshotStatus('Не удалось обновить каталог. Показаны сохранённые данные.');
+    renderProducts();
+    maybeShowOfflinePrompt();
+  } finally {
     clearTimeout(slowLoadTimer);
-    if (cached) {
-      applyRawRecords(cached.records);
-      catalogFullyLoaded = true;
-      renderProducts();
-      showToast('⚠️ Не удалось обновить каталог — показываем сохранённую версию');
-      maybeShowOfflinePrompt();
-    } else {
-      throw err;
-    }
   }
 }
 
@@ -8102,19 +8134,6 @@ let stockRefreshPromise = null;
 let lastStockRefreshOk = false;
 let pendingCartStockNotice = null; // текст сообщения в корзине после сверки
 
-const STOCK_COMPARE_FIELDS = ['inStock', 'name', 'price', 'unitPrice', 'oldPrice', 'oldUnitPrice', 'priceMode',
-  'pieceWeightGrams', 'stockQty', 'reserveQty', 'publicQty', 'isReserved', 'stockQtyPieces', 'stockPiecesInfo', 'isSale',
-  // 15.10: раньше менялись только цены/остатки — срок годности, акции («−N% на заказ», «успейте», новинка, «мало»),
-  // свойства и подкатегории в карточке не перерисовывались, пока клиент не перезагрузит страницу
-  'bestBefore', 'daysLeft', 'isExpiringSoon', 'isNew', 'isLowStock', 'notCut', 'hasOrderDiscount', 'orderDiscountPercent',
-  'giftThreshold', 'fat', 'aging', 'milk', 'minQty', 'minWeightGrams', 'description', 'cat', 'subcat', 'subcats', 'countries'];
-// Поля, от которых зависят вкладки/полки (Акции, Новинки, «Успейте», подкатегории): при их смене перерисовываем всё
-const STOCK_STRUCT_FIELDS = ['inStock', 'isSale', 'hasOrderDiscount', 'isNew', 'isExpiringSoon', 'cat', 'subcat', 'subcats'];
-function stockSnapshot(p, fields) {
-  const o = {};
-  (fields || STOCK_COMPARE_FIELDS).forEach(k => { o[k] = p[k]; });
-  return JSON.stringify(o);
-}
 function cartItemPriceSignature(item) {
   const p = item.product;
   return [p.price, p.unitPrice, p.priceMode, p.pieceWeightGrams].join('|');
@@ -8124,48 +8143,49 @@ function refreshStockLevels() {
   if (!catalogFullyLoaded) return Promise.resolve(false);
   if (stockRefreshPromise) return stockRefreshPromise;
   stockRefreshInFlight = true;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
+  const giftsWereVerified = lastStockRefreshOk;
+  let refreshed = false;
   stockRefreshPromise = (async () => {
     try {
-      const res = await fetch('catalog.json?t=' + Date.now(), { cache: 'no-store', headers: { 'X-Live': '1' }, signal: controller.signal });
-      if (!res.ok) return false; // Тихо пропускаем — попробуем на следующем тике
-      const allRawRecords = await res.json();
-      if (!Array.isArray(allRawRecords)) throw new Error('Некорректный формат каталога');
-      const byRecId = new Map(allRawRecords.map(rec => [String(rec.Id), rec]));
+      const allRawRecords = await fetchLiveCatalog();
+      const existing = new Map(products.map(p => [String(p.recId), p]));
+      const freshProducts = allRawRecords.filter(rec => String(rec.Name || '').trim() && isAvailable(rec))
+        .map(rec => mapRecord(rec, existing.get(String(rec.Id))?.id));
+      const detail = document.getElementById('productInfoModal');
+      const detailId = detail?.classList.contains('open') ? Number(detail.dataset.productId) : null;
+      let detailChanged = false;
       const cartPriceBefore = new Map(cart.map(it => [it.product.recId, cartItemPriceSignature(it)]));
-      const changedIds = [];
-      let availabilityChanged = false;
-      for (const p of products) {
-        const before = stockSnapshot(p);
-        const structBefore = stockSnapshot(p, STOCK_STRUCT_FIELDS);
-        const rec = byRecId.get(String(p.recId));
-        const available = !!rec && (rec.Name || '').toString().trim() && isAvailable(rec);
-        if (available) {
-          // Полное пересоздание полей товара из свежей записи, КРОМЕ id
-          const fresh = mapRecord(rec);
-          delete fresh.id;
-          if (p.reserveWord.toLowerCase() !== fresh.reserveWord.toLowerCase()) unlockedReservations.delete(p);
-          Object.assign(p, fresh);
-        } else {
-          // Товар снят с продажи (или удалён из каталога) — оставляем объект
-          // на месте (на него могут ссылаться корзина/DOM), но помечаем
-          unlockedReservations.delete(p);
-          p.inStock = false;
+      const next = [];
+      let catalogChanged = false;
+      for (const fresh of freshProducts) {
+        const key = String(fresh.recId);
+        const p = existing.get(key);
+        if (!p) {
+          next.push(fresh);
+          catalogChanged = true;
+          continue;
         }
-        if (stockSnapshot(p) !== before) {
-          changedIds.push(p.id);
-          if (stockSnapshot(p, STOCK_STRUCT_FIELDS) !== structBefore) availabilityChanged = true;
+        existing.delete(key);
+        if (p.reserveWord.toLowerCase() !== fresh.reserveWord.toLowerCase()) unlockedReservations.delete(p);
+        if (!catalogChanged || p.id === detailId) {
+          const changed = Object.keys(fresh).some(k => fresh[k] !== p[k] &&
+            (typeof fresh[k] !== 'object' || JSON.stringify(fresh[k]) !== JSON.stringify(p[k])));
+          if (changed) catalogChanged = true;
+          if (p.id === detailId) detailChanged = changed;
         }
+        Object.assign(p, fresh);
+        next.push(p);
       }
-      // Сохраняем объекты/ID существующих позиций, добавляем появившиеся записи.
-      const known = new Set(products.map(p => String(p.recId)));
-      for (const rec of allRawRecords) {
-        if (known.has(String(rec.Id)) || !(rec.Name || '').toString().trim() || !isAvailable(rec)) continue;
-        const fresh = mapRecord(rec);
-        products.push(fresh); known.add(String(rec.Id));
-        changedIds.push(fresh.id); availabilityChanged = true;
+      for (const p of existing.values()) {
+        if (p.inStock !== false) catalogChanged = true;
+        if (p.id === detailId) closeProductInfo();
+        unlockedReservations.delete(p);
+        p.inStock = false;
+        p.giftThreshold = 0;
+        next.push(p);
       }
+      catalogChanged ||= next.some((p, i) => p !== products[i]);
+      products = next;
       rebuildCatalogCategories();
 
       // Промокоды тоже могли поменяться
@@ -8196,17 +8216,15 @@ function refreshStockLevels() {
         updateCartCount();
       }
 
-      if (availabilityChanged) {
+      if (catalogChanged) {
         renderCategories();   // 15.10: вкладки (Акции/Новинки/Успейте/подкатегории) тоже могли измениться
         renderProducts();
-      } else {
-        // Точечно перерисовываем только реально изменившиеся карточки — не
-        // сбрасываем скролл/фильтры у человека, который листает каталог
-        for (const id of changedIds) updateSingleProductCard(id);
+        if (detailChanged) openProductInfo(detailId);
       }
-      if (promoChanged || removed.length || repriced.length || restocked.length || keptAsCustom.length || changedIds.length) {
+      if (!giftsWereVerified || promoChanged || removed.length || repriced.length || restocked.length || keptAsCustom.length || catalogChanged) {
         if (document.getElementById('cartDrawer')?.classList.contains('open')) renderCart();
       }
+      refreshed = true;
       return true;
     } catch (e) {
       // Сетевая ошибка — не критично, попробуем на следующем тике/при
@@ -8214,9 +8232,11 @@ function refreshStockLevels() {
       console.warn('Фоновое обновление каталога не удалось:', e);
       return false;
     } finally {
-      clearTimeout(timeout);
       stockRefreshInFlight = false;
       stockRefreshPromise = null;
+      lastStockRefreshOk = refreshed;
+      showCatalogSnapshotStatus(refreshed ? '' : 'Не удалось обновить каталог. Показаны последние доступные данные.');
+      if (!refreshed && giftsWereVerified && document.getElementById('cartDrawer')?.classList.contains('open')) renderCart();
     }
   })();
   return stockRefreshPromise;
@@ -8245,7 +8265,7 @@ function setSendButtonsChecking(state) {
 }
 function ensureFreshStockForCart() {
   if (!catalogFullyLoaded || window.OFFLINE_SNAPSHOT) return Promise.resolve(true);
-  if (lastStockRefreshOk && Date.now() - lastStockRefreshTime < CART_FRESHNESS_MS) { setSendButtonsChecking('ok'); return Promise.resolve(true); }
+  if (!stockRefreshPromise && lastStockRefreshOk && Date.now() - lastStockRefreshTime < CART_FRESHNESS_MS) { setSendButtonsChecking('ok'); return Promise.resolve(true); }
   setSendButtonsChecking('checking');
   return refreshStockLevels().then(ok => {
     setSendButtonsChecking(ok ? 'ok' : 'failed');
@@ -8265,7 +8285,7 @@ function scheduleStockRefresh() {
   // должно заваливать сервер запросами.
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
-    if (Date.now() - lastStockRefreshTime < 60000) return;
+    if (lastStockRefreshOk && Date.now() - lastStockRefreshTime < CART_FRESHNESS_MS) return;
     refreshStockLevels();
   });
 }
@@ -12393,12 +12413,9 @@ function getActiveOrderDiscount() {
 // итог ниже порога, подарок не положен. Аргумент — эта сумма после скидки
 // (см. giftBase в computeCartTotals).
 function getGiftCandidates(subtotal) {
-  return products.filter(p => {
-    const threshold = p.giftThreshold || 0;
-    if (threshold <= 0) return false;
-    if (subtotal < threshold) return false;
-    return true;
-  });
+  if (!lastStockRefreshOk || window.OFFLINE_SNAPSHOT) return [];
+  return products.filter(p => p.inStock === true && Number.isFinite(p.giftThreshold) &&
+    p.giftThreshold > 0 && subtotal >= p.giftThreshold && effectiveStockLimit(p, p.weighted) !== 0);
 }
 
 // Разрешает текущий выбор клиента (selectedGiftId) в реальный товар — но
@@ -12492,6 +12509,12 @@ function closeGiftChoiceModal() {
 }
 
 function chooseGift(id) {
+  if (!computeCartTotals().giftCandidates.some(p => p.id === id)) {
+    closeGiftChoiceModal();
+    renderCart();
+    showToast('Этот подарок больше недоступен. Проверьте корзину.');
+    return;
+  }
   selectedGiftId = id;
   const pendingSendChannel = giftModalSendChannel;
   closeGiftChoiceModal();
@@ -12695,6 +12718,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (document.fonts) document.fonts.ready.then(fitDeliveryRecalcNote);
 });
 function renderCart() {
+  syncCashDateRestriction();
   const sc = document.getElementById('cartDrawerBody');
   const top = sc ? sc.scrollTop : 0;
   const r = renderCartInner();
@@ -13738,7 +13762,34 @@ function onExpressToggle() {
 // Если наличные уже отмечены, а человек пытается включить срочную доставку —
 // предупреждение покажет onExpressToggle. Здесь просто прячем предупреждение,
 // если наличные сняли вручную.
+function cashDeliveryDateAllowed(now = new Date()) {
+  if (deliveryMethod !== 'courier' || deliveryDateType === 'today') return true;
+  const value = document.getElementById('deliveryDateInput')?.value || '';
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const day = Date.UTC(+match[1], +match[2] - 1, +match[3]);
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return day >= today && day <= today + 2 * 86400000;
+}
+
+function syncCashDateRestriction() {
+  if (isManagerMode()) return;
+  const cash = document.getElementById('cashCheck');
+  if (!cash) return;
+  const allowed = cashDeliveryDateAllowed();
+  const note = document.getElementById('cashDateWarning');
+  if (note) note.style.display = allowed ? 'none' : 'block';
+  cash.disabled = !allowed || deliveryMethod === 'cdek' ||
+    !!document.getElementById('expressCheck')?.checked ||
+    !!document.getElementById('nightExpressCheck')?.checked;
+  if (!allowed && cash.checked) {
+    cash.checked = false;
+    showToast('Для этой даты нужна предоплата. Без оплаты заказ храним не дольше двух дней.');
+  }
+}
+
 function onCashToggle() {
+  syncCashDateRestriction();
   if (!document.getElementById('cashCheck').checked) {
     document.getElementById('cashExpressWarning').style.display = 'none';
   }
@@ -14455,6 +14506,10 @@ function validateOrderFields() {
   if (!cart.length) { showToast('Корзина пуста'); return false; }
   if (cartHasSeafood() && (deliveryMethod === 'cdek' || document.getElementById('managerCdekFeeCheck')?.checked)) { showToast(SEAFOOD_CDEK_NOTE); return false; }
   if (isManagerMode()) return true; // упрощённые поля, ничего обязательного проверять не нужно
+  if (document.getElementById('cashCheck')?.checked && !cashDeliveryDateAllowed()) {
+    showToast('Перенесите доставку на сегодня, завтра или послезавтра либо смените способ оплаты. Без оплаты заказ храним не дольше двух дней.');
+    return false;
+  }
   if (!deliveryMethod) { showToast('Выберите способ получения'); return false; }
   const sameAsBefore = document.getElementById('sameAsBeforeCheck').checked;
   const phone = document.getElementById('phoneInput').value.trim();
@@ -15056,10 +15111,30 @@ function askNoDeliveryMethod(channel) {
     });
 }
 
+let sendStockCheckPending = false;
 function sendOrder(channel, opts) {
   if (flushCartEdits(() => sendOrder(channel, opts))) return;
   if (cart.length && !isManagerMode() && !deliveryMethod) { pickupCopyNoticePending = false; askNoDeliveryMethod(channel); return; }
   if (!validateOrderFields()) { pickupCopyNoticePending = false; return; }
+  if (!window.OFFLINE_SNAPSHOT && !opts?.acceptUnverified && (stockRefreshPromise || !lastStockRefreshOk ||
+      Date.now() - lastStockRefreshTime >= CART_FRESHNESS_MS)) {
+    if (sendStockCheckPending) return;
+    sendStockCheckPending = true;
+    setSendButtonsChecking('checking');
+    refreshStockLevels().then(ok => {
+      setSendButtonsChecking(ok ? 'ok' : 'failed');
+      renderCart();
+      if (ok) {
+        showToast('Каталог обновлён. Проверьте корзину и нажмите отправку ещё раз.');
+        return;
+      }
+      return askConfirm('Не удалось проверить цены и наличие. Отправить заказ на уточнение менеджеру без автоматического подарка?',
+        'Отправить на уточнение', 'Вернуться').then(confirmed => {
+          if (confirmed) sendOrder(channel, { ...opts, acceptUnverified: true });
+        });
+    }).finally(() => { sendStockCheckPending = false; });
+    return;
+  }
 
   // status-2026-09-30 (f): последняя страховка — товар, снятый с продажи,
   // не должен уйти в заказ, даже если сверка каталога сработала прямо в
@@ -15842,6 +15917,24 @@ function findProductByName(name) {
 // которыми покупатель пользовался бы сам. Адрес — textarea, может занимать
 // несколько строк (например, "Домофон 17" отдельной строкой без подписи) —
 // поэтому берём всё до следующей ИЗВЕСТНОЙ подписи, а не только одну строку.
+function parseManagerDeliverySlot(line) {
+  const match = /^(?:(?:доставка|курьером?)[ \t:–—-]+)?(\d{1,2})\.(\d{1,2})(?:\.(\d{4}|\d{2}))?[\s,]+(?:с\s+)?(\d{1,2})(?::(\d{2}))?\s*(?:до|[-–—])\s*(\d{1,2})(?::(\d{2}))?\s*(?:ч\.?|час(?:а|ов)?)?$/iu.exec(line.trim());
+  if (!match) return null;
+  const [, day, month, year, startHour, startMinute = '00', endHour, endMinute = '00'] = match;
+  const d = Number(day), m = Number(month);
+  const y = year ? Number(year.length === 2 ? '20' + year : year) : 2000;
+  const date = new Date(Date.UTC(y, m - 1, d));
+  if (date.getUTCDate() !== d || date.getUTCMonth() !== m - 1 || date.getUTCFullYear() !== y) return null;
+  const start = Number(startHour) * 60 + Number(startMinute);
+  const end = Number(endHour) * 60 + Number(endMinute);
+  if (Number(startMinute) > 59 || Number(endMinute) > 59 || end > 1440 || start >= end) return null;
+  const pad = value => String(value).padStart(2, '0');
+  return {
+    date: pad(day) + '.' + pad(month) + (year ? '.' + year : ''),
+    time: pad(startHour) + ':' + startMinute + '–' + pad(endHour) + ':' + endMinute,
+  };
+}
+
 function parseAndFillDelivery(text, action = 'replace') {
   // Промокод — общее поле для обеих версий, парсим его до ветвления по
   // режиму. Строка вида "Промокод: LETO2026 (−10%) = −350₽" (см. buildOrderText).
@@ -15962,6 +16055,8 @@ function parseAndFillDelivery(text, action = 'replace') {
     const parts = [];
     if (promoNote) parts.push(promoNote);
     if (method) parts.push(`Способ получения: ${METHOD_LABEL[method]}.`);
+    const slot = text.split('\n').map(parseManagerDeliverySlot).find(Boolean);
+    if (slot) parts.push('Дата и время доставки: ' + slot.date + ', ' + slot.time + '.');
     if (newCostNum > 0) parts.push(`Доставка ${newCostNum}₽ подставлена.`);
     if (prevCost > 0 && newCostNum === 0) parts.push(`⚠️ Стоимость доставки с прошлого заказа (${prevCost}₽) сброшена.`);
     else if (prevCost > 0 && newCostNum > 0 && prevCost !== newCostNum) parts.push(`(было ${prevCost}₽)`);
@@ -17348,7 +17443,10 @@ async function runVerifyOrder() {
       }
       lastWeightResult = null; continue;
     }
-    if (META_LINE_RE.test(rawLine)) { lastWeightResult = null; continue; }
+    if (META_LINE_RE.test(rawLine) || (isManagerMode() && parseManagerDeliverySlot(rawLine))) {
+      lastWeightResult = null;
+      continue;
+    }
 
     // Раньше эта строка не распознавалась вообще и проваливалась в обычный
     // freeform-поиск товара по имени — подарок при этом ошибочно превращался
@@ -17386,7 +17484,8 @@ async function runVerifyOrder() {
       const giftNamePart = m[2].trim();
       const giftThresholdClaimed = parseFloat(m[3]);
       const giftGuess = parseFreeformProductLine(giftNamePart);
-      if (giftGuess && giftGuess.status === 'matched') {
+      if (giftGuess && giftGuess.status === 'matched' && giftThresholdClaimed > 0 &&
+          giftGuess.product.giftThreshold === giftThresholdClaimed && getGiftCandidates(giftThresholdClaimed).includes(giftGuess.product)) {
         pendingGiftProductId = giftGuess.product.id;
         results.push({
           num: '🎁', name: giftGuess.product.name, status: 'ok',
@@ -17395,7 +17494,7 @@ async function runVerifyOrder() {
       } else {
         results.push({
           num: '🎁', name: giftNamePart, status: 'unknown',
-          text: 'строка подарка не распознана как товар каталога — выберите подарок вручную после сборки корзины',
+          text: 'акция или наличие не подтверждены — проверьте подарок после сборки корзины',
         });
       }
       continue;
@@ -35838,7 +35937,11 @@ if (!isManagerMode()) {
 // в конце файла — чтобы кнопка "Попробовать снова" в сообщении об ошибке (см.
 // catch ниже) могла запустить ровно ту же самую загрузку ещё раз, а не только
 // перезагружать всю страницу целиком.
+let catalogLoadPending = false;
 function startCatalogLoad() {
+  if (catalogLoadPending) return;
+  catalogLoadPending = true;
+  window.removeEventListener('online', retryLoadCatalog);
   loadCatalog().then(() => {
     restoreCartFromStorage();
     // Фоновое обновление остатков запускаем один раз, после первой удачной
@@ -35859,6 +35962,7 @@ function startCatalogLoad() {
     // кнопку, чтобы попробовать загрузку ещё раз одним нажатием — сырую
     // ошибку по-прежнему пишем в консоль, если понадобится диагностика.
     console.error('Не удалось загрузить каталог:', err);
+    window.addEventListener('online', retryLoadCatalog, { once: true });
     // Пока каталог недоступен, у клиента должен остаться хоть какой-то
     // способ посмотреть ассортимент и цены — статичный PDF-прайс лежит
     // отдельным файлом и не зависит от NocoDB вовсе, поэтому его можно
@@ -35873,7 +35977,7 @@ function startCatalogLoad() {
       `Проверьте интернет-соединение и попробуйте ещё раз.<br>` +
       `<button class="catalog-retry-btn" onclick="retryLoadCatalog()">Попробовать снова</button><br>` +
       `<a class="catalog-retry-secondary-btn" href="price-list.pdf" target="_blank" rel="noopener" onclick="openPdfPrice(event)">📄 Скачать PDF-прайс</a></div>`;
-  });
+  }).finally(() => { catalogLoadPending = false; });
 }
 
 function retryLoadCatalog() {
