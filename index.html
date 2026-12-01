@@ -91,8 +91,8 @@ function catalogHoliday(now, query) {
      обычном Safari, из-за чего тап по PDF уходил в WebApp.openLink() (==
      window.open) и меню "Поделиться" не показывалось; плюс лишний запрос к
      telegram.org, который на части сетей подвисает. Убрана целиком. -->
-<script src="photos.js?v=0a6fb5cece" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
-<script src="banners.js?v=46700a5af5" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
+<script src="photos.js?v=de45d3af9a" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="banners.js?v=927d2bb018" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- Шрифты Google Fonts подключены АСИНХРОННО (preload + подмена rel на
      "stylesheet" по onload), а не обычным блокирующим <link rel="stylesheet">.
      Причина: обычный <link rel="stylesheet"> — блокирующий ресурс, и любой
@@ -5266,13 +5266,16 @@ html:is(.h3-feb23, .h3-may9, .h3-nov4) { --festival-radius: 3px; }
     border-inline-style: var(--festival-frame, solid);
   }
   html[data-festival-phase="day"]:not(.a11y-on) body:not(.manager-mode) .sg-cnt[data-n]:not([data-n=""]) {
-    display: inline-flex;
+    display: inline-grid;
+    grid-template-columns: max-content 1.45em;
+    flex: none;
+    padding-inline: .85em;
     gap: .4em;
     align-items: center;
   }
   html[data-festival-phase="day"]:not(.a11y-on) body:not(.manager-mode) .sg-cnt[data-n]:not([data-n=""])::after {
     content: '';
-    flex: 0 0 1.45em;
+    width: 1.45em;
     height: 1.45em;
     background: var(--holiday-art, none) center / contain no-repeat;
   }
@@ -6652,7 +6655,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-11-30-v69');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-01-v70');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -8633,9 +8636,9 @@ window.addEventListener('resize', syncPseudoScrolled);
 // "Смотреть все →" на витрине: открываем раздел и прокручиваем к его шапке
 // (витрина стоит в списке товаров ниже, после переключения содержимое
 // меняется целиком — человек должен оказаться в начале нового экрана).
-function openPseudoScreen(cat) {
+function openPseudoScreen(cat, instant = false) {
   setCategory(cat);
-  scrollToCatalogTop();
+  scrollToCatalogTop(instant);
 }
 // "←" в шапке раздела — обратно на "Все" (к витринам), в начало каталога
 function closePseudoScreen() {
@@ -8644,7 +8647,7 @@ function closePseudoScreen() {
   window.scrollTo({ top: 0, behavior: 'instant' });
   document.body.classList.remove('pseudo-scrolled');
 }
-function scrollToCatalogTop() {
+function scrollToCatalogTop(instant = false) {
   let anchor = isPseudoMarkView(activeCategory)
     ? document.getElementById('pseudoHeader')
     : document.getElementById('categoriesWrap');
@@ -8659,7 +8662,7 @@ function scrollToCatalogTop() {
   }
   const top = anchor.getBoundingClientRect().top + window.scrollY - offset;
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-  window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
+  window.scrollTo({ top: Math.max(0, top), behavior: instant ? 'instant' : reduceMotion ? 'auto' : 'smooth' });
 }
 
 // status-2026-10-02: тап по мини-карточке витрины открывает тот раздел, из
@@ -8772,7 +8775,7 @@ function renderShelves(passes) {
         <span class="shelf-price">${oldPrice}${priceMain}</span>
       </button>`;
     }).join('');
-    return `<div class="shelf">
+    return `<div class="shelf" data-category="${esc(cat)}">
       <div class="shelf-head sg-head"><span class="shelf-title sg-inline">${sectionIconSvg(cat)}<span class="sg-t">${title}</span></span><button class="shelf-more" onclick="openPseudoScreen('${cat}')">Смотреть все ${items.length} →</button></div>
       <div class="shelf-row">${cards}</div>
     </div>`;
@@ -35174,9 +35177,15 @@ function closeLogoVideo() {
   };
 
   function initHeroWeather() {
+    if (isManagerMode()) return;
     // Уважаем "меньше анимации" в системных настройках — часть людей
     // специально это включает (укачивает/отвлекает/эпилепсия и т.п.).
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const motion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion && motion.matches) {
+      const resume = () => { if (!motion.matches) { motion.removeEventListener('change', resume); initHeroWeather(); } };
+      if (motion.addEventListener) motion.addEventListener('change', resume);
+      return;
+    }
 
     const canvas = document.getElementById('heroWeatherCanvas');
     const hero = document.querySelector('.hero');
@@ -35262,7 +35271,7 @@ function closeLogoVideo() {
     // (localStorage, 14 дней), и сайт сразу стартует облегчённым.
     // Во время прокрутки, колёсика, нажатий и ввода (с уровня 1) анимация
     // уступает процессор интерфейсу: не чаще 30 кадров/с ещё 0.9 с после действия.
-    const QGAP = [0, 0, 1000 / 30, 1000 / 20, 1000 / 12, 1e9];
+    const QGAP = [1000 / 60, 1000 / 60, 1000 / 30, 1000 / 20, 1000 / 12, 1e9];
     // пороги «дорого»: [средний интервал между кадрами, мс; доля времени,
     // которую JS анимации отнимает у страницы]. Доля, а не мс на кадр:
     // при снижении частоты кадров нагрузка падает, даже если кадр тот же
@@ -35298,14 +35307,31 @@ function closeLogoVideo() {
     // губернатора на это время отключается, иначе он мог понизить качество
     // из-за разовой заминки после возвращения
     let graceUntil = 0;
-    const wake = function () { graceUntil = Math.max(graceUntil, performance.now() + 3000); };
+    let weatherFrame = 0;
+    function scheduleWeather() {
+      if (!weatherFrame && heroVisible && !document.hidden && !(motion && motion.matches) &&
+          !(frames && (qLvl >= 5 || document.documentElement.classList.contains('a11y-still')))) {
+        weatherFrame = requestAnimationFrame(loop);
+      }
+    }
+    const wake = function () {
+      graceUntil = Math.max(graceUntil, performance.now() + 3000);
+      scheduleWeather();
+    };
     // 01.11: во время любой прокрутки (и плавной программной — «лифт» наверх по
     // длинному каталогу) главный поток занят страницей: подгрузка карточек,
     // картинок, вёрстка. Такие кадры медленные не из-за анимации — их не мерить
     window.addEventListener('scroll', function () { graceUntil = Math.max(graceUntil, performance.now() + 1500); }, { passive: true, capture: true });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
     window.addEventListener('focus', wake); window.addEventListener('pageshow', wake);
-    if ('IntersectionObserver' in window) { try { new IntersectionObserver(function (es) { const v = es[es.length - 1].isIntersecting; if (v && !heroVisible) wake(); heroVisible = v; if (heroVisible) lastTime = performance.now(); }, { threshold: 0 }).observe(hero); } catch (e) {} }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        heroVisible = entries[entries.length - 1].isIntersecting;
+        if (heroVisible) { lastTime = performance.now(); wake(); }
+      }).observe(hero);
+    }
+    if (motion && motion.addEventListener) motion.addEventListener('change', wake);
+    new MutationObserver(scheduleWeather).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     let nextDraw = 0, mT0 = 0, mN = 0, mGap = 0, mWork = 0, frames = 0, bad = 0;
     const mGaps = [];
     // проба вверх: после ~20 с ровной работы на облегчённом уровне губернатор
@@ -35313,6 +35339,7 @@ function closeLogoVideo() {
     let goodT = 0, probeFrom = -1, probeEnd = 0, probeFails = 0;
     const tStart = performance.now();
     function loop(now) {
+      weatherFrame = 0;
       const focus = !document.hasFocus || document.hasFocus(), busy = now < busyUntil;
       // 01.11: уступать кадры при прокрутке — только на уже облегчённом уровне
       // (слабое устройство). На сильном (уровень 0) 30 кадров/с во время
@@ -35320,9 +35347,9 @@ function closeLogoVideo() {
       // тяжело, губернатор сам переведёт на уровень 1+, и уступка включится
       const minGap = Math.max(QGAP[qLvl], busy && qLvl >= 1 ? 1000 / 30 : 0);
       // 11.11: версия для слабовидящих, «Остановить анимации» — погода замирает на текущем кадре (не прячется)
-      if (frames > 0 && document.documentElement.classList.contains('a11y-still')) { lastTime = now; requestAnimationFrame(loop); return; }
-      if (!heroVisible || document.hidden || now < nextDraw || (qLvl >= 5 && frames > 0)) { requestAnimationFrame(loop); return; }
-      nextDraw = Math.max(nextDraw + minGap, now - minGap * 0.5);
+      if (!heroVisible || document.hidden || (motion && motion.matches) || (frames && (qLvl >= 5 || document.documentElement.classList.contains('a11y-still')))) return;
+      if (now + 0.5 < nextDraw) { scheduleWeather(); return; }
+      nextDraw = (nextDraw > now - minGap ? nextDraw : now) + minGap;
       // после паузы (вкладка/окно/шапка вне экрана) сцена продолжается с того
       // же места, без скачка: длинный интервал не превращается в рывок
       const rawGap = now - lastTime, dt = rawGap > 250 ? 1 / 60 : Math.max(0, Math.min(rawGap / 1000, 0.1));
@@ -35357,9 +35384,9 @@ function closeLogoVideo() {
               mT0 = now + 500; mN = 0; mGap = 0; mWork = 0; mGaps.length = 0; } }
         } else if (busy || !focus || now <= graceUntil) { mT0 = 0; }
       }
-      requestAnimationFrame(loop);
+      scheduleWeather();
     }
-    requestAnimationFrame(loop);
+    scheduleWeather();
     // Если вкладка была свёрнута — не "доигрываем" сразу большой dt разом
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) lastTime = performance.now();
@@ -35617,11 +35644,11 @@ function nyFit() {
     if (w) el.firstElementChild.style.fontSize = (w / 100) + 'px';
   });
 }
-let nyTimerId = null;
+let nyFitInitialized = false;
 function nyStart() {
   nyFit(); nyPaint();
-  if (nyTimerId) return;
-  nyTimerId = setInterval(nyPaint, 1000);
+  if (nyFitInitialized) return;
+  nyFitInitialized = true;
   window.addEventListener('resize', nyFit);
   if (window.ResizeObserver) {
     const tr = document.getElementById('bannerTrack');
@@ -35677,6 +35704,7 @@ function paintHoliday(now = nyNowMs()) {
 let disposeCarousel = () => {};
 let holidayCalendarTimer;
 let lastCalendarDay;
+let bannersVisible = true;
 function syncHolidayCalendar() {
  clearTimeout(holidayCalendarTimer);
  if (document.hidden || isManagerMode()) return;
@@ -35688,10 +35716,17 @@ function syncHolidayCalendar() {
    if (next?.key !== activeHoliday?.key || next?.date !== activeHoliday?.date || !!nyState(now) !== calendarNyOn) renderBannerCarousel();
    syncDecemberTheme(now, calendarNyOn);
  }
- if (activeHoliday) paintHoliday(now);
+ if (activeHoliday && (bannersVisible || day !== lastPaintedHolidayDay)) {
+   paintHoliday(now);
+   lastPaintedHolidayDay = day;
+ }
+ if (bannersVisible && calendarNyOn) nyPaint();
  const untilMidnight = (day + 1) * 864e5 - 3 * 3600e3 - now;
- holidayCalendarTimer = setTimeout(syncHolidayCalendar, activeHoliday ? Math.min(1000, untilMidnight) : untilMidnight);
+ const ticking = bannersVisible && !document.documentElement.classList.contains('a11y-still') &&
+   (activeHoliday?.midnight > now || (calendarNyOn && nyState(now)?.mode === 'timer'));
+ holidayCalendarTimer = setTimeout(syncHolidayCalendar, ticking ? Math.min(1000, untilMidnight) : untilMidnight);
 }
+let lastPaintedHolidayDay;
 let calendarNyOn;
 function bannerSlideHtml(b, eager) {
   if (b.holiday) return `<div class="banner-slide holiday-slide holiday-illustrated">
@@ -35810,7 +35845,7 @@ function renderBannerCarousel() {
   function scheduleAutoplay(delay) {
     clearTimeout(autoplayTimer);
     autoplayTimer = setTimeout(() => {
-      if (document.documentElement.classList.contains('a11y-still')) { scheduleAutoplay(4000); return; } // 11.11: «Остановить анимации»
+      if (document.hidden || !bannersVisible || document.documentElement.classList.contains('a11y-still')) { scheduleAutoplay(4000); return; }
       goTo(scrollIndex + 1); // может доехать до клона (scrollIndex===realCount) — это ок, см. обработчик scroll ниже
       scheduleAutoplay(dwell());
     }, delay);
@@ -35937,6 +35972,14 @@ if (isManagerMode()) {
 // при каждом открытии — см. toggleCart().
 renderBannerCarousel();
 if (!isManagerMode()) {
+  const carousel = document.getElementById('bannerCarousel');
+  if (carousel && window.IntersectionObserver) {
+    new IntersectionObserver(entries => {
+      bannersVisible = entries[entries.length - 1].isIntersecting;
+      syncHolidayCalendar();
+    }).observe(carousel);
+  }
+  new MutationObserver(syncHolidayCalendar).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   syncHolidayCalendar();
   document.addEventListener('visibilitychange', syncHolidayCalendar);
 }
@@ -36221,8 +36264,12 @@ if ('serviceWorker' in navigator && !window.OFFLINE_SNAPSHOT) {
     if (state === 'loop') return; // оверлей уже на экране
     lastActivity = Date.now();
     if (state === 'loading') { state = 'hidden'; showGen++; stopVideo(); } // человек вернулся, пока грузилось — не показываем
-    clearTimeout(idleTimer);
-    idleTimer = setTimeout(tryShow, idleTimeout());
+    if (document.hidden || isManager()) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+    } else if (idleTimer === null) {
+      idleTimer = setTimeout(tryShow, idleTimeout());
+    }
   }
 
   function fetchBlob(src) {
@@ -36348,10 +36395,11 @@ if ('serviceWorker' in navigator && !window.OFFLINE_SNAPSHOT) {
   // прозрачный экран, перехватывающий тапы. Нет ни видео, ни WebP на сайте
   // (или нет сети) — экран просто не появляется.
   function tryShow() {
+    idleTimer = null;
     if (state !== 'hidden') return;
     // таймер сработал раньше срока (не должно быть, но на всякий случай) — дождаться
     var left = idleTimeout() - (Date.now() - lastActivity);
-    if (left > 50) { clearTimeout(idleTimer); idleTimer = setTimeout(tryShow, left); return; }
+    if (left > 0) { idleTimer = setTimeout(tryShow, left); return; }
     if (shouldSkip()) { scheduleIdle(); return; }
     state = 'loading';
     var gen = ++showGen;
@@ -36427,7 +36475,7 @@ if ('serviceWorker' in navigator && !window.OFFLINE_SNAPSHOT) {
   window.__idleScreen = {
     state: function () { return state; },
     mode: function () { return mode; },
-    setTimeouts: function (idleMs) { testIdleOverrideMs = idleMs; scheduleIdle(); },
+    setTimeouts: function (idleMs) { clearTimeout(idleTimer); idleTimer = null; testIdleOverrideMs = idleMs; scheduleIdle(); },
   };
 
   scheduleIdle();
