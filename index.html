@@ -1874,31 +1874,22 @@ function catalogHoliday(now, query) {
   .cart-ready-step.half i { background: linear-gradient(90deg, var(--wine) 0 50%, var(--light-border) 50%); }
   .cart-ready-step.now { color: #8a6418; font-weight: 700; }
   .cart-ready-step.now i { background: var(--gold); }
-  #deliverySection.cart-stage-current, #cartSummary.cart-stage-current {
-    outline: 2px solid var(--gold);
-    outline-offset: -2px;
-    animation: cart-stage-gold-pulse 1.5s ease-in-out 3;
+  body.pc-mode:not(.manager-mode) #deliverySection {
+    padding: 14px;
+    border-radius: 16px;
   }
-  @keyframes cart-stage-gold-pulse {
-    50% { outline-color: transparent; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #deliverySection.cart-stage-current, #cartSummary.cart-stage-current { animation: none; }
-  }
-  html.a11y-still #deliverySection.cart-stage-current,
-  html.a11y-still #cartSummary.cart-stage-current { animation: none; }
   .cart-ready-hint { margin: 4px 0 0; font: 500 0.68rem/1.3 var(--font-main); color: var(--wine); min-height: 1.3em; }
   .cart-ready-hint.ok { color: #8a6418; font-weight: 600; }
-  /* блок кнопок заказа: место под кайму есть всегда (без сдвига), а мигает она, когда всё заполнено */
   body:not(.manager-mode) .send-buttons { border-radius: 16px; padding: 6px; margin-left: -6px; margin-right: -6px; }
   @keyframes send-ready-pulse {
     0%, 100% { box-shadow: 0 0 0 2px rgba(201,168,76,.45), 0 0 0 0 rgba(201,168,76,0); }
     50% { box-shadow: 0 0 0 2px rgba(201,168,76,1), 0 0 0 8px rgba(201,168,76,.2); }
   }
-  body:not(.manager-mode) .send-buttons.send-ready { animation: send-ready-pulse 1.6s ease-in-out infinite; }
+  body:not(.manager-mode) :is(.send-buttons.send-ready, #deliverySection.cart-stage-current) { animation: send-ready-pulse 1.6s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) {
-    body:not(.manager-mode) .send-buttons.send-ready { animation: none; box-shadow: 0 0 0 2px var(--gold); }
+    body:not(.manager-mode) :is(.send-buttons.send-ready, #deliverySection.cart-stage-current) { animation: none; box-shadow: 0 0 0 2px var(--gold); }
   }
+  html.a11y-still #deliverySection.cart-stage-current { animation: none; box-shadow: 0 0 0 2px var(--gold); }
   .cart-drawer-actions {
     display: flex;
     justify-content: flex-end;
@@ -6689,7 +6680,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-01-v72');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-01-v73');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -14336,15 +14327,14 @@ function joinRu(list) {
 function updateCartReadiness() {
   const box = document.getElementById('cartReady');
   if (!box) return;
-  const sendBtns = document.querySelector('#cartDrawer .send-buttons');
   const show = !isManagerMode() && cart.length > 0;
   const missing = show ? getOrderMissing() : [];
   const ready = show && missing.length === 0;
+  document.querySelector('#cartDrawer .send-buttons')?.classList.toggle('send-ready', ready);
   document.getElementById('deliverySection')?.classList.toggle('cart-stage-current', show && !ready);
-  document.getElementById('cartSummary')?.classList.toggle('cart-stage-current', ready);
   const wasHidden = box.hidden;
   box.hidden = !show;
-  if (!show) { sendBtns?.classList.remove('send-ready'); if (wasHidden !== box.hidden) syncCartDrawerHeight(); updateCartVeil(); return; }
+  if (!show) { if (wasHidden !== box.hidden) syncCartDrawerHeight(); updateCartVeil(); return; }
   const set = (id, st) => { const el = document.getElementById(id); if (el) el.className = 'cart-ready-step' + (st ? ' ' + st : ''); };
   set('cartReadyGoods', 'done');
   set('cartReadyDelivery', ready ? 'done' : (deliveryMethod ? 'half' : ''));
@@ -14355,7 +14345,6 @@ function updateCartReadiness() {
       : (missing[0] === 'способ получения' ? 'Осталось выбрать способ получения' : 'Осталось указать: ' + joinRu(missing));
     hint.classList.toggle('ok', ready);
   }
-  sendBtns?.classList.toggle('send-ready', ready);
   if (wasHidden !== box.hidden) syncCartDrawerHeight();
   updateCartVeil();
 }
