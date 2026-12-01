@@ -91,8 +91,8 @@ function catalogHoliday(now, query) {
      обычном Safari, из-за чего тап по PDF уходил в WebApp.openLink() (==
      window.open) и меню "Поделиться" не показывалось; плюс лишний запрос к
      telegram.org, который на части сетей подвисает. Убрана целиком. -->
-<script src="photos.js?v=2eb04a2c4c" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
-<script src="banners.js?v=46700a5af5" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
+<script src="photos.js?v=de45d3af9a" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="banners.js?v=927d2bb018" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- Шрифты Google Fonts подключены АСИНХРОННО (preload + подмена rel на
      "stylesheet" по onload), а не обычным блокирующим <link rel="stylesheet">.
      Причина: обычный <link rel="stylesheet"> — блокирующий ресурс, и любой
@@ -1881,15 +1881,32 @@ function catalogHoliday(now, query) {
   .cart-ready-hint { margin: 4px 0 0; font: 500 0.68rem/1.3 var(--font-main); color: var(--wine); min-height: 1.3em; }
   .cart-ready-hint.ok { color: #8a6418; font-weight: 600; }
   body:not(.manager-mode) .send-buttons { border-radius: 16px; padding: 6px; margin-left: -6px; margin-right: -6px; }
+  #deliverySection { position: relative; }
+  body:not(.manager-mode) #deliverySection.cart-stage-current::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    box-sizing: border-box;
+    border: 2px solid rgba(201,168,76,.45);
+    border-radius: 18px;
+    pointer-events: none;
+    z-index: 1;
+    animation: delivery-ready-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes delivery-ready-pulse {
+    0%, 100% { border-color: rgba(201,168,76,.45); box-shadow: 0 0 0 0 rgba(201,168,76,0); }
+    50% { border-color: rgba(201,168,76,1); box-shadow: 0 0 0 6px rgba(201,168,76,.2); }
+  }
   @keyframes send-ready-pulse {
     0%, 100% { box-shadow: 0 0 0 2px rgba(201,168,76,.45), 0 0 0 0 rgba(201,168,76,0); }
     50% { box-shadow: 0 0 0 2px rgba(201,168,76,1), 0 0 0 8px rgba(201,168,76,.2); }
   }
-  body:not(.manager-mode) :is(.send-buttons.send-ready, #deliverySection.cart-stage-current) { animation: send-ready-pulse 1.6s ease-in-out infinite; }
+  body:not(.manager-mode) .send-buttons.send-ready { animation: send-ready-pulse 1.6s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) {
-    body:not(.manager-mode) :is(.send-buttons.send-ready, #deliverySection.cart-stage-current) { animation: none; box-shadow: 0 0 0 2px var(--gold); }
+    body:not(.manager-mode) .send-buttons.send-ready { animation: none; box-shadow: 0 0 0 2px var(--gold); }
+    body:not(.manager-mode) #deliverySection.cart-stage-current::after { animation: none; border-color: var(--gold); }
   }
-  html.a11y-still #deliverySection.cart-stage-current { animation: none; box-shadow: 0 0 0 2px var(--gold); }
+  html.a11y-still #deliverySection.cart-stage-current::after { animation: none; border-color: var(--gold); }
   .cart-drawer-actions {
     display: flex;
     justify-content: flex-end;
@@ -6680,7 +6697,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-01-v73');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-02-v75');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
