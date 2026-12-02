@@ -91,8 +91,8 @@ function catalogHoliday(now, query) {
      обычном Safari, из-за чего тап по PDF уходил в WebApp.openLink() (==
      window.open) и меню "Поделиться" не показывалось; плюс лишний запрос к
      telegram.org, который на части сетей подвисает. Убрана целиком. -->
-<script src="photos.js?v=2eb04a2c4c" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
-<script src="banners.js?v=46700a5af5" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
+<script src="photos.js?v=de45d3af9a" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="banners.js?v=927d2bb018" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- Шрифты Google Fonts подключены АСИНХРОННО (preload + подмена rel на
      "stylesheet" по onload), а не обычным блокирующим <link rel="stylesheet">.
      Причина: обычный <link rel="stylesheet"> — блокирующий ресурс, и любой
@@ -6697,7 +6697,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-02-v75');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-02-v76');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -34246,15 +34246,6 @@ function closeLogoVideo() {
       L.balls = [];
       BALLS.forEach(function (b) { ball(TX + b[0], TB - TH * b[1], b[2], b[3], b[4]); L.balls.push({ x: TX + b[0], y: TB - TH * b[1], r: b[2] }); });
       yield;   // постройка частями (heroBuildStep)
-      // леденцы-тросточки
-      const cane = function (cx, cy) {
-        g.lineCap = 'round'; g.lineWidth = 1.6; g.strokeStyle = '#ffffff';
-        g.beginPath(); g.moveTo(cx, cy + 6); g.lineTo(cx, cy); g.arc(cx + 1.6, cy, 1.6, Math.PI, 0); g.stroke();
-        g.strokeStyle = '#e8203a'; g.lineWidth = 1.6; g.setLineDash([1, 1.3]);
-        g.beginPath(); g.moveTo(cx, cy + 6); g.lineTo(cx, cy); g.arc(cx + 1.6, cy, 1.6, Math.PI, 0); g.stroke();
-        g.setLineDash([]); g.lineCap = 'butt';
-      };
-      cane(TX + 16, TB - TH * 0.34); cane(TX - 13, TB - TH * 0.58);
       const star = function (sx2, sy2, r, c1, c2) {
         g.fillStyle = c1; g.beginPath();
         for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; g.lineTo(sx2 + Math.cos(a) * rr, sy2 + Math.sin(a) * rr); }
