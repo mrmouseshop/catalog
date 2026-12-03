@@ -91,8 +91,8 @@ function catalogHoliday(now, query) {
      обычном Safari, из-за чего тап по PDF уходил в WebApp.openLink() (==
      window.open) и меню "Поделиться" не показывалось; плюс лишний запрос к
      telegram.org, который на части сетей подвисает. Убрана целиком. -->
-<script src="photos.js?v=ea55624bb5" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
-<script src="banners.js?v=46700a5af5" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
+<script src="photos.js?v=de45d3af9a" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="banners.js?v=927d2bb018" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- Шрифты Google Fonts подключены АСИНХРОННО (preload + подмена rel на
      "stylesheet" по onload), а не обычным блокирующим <link rel="stylesheet">.
      Причина: обычный <link rel="stylesheet"> — блокирующий ресурс, и любой
@@ -6697,7 +6697,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-02-v76');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-04-v77');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -8076,32 +8076,6 @@ async function loadCatalog() {
 
   const forceRefresh = new URLSearchParams(location.search).get('refresh') === '1';
 
-  let cached = forceRefresh ? null : readCatalogCache();
-  if (cached && !forceRefresh) {
-    try {
-      applyRawRecords(cached.records);
-    } catch (error) {
-      console.warn('Сохранённый каталог не удалось прочитать, загружаем свежий:', error);
-      cached = null;
-    }
-  }
-  if (cached && !forceRefresh) {
-    catalogFullyLoaded = true;
-    showCatalogSnapshotStatus('Показан сохранённый каталог. Проверяем обновления…');
-    renderProducts();
-    maybeShowOfflinePrompt();
-    // Важно: НЕЛЬЗЯ повторно вызвать applyRawRecords() на свежих данных
-    // здесь же, в фоне (см. предупреждение ниже, у refreshStockLevels, про
-    // idCounter — второй вызов присвоил бы всем товарам ДРУГИЕ id, чем при
-    // этой самой первой отрисовке, и разошёлся бы с уже лежащей в корзине
-    // и уже отрисованными DOM-элементами). Вместо этого сразу запускаем
-    // тот же безопасный точечный механизм, что и обычное фоновое
-    // обновление раз в 5 минут (см. scheduleStockRefresh ниже) — просто не
-    // дожидаясь первого тика, а начиная прямо сейчас.
-    refreshStockLevels();
-    return;
-  }
-
   const slowLoadTimer = setTimeout(() => {
     const el = document.getElementById('initialLoadingState');
     if (el && !el.querySelector('.loading-hint')) {
@@ -8123,11 +8097,17 @@ async function loadCatalog() {
     writeCatalogCache(allRawRecords);
     maybeShowOfflinePrompt();
   } catch (err) {
-    // Поддержка устройств, где старая версия сохранила каталог только в Cache Storage.
-    const fallback = !forceRefresh && window.caches &&
-      await window.caches.match(new URL('catalog.json', location.href).href).catch(() => null);
-    if (!fallback?.ok) throw err;
-    applyRawRecords(await fallback.json());
+    if (forceRefresh) throw err;
+    const cached = readCatalogCache();
+    try {
+      if (!cached) throw err;
+      applyRawRecords(cached.records);
+    } catch {
+      const fallback = window.caches &&
+        await window.caches.match(new URL('catalog.json', location.href).href).catch(() => null);
+      if (!fallback?.ok) throw err;
+      applyRawRecords(await fallback.json());
+    }
     catalogFullyLoaded = true;
     lastStockRefreshOk = false;
     showCatalogSnapshotStatus('Не удалось обновить каталог. Показаны сохранённые данные.');
@@ -8138,28 +8118,8 @@ async function loadCatalog() {
   }
 }
 
-// Лёгкое фоновое обновление ТОЛЬКО остатков (StockQty/ReserveQty/publicQty/
-// stockQtyPieces) без полной перезагрузки каталога — см. status-2026-09-15.
-// Раньше единственный fetch каталога происходил один раз при заходе на
-// страницу (плюс localStorage-кэш на CATALOG_CACHE_TTL_MS = 1 час), а сам
-// catalog.json пересобирается GitHub Actions раз в 2 часа — то есть у
-// клиента, который держит вкладку открытой долго (типичный случай для
-// каталога, который листают не торопясь), лимит checkReservationLimit()
-// мог сверяться с остатком многочасовой давности: сама проверка при этом
-// работает верно (см. test_stocklimit_probe.py), просто число, с которым
-// она сравнивает, устарело. Отсюда и жалоба "клиент может взять больше,
-// ограничение не работает" при отсутствии видимых ошибок в Actions.
-//
-// ВАЖНО: нельзя просто повторно вызвать applyRawRecords()/loadCatalog() на
-// таймере — mapRecord() присваивает каждому товару id через глобальный
-// idCounter++, который никогда не сбрасывается, так что второй вызов выдал
-// бы всем товарам ДРУГИЕ id, чем при первой отрисовке, и всё, что ссылается
-// на старый id (DOM-элементы вида w${id}, w${id}-строки ввода веса, уже
-// лежащие в cart товары, открытые модалки) мгновенно рассинхронизировалось
-// бы с новым products. Вместо этого обновляем поля остатка НА МЕСТЕ, в уже
-// существующих объектах products (по стабильному recId = rec.Id из NocoDB),
-// не трогая id, cart и вообще состав/порядок массива products.
-const STOCK_REFRESH_INTERVAL_MS = 1000 * 60 * 5; // 5 минут
+// Сверяем открытый каталог с опубликованными данными каждую минуту.
+const STOCK_REFRESH_INTERVAL_MS = 60_000;
 let stockRefreshInFlight = false;
 let lastStockRefreshTime = 0;
 let stockRefreshScheduled = false;
@@ -11683,7 +11643,7 @@ async function restoreCartFromStorage() {
       // "id") — это порядковый счётчик, который пересчитывается заново при
       // каждой загрузке каталога и может отличаться от раза к разу — искать
       // по нему после перезагрузки страницы было ошибкой (корзина "терялась")
-      let product = item.custom ? null : products.find(p => p.recId === item.productId);
+      let product = item.custom ? null : products.find(p => String(p.recId) === String(item.productId));
       const restoredDisc = isManagerMode() ? sanitizeItemDiscount(item.discount) : null;   // 26.10
       // 31.10: своя позиция менеджера / снятая с продажи (у менеджера) — как своя позиция
       if (item.custom) {
