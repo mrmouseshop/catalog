@@ -91,8 +91,8 @@ function catalogHoliday(now, query) {
      обычном Safari, из-за чего тап по PDF уходил в WebApp.openLink() (==
      window.open) и меню "Поделиться" не показывалось; плюс лишний запрос к
      telegram.org, который на части сетей подвисает. Убрана целиком. -->
-<script src="photos.js?v=e4c2739408" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
-<script src="banners.js?v=46700a5af5" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
+<script src="photos.js?v=de45d3af9a" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="banners.js?v=927d2bb018" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- Шрифты Google Fonts подключены АСИНХРОННО (preload + подмена rel на
      "stylesheet" по onload), а не обычным блокирующим <link rel="stylesheet">.
      Причина: обычный <link rel="stylesheet"> — блокирующий ресурс, и любой
@@ -6697,7 +6697,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-04-v77');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-05-v80');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -7157,8 +7157,8 @@ function askPartsCount(weight) {
 // — устаревший на клиенте остаток, см. refreshStockLevels выше), но раз уж
 // разбирались с лимитами по остаткам — заодно закрываем и эту щель.
 function roundWeightForLimitCheck(rawWeight, product) {
-  const isApproxManager = isManagerMode() && product && product.priceMode === 'approxPiece';
-  return isApproxManager ? Math.round(rawWeight) : Math.round(rawWeight / 5) * 5;
+  const useExactGrams = isManagerMode() && (product?.isCustom || product?.priceMode === 'approxPiece');
+  return useExactGrams ? Math.round(rawWeight) : Math.round(rawWeight / 5) * 5;
 }
 
 // Возвращает {pieces:[{weight,note}, ...]} после проверки минимума/шага/
@@ -7168,7 +7168,7 @@ function roundWeightForLimitCheck(rawWeight, product) {
 // MIN_WEIGHT (300г): меньше него не даём в любом случае, а вот между 300 и
 // productMinGrams — разрешаем, но по-дружески предупреждаем.
 async function resolveWeight(rawWeight, product, explicitPieces) {
-  if (!rawWeight || rawWeight <= 0) {
+  if (!Number.isFinite(rawWeight) || rawWeight <= 0) {
     showToast('Введите вес в граммах');
     return null;
   }
@@ -11255,7 +11255,8 @@ async function stepCartPieceWeight(id, idx, delta) {
   if (!item) return;
   const piece = item.pieces[idx];
   const oldWeight = piece.weight;
-  const result = await resolveWeight(oldWeight + delta * WEIGHT_STEP, item.product);
+  const step = isManagerMode() && item.product.isCustom ? 1 : WEIGHT_STEP;
+  const result = await resolveWeight(oldWeight + delta * step, item.product);
   if (!result) { renderCart(); return; }
 
   // Проверяем только при увеличении: новый суммарный вес кусков, на которые
@@ -12896,8 +12897,8 @@ function renderCartInner() {
       const isApproxManagerLine = p.priceMode === 'approxPiece';
       const priceBaseGrams = p.priceBaseGrams || 100;
       const baseLabel = priceBaseGrams === 1000 ? 'кг' : '100гр';
-      const weightPlaceholder = isApproxManagerLine ? `~${p.pieceWeightGrams || MIN_WEIGHT}гр` : 'от 300гр';
-      const weightMinAttr = isApproxManagerLine ? '' : ' min="300"';
+      const weightPlaceholder = isApproxManagerLine ? `~${p.pieceWeightGrams || MIN_WEIGHT}гр` : p.isCustom ? 'Вес, гр' : 'от 300гр';
+      const weightMinAttr = isApproxManagerLine || p.isCustom ? '' : ' min="300"';
       const pieces = item.pieces || [];
       const totalWeight = pieces.reduce((s, pc) => s + (Number(pc.weight) || 0), 0);
       const rate = isManagerMode() && item.discount?.type === 'rate' ? item.discount.value : p.price;
@@ -12947,7 +12948,7 @@ function renderCartInner() {
             <div class="piece-weight-controls">
               <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},${idx},-1)">−</button>
               <input class="cart-weight-input" type="text" inputmode="numeric" pattern="[0-9]*" data-fkey="w${p.id}_${idx}" value="${weight}"
-                onchange="deferCartChange(updateCartPieceWeight, ${p.id}, ${idx}, this.value)" min="300" step="1" onfocus="moveCaretToEnd(this)">
+                onchange="deferCartChange(updateCartPieceWeight, ${p.id}, ${idx}, this.value)"${weightMinAttr} step="1" onfocus="moveCaretToEnd(this)">
               <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},${idx},1)">+</button>
               <span style="font-size:0.62rem;color:var(--gray)">гр</span>
             </div>
@@ -17152,6 +17153,16 @@ function ocrImagesFrom(dt) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
 })();
 
+function stripVerifyOrderHeading(line) {
+  const greeting = /^(?:здравствуй(?:те)?|добрый (?:день|вечер)|доброе утро)[!,.\s]*(?:mr\.?\s*mouse[!,.\s]*)?/iu;
+  const heading = /^(?:(?:мой|ваш|наш)\s+)?заказ\s*(?::\s*|[.!]?\s*$)/iu;
+  const greetingMatch = greeting.exec(line);
+  const rest = greetingMatch ? line.slice(greetingMatch[0].length).trimStart() : line;
+  if (greetingMatch && !rest) return '';
+  const headingMatch = heading.exec(rest);
+  return headingMatch ? rest.slice(headingMatch[0].length).trimStart() : line;
+}
+
 async function runVerifyOrder() {
   const autoReplace = verifyAutoReplaceOnce; verifyAutoReplaceOnce = false;
   const text = document.getElementById('verifyOrderInput').value;
@@ -17171,7 +17182,7 @@ async function runVerifyOrder() {
   // 902500₽. Строка, начинающаяся с "(" и не имеющая своего номера
   // позиции, сама по себе никогда не бывает самостоятельным товаром —
   // всегда безопасно приклеить её к предыдущей строке.
-  const rawLinesSplit = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const rawLinesSplit = text.split('\n').map(l => stripVerifyOrderHeading(l.trim())).filter(Boolean);
   const rawLines = [];
   for (const line of rawLinesSplit) {
     if (rawLines.length && /^\(/.test(line) && !/^\d+\./.test(line)) {
