@@ -91,8 +91,8 @@ function catalogHoliday(now, query) {
      обычном Safari, из-за чего тап по PDF уходил в WebApp.openLink() (==
      window.open) и меню "Поделиться" не показывалось; плюс лишний запрос к
      telegram.org, который на части сетей подвисает. Убрана целиком. -->
-<script src="photos.js?v=e6719ac32f" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
-<script src="banners.js?v=46700a5af5" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
+<script src="photos.js?v=de45d3af9a" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="banners.js?v=927d2bb018" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- Шрифты Google Fonts подключены АСИНХРОННО (preload + подмена rel на
      "stylesheet" по onload), а не обычным блокирующим <link rel="stylesheet">.
      Причина: обычный <link rel="stylesheet"> — блокирующий ресурс, и любой
@@ -2329,6 +2329,12 @@ function catalogHoliday(now, query) {
   .long-order-steps { margin: 4px 0 14px 18px; padding: 0; text-align: left; font-size: 0.8rem; line-height: 1.45; }
   .long-order-steps li { margin-bottom: 4px; }
   .long-order-steps:empty { display: none; }
+  #telegramOrderModal .confirm-box { max-height: 90vh; max-height: 90dvh; overflow-y: auto; }
+  #telegramOrderModal .confirm-actions { flex-direction: column; gap: 8px; }
+  #telegramOrderModal .confirm-btn { min-height: 44px; }
+  #telegramOrderOpen:not([hidden]) { display: grid; place-items: center; text-decoration: none; }
+  #telegramOrderStatus:not(:empty) { margin-top: 12px; }
+  #telegramOrderManual { width: 100%; padding: 8px; margin-top: 8px; font-size: 16px; }
   .cdek-notice-box {
     width: 90vw;
     max-width: 380px;
@@ -5315,6 +5321,18 @@ html:is(.h3-feb23, .h3-may9, .h3-nov4) { --festival-radius: 3px; }
     box-shadow: 0 0 0 2px var(--festival-wash), 0 0 0 3px var(--festival-edge), 0 3px 12px var(--festival-edge);
   }
 }
+.cart-count-badge{display:inline-block;vertical-align:middle;border-radius:20px;padding:2px 7px;background:#f4d994;color:#483419;font:700 12px/1.5 sans-serif;white-space:nowrap}
+.cart-price-editor{margin:4px 0 10px;padding:10px 12px;border:1px solid #d5c6b5;border-radius:12px;background:#fbf6ef;color:var(--dark);text-align:left}
+.cart-price-editor .item-disc-types{flex-wrap:wrap}
+.cart-price-editor button{font-family:inherit;cursor:pointer}
+.cart-price-editor .item-disc-type,.price-actions button{font-size:12px;padding:7px 10px}
+.price-entry,.price-actions{display:flex;align-items:center;gap:8px;font-size:13px}
+.cart-price-editor .field-input{width:100%;font-size:16px;margin:0;padding:6px 9px}
+.price-entry .field-input{width:84px}
+.cart-price-editor summary{cursor:pointer;font-size:12px;color:var(--wine)}
+.price-actions{justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.price-actions button{border:1px solid var(--light-border);border-radius:8px;background:transparent;color:var(--wine)}
+.price-actions button:last-child{background:var(--wine);color:white}
 </style>
 <style>
 /* Менеджер: информация для скриншота слева, управление отдельно справа. */
@@ -6341,6 +6359,22 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
   </div>
 </div>
 
+<div class="confirm-overlay" id="telegramOrderModal" onclick="if (event.target === this) this.onclickOutside?.();">
+  <div class="confirm-box gn2" role="dialog" aria-modal="true" aria-labelledby="telegramOrderTitle">
+    <h2 class="gn2-title" id="telegramOrderTitle">Заказ в Telegram</h2>
+    <p class="gn2-text" id="telegramOrderHint" role="status"></p>
+    <div class="confirm-actions">
+      <a class="confirm-btn confirm-yes" id="telegramOrderOpen" target="_self" rel="noreferrer" hidden>Открыть Telegram</a>
+      <button class="confirm-btn confirm-no" type="button" id="telegramOrderCopyLink" hidden>Скопировать ссылку</button>
+      <button class="confirm-btn confirm-no" type="button" id="telegramOrderCopyText">Скопировать текст заказа</button>
+      <button class="confirm-btn confirm-no" type="button" id="telegramOrderFile" hidden>Скачать файл заказа</button>
+      <button class="confirm-btn confirm-no" type="button" id="telegramOrderBack">Вернуться в корзину</button>
+    </div>
+    <p class="gn2-text" id="telegramOrderStatus" role="status"></p>
+    <textarea id="telegramOrderManual" rows="3" readonly hidden aria-label="Данные для ручного копирования"></textarea>
+  </div>
+</div>
+
 <div class="confirm-overlay" id="longOrderModal" onclick="if (event.target === this) this.onclickOutside?.();">
   <div class="confirm-box long-order-box gn2 cf2" role="dialog" aria-modal="true" aria-labelledby="longOrderText">
     <div class="gn2-badge cf2-badge cf2-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></div>
@@ -6453,29 +6487,24 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
   </div>
 </div>
 
-<div class="confirm-overlay" id="itemDiscountModal" onclick="if (event.target === this) closeItemDiscount();">
-  <div class="confirm-box item-disc-box">
-    <div class="quick-order-header">
-      <b>Цена позиции</b>
-      <button class="quick-order-close" onclick="closeItemDiscount()" aria-label="Закрыть">✕</button>
-    </div>
-    <div id="itemDiscName" class="item-disc-name"></div>
+<template id="priceEditorTemplate">
+  <section class="cart-price-editor" aria-label="Редактирование цены">
     <div class="item-disc-types" role="group" aria-label="Как изменить цену">
-      <button type="button" id="itemDiscTypePct" class="item-disc-type on" onclick="setItemDiscType('pct')">−%</button>
-      <button type="button" id="itemDiscTypeRub" class="item-disc-type" onclick="setItemDiscType('rub')">−₽</button>
-      <button type="button" id="itemDiscTypePrice" class="item-disc-type" onclick="setItemDiscType('price')" title="Точная цена позиции">Цена</button>
-      <button type="button" id="itemDiscTypeRate" class="item-disc-type" onclick="setItemDiscType('rate')" hidden>За 100 г</button>
-      <input class="field-input" id="itemDiscValue" type="text" inputmode="decimal" autocomplete="off" placeholder="10" oninput="updateItemDiscPreview()" onfocus="moveCaretToEnd(this)">
+      <button id="itemDiscTypeRate" class="item-disc-type" onclick="setItemDiscType('rate')"></button>
+      <button id="itemDiscTypePrice" class="item-disc-type" onclick="setItemDiscType('price')">За позицию</button>
+      <button id="itemDiscTypePct" class="item-disc-type" onclick="setItemDiscType('pct')">−%</button>
+      <button id="itemDiscTypeRub" class="item-disc-type" onclick="setItemDiscType('rub')">−₽</button>
     </div>
-    <div id="itemDiscPreview" class="item-disc-preview"></div>
-    <label class="item-disc-label" for="itemDiscReason">Причина (по желанию — попадёт в текст заказа)</label>
-    <input class="field-input" id="itemDiscReason" type="text" maxlength="120" autocomplete="off" placeholder="Например: постоянный клиент" onfocus="moveCaretToEnd(this)" onkeydown="if(event.key==='Enter'){applyItemDiscount();event.preventDefault();}">
-    <div class="confirm-actions" style="margin-top:12px">
-      <button class="confirm-btn confirm-no" id="itemDiscClearBtn" onclick="clearItemDiscount()">Вернуть цену</button>
-      <button class="confirm-btn confirm-yes" onclick="applyItemDiscount()">Применить</button>
-    </div>
-  </div>
-</div>
+    <label class="price-entry"><span id="itemDiscLabel"></span>
+      <input id="itemDiscValue" class="field-input" inputmode="decimal" autocomplete="off" oninput="updateItemDiscPreview()">
+    </label>
+    <div id="itemDiscPreview" class="item-disc-preview" aria-live="polite"></div>
+    <details><summary>Причина изменения</summary><label class="item-disc-label" for="itemDiscReason">Комментарий для клиента (по желанию)</label>
+      <input id="itemDiscReason" class="field-input" maxlength="120"></details>
+    <div class="price-actions"><button id="itemDiscClearBtn" onclick="clearItemDiscount()">Вернуть цену</button>
+      <button onclick="closeItemDiscount()">Отмена</button><button onclick="applyItemDiscount()">Сохранить</button></div>
+  </section>
+</template>
 
 <!-- 31.10: своя позиция менеджера (не из каталога) -->
 <div class="confirm-overlay" id="customItemModal" onclick="if (event.target === this) closeCustomItem();">
@@ -6715,7 +6744,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-11-v83');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-12-v87');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -12881,7 +12910,6 @@ function renderCartInner() {
     }
     let linePrice = null;
     let detailText = '';
-    let rateEditor = '';
     let extraHtml = '';
 
     // "Последний из наличия" — см. status-2026-09-15. Только у менеджера
@@ -12922,9 +12950,6 @@ function renderCartInner() {
       const rate = isManagerMode() && item.discount?.type === 'rate' ? item.discount.value : p.price;
       linePrice = Math.round(p.price * totalWeight / priceBaseGrams);
       detailText = totalWeight + 'гр × ' + rate + '₽/' + baseLabel;
-      if (isManagerMode()) {
-        rateEditor = `${totalWeight}гр × <label class="cart-inline-rate"><input type="text" inputmode="numeric" class="cart-weight-input" data-fkey="rate${p.id}" value="${esc(String(rate))}" aria-label="Цена за ${baseLabel}" title="Пустое поле возвращает цену каталога" onchange="deferCartChange(setCartItemRate, ${p.id}, this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"><span>₽/${baseLabel}</span></label>${pieces.length > 1 ? ` — ${esc(formatPiecesBreakdown(pieces))}` : ''}`;
-      }
       if (pieces.length > 1) {
         detailText += ' — ' + formatPiecesBreakdown(pieces);
       }
@@ -13041,7 +13066,7 @@ function renderCartInner() {
       if (p.priceMode === 'approxPiece' && !item.exactGrams) detailText += ` (${p.isExactLastPieceWeight ? '' : '~'}${p.pieceWeightGrams}гр/шт)`;
       if (isManagerMode()) {
         const rate = item.discount?.type === 'rate' ? item.discount.value : p.unitPrice;
-        rateEditor = `${item.qty > 1 ? item.qty + ' шт × ' : ''}<label class="cart-inline-rate"><input type="text" inputmode="numeric" class="cart-weight-input" data-fkey="rate${p.id}" value="${esc(String(rate))}" aria-label="Цена за шт" title="Пустое поле возвращает цену каталога" onchange="deferCartChange(setCartItemRate, ${p.id}, this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"><span>₽/шт</span></label>${item.exactGrams ? ' · ' + item.exactGrams + 'гр' : ''}`;
+        detailText = rate + " ₽/шт" + (item.exactGrams ? " · " + item.exactGrams + " г" : "");
       }
       extraHtml = `
         <div class="ci-step" style="margin-top:4px;display:flex;align-items:center;gap:6px">
@@ -13054,6 +13079,8 @@ function renderCartInner() {
       `;
     }
 
+    const count = p.weighted && !item.preorder ? item.pieces?.length : item.qty;
+    const countBadge = isManagerMode() && count > 1 ? ` <span class="cart-count-badge">${count} ${p.weighted && !item.preorder ? ruPlural(count, "кусок", "куска", "кусков") : "шт"}</span>` : "";
     const itemDiscAmt = cartItemDiscountAmount(item);
     if (itemDiscAmt && item.discount.type !== 'rate') {
       const dd = item.discount;
@@ -13063,16 +13090,16 @@ function renderCartInner() {
       <div class="cart-item${isLastInStock ? ' cart-item-laststock' : ''}">
         ${isManagerMode() && !mobileClientLayout ? '' : cartThumbHtml(p)}
         <div style="flex:1;min-width:0">
-          <div class="cart-item-name">${esc(p.name)}${p.isCustom ? ' <span class="badge-custom">своя</span>' : ''}${isLastInStock ? ' <span class="badge-laststock">Последний из наличия</span>' : ''}</div>
+          <div class="cart-item-name">${esc(p.name)}${countBadge}${p.isCustom ? ' <span class="badge-custom">своя</span>' : ''}${isLastInStock ? ' <span class="badge-laststock">Последний из наличия</span>' : ''}</div>
           ${(isManagerMode() && p.priceMode === 'weight' && p.bestBefore) ? `<span class="cart-exp${(p.daysLeft !== null && p.daysLeft !== undefined && p.daysLeft < 31) ? ' soon' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 4 4 5 4 9s-4 5-4 9M16 3c0 4-4 5-4 9s4 5 4 9"/></svg>Годен до ${esc(shortBestBefore(p.bestBefore))}</span>` : ''}
-          <div class="cart-item-detail">${rateEditor || esc(detailText)}</div>
+          <div class="cart-item-detail">${esc(detailText)}</div>
           ${isLastInStock ? `<div class="cart-item-detail" style="color:#a91409;font-weight:600;">⚠️ Это последняя позиция из остатка (${lastInStockLimit}${stockUnit(p)}) — уберите товар из каталога</div>` : ''}
           ${extraHtml}
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
           <button class="cart-item-remove" onclick="removeFromCart(${p.id})">✕</button>
           ${itemDiscAmt ? `<span class="cart-item-price"><s class="cart-item-old">${linePrice}₽</s> ${linePrice - itemDiscAmt}₽</span>` : `<span class="cart-item-price">${linePrice ? linePrice+'₽' : (item.preorder ? 'предзаказ' : '—')}</span>`}
-          ${isManagerMode() && !item.preorder && linePrice != null ? `<button class="cart-item-disc${itemDiscAmt ? ' on' : ''}" onclick="openItemDiscount(${cart.indexOf(item)})">Изменить цену</button>` : ''}
+          ${isManagerMode() && !item.preorder && linePrice != null ? `<button class="cart-item-disc${itemDiscAmt ? ' on' : ''}" onclick="openItemDiscount(${cart.indexOf(item)}, this)">Изменить цену</button>` : ''}
           ${isManagerMode() && p.isCustom ? `<button class="cart-item-disc" onclick="openCustomItem(${cart.indexOf(item)})">✎ правка</button>` : ''}
         </div>
       </div>
@@ -14831,63 +14858,6 @@ const ORDER_STORE = {
   SUBMIT: 'https://app.nocodb.com/api/v2/public/shared-view/8afd531e-b747-46df-be02-4743db1c1a7c/rows',   // https://app.nocodb.com/api/v2/public/shared-view/<UUID формы>/rows
   TIMEOUT_MS: 3000,
 };
-// 08.11: окно «Формируем ссылку…» в стиле сайта — карточка с логотипом в вращающемся золотом кольце,
-// полоса ожидания на время записи (ORDER_STORE.TIMEOUT_MS); при успехе — «Ссылка готова · открываем Telegram».
-// state: true — показать, false — убрать, 'done' — состояние успеха (убирается само при возврате на страницу).
-function showOrderLinkBusy(on) {
-  let el = document.getElementById('orderLinkBusy');
-  if (!on) { if (el) el.remove(); return; }
-  if (!document.getElementById('olbStyle')) {
-    const st = document.createElement('style'); st.id = 'olbStyle';
-    st.textContent = `
-#orderLinkBusy{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;
-  background:rgba(28,23,18,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:olbFade .18s ease-out}
-#orderLinkBusy .olb-card{width:min(320px,100%);background:var(--card-bg,#FDFAF5);border:1px solid rgba(201,168,76,.55);border-radius:20px;
-  box-shadow:0 18px 50px rgba(0,0,0,.35);padding:26px 22px 20px;text-align:center;font-family:var(--font-main,'Montserrat',sans-serif);
-  animation:olbPop .26s cubic-bezier(.2,.9,.3,1.2)}
-#orderLinkBusy .olb-logo{position:relative;width:96px;height:96px;margin:0 auto 14px}
-#orderLinkBusy .olb-logo img{position:absolute;inset:9px;width:78px;height:78px;border-radius:50%}
-#orderLinkBusy .olb-ring{position:absolute;inset:0;border-radius:50%;
-  background:conic-gradient(from 0deg,rgba(201,168,76,0) 0deg,rgba(201,168,76,.15) 90deg,#C9A84C 300deg,#E8D5A3 350deg,rgba(201,168,76,0) 360deg);
-  -webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,#0000 calc(100% - 4px),#000 calc(100% - 3.5px));
-  animation:olbSpin 1s linear infinite}
-#orderLinkBusy .olb-check{position:absolute;right:-2px;bottom:2px;width:30px;height:30px;border-radius:50%;background:#2E7D4F;border:3px solid var(--card-bg,#FDFAF5);
-  display:none;align-items:center;justify-content:center}
-#orderLinkBusy .olb-check svg{width:15px;height:15px}
-#orderLinkBusy .olb-title{font:600 1.42rem/1.15 'Cormorant Garamond',Georgia,serif;color:var(--dark,#1C1712);margin:0 0 7px}
-#orderLinkBusy .olb-text{font-size:.76rem;line-height:1.45;color:#6F675E;margin:0 auto;max-width:250px}
-#orderLinkBusy .olb-bar{height:4px;border-radius:2px;background:#EFE7DA;margin:18px 4px 0;overflow:hidden}
-#orderLinkBusy .olb-bar i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,var(--wine,#6B2737),var(--gold,#C9A84C));
-  animation:olbFill var(--olb-ms,3000ms) cubic-bezier(.25,.8,.35,1) forwards}
-#orderLinkBusy.done .olb-ring{animation:none;background:#C9A84C}
-#orderLinkBusy.done .olb-check{display:flex;animation:olbPop .25s ease-out}
-#orderLinkBusy.done .olb-bar i{animation:none;width:100%;background:#2E7D4F;transition:width .2s}
-@keyframes olbSpin{to{transform:rotate(360deg)}}
-@keyframes olbFill{to{width:92%}}
-@keyframes olbFade{from{opacity:0}}
-@keyframes olbPop{from{opacity:0;transform:scale(.94)}}
-@media (prefers-reduced-motion:reduce){#orderLinkBusy .olb-ring{animation-duration:2.4s}#orderLinkBusy,#orderLinkBusy .olb-card{animation:none}}`;
-    document.head.appendChild(st);
-    // вернулись из Telegram кнопкой «Назад» (страница из кэша) — окно не должно висеть
-    window.addEventListener('pageshow', () => showOrderLinkBusy(false));
-  }
-  if (el && on === true && el.classList.contains('done')) { el.remove(); el = null; } // новая отправка — окно заново
-  if (!el) {
-    el = document.createElement('div'); el.id = 'orderLinkBusy';
-    el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-    el.style.setProperty('--olb-ms', (ORDER_STORE.TIMEOUT_MS || 3000) + 'ms');
-    const hl = document.getElementById('heroLogoImg');
-    const logo = (hl && hl.complete && hl.naturalWidth > 0 && hl.currentSrc) || 'icons/hero-logo.png';
-    el.innerHTML = `<div class="olb-card"><div class="olb-logo"><div class="olb-ring"></div><img src="${logo}" alt=""><span class="olb-check"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg></span></div>`
-      + `<p class="olb-title">Формируем ссылку на заказ</p><p class="olb-text">Не закрывайте страницу — через пару секунд откроется Telegram</p><div class="olb-bar"><i></i></div></div>`;
-    document.body.appendChild(el);
-  }
-  if (on === 'done') {
-    el.classList.add('done');
-    el.querySelector('.olb-title').textContent = 'Ссылка готова';
-    el.querySelector('.olb-text').textContent = 'Открываем Telegram…';
-  }
-}
 function newOrderCode() {
   const A = 'abcdefghjkmnpqrstuvwxyz23456789', b = new Uint8Array(8);
   (window.crypto || window.msCrypto).getRandomValues(b);
@@ -14930,7 +14900,6 @@ function buildOrderLinkMessage(text, shortCode) {
 // Предел длины текста в ссылке-«автоподстановке» (t.me/...?text=, wa.me/...?text=),
 // считается по URL-кодированной строке (кириллица раздувается втрое).
 const ORDER_LINK_TEXT_LIMIT = 2000;
-const ORDER_SEND_LONG_AS_FILE = true;
 function orderFitsInLink(text) { return encodeURIComponent(text).length <= ORDER_LINK_TEXT_LIMIT; }
 function makeOrderFile(text) {
   const d = new Date(), z = n => String(n).padStart(2, '0');
@@ -14938,11 +14907,6 @@ function makeOrderFile(text) {
   // BOM — чтобы кириллица правильно открывалась и в Блокноте на Windows
   return new File(['\ufeff' + text], name, { type: 'text/plain' });
 }
-const ORDER_CHANNELS = {
-  telegram: { name: 'Telegram', manager: () => '@' + CONFIG.TELEGRAM_USERNAME, chat: () => `https://t.me/${CONFIG.TELEGRAM_USERNAME}` },
-  whatsapp: { name: 'WhatsApp', manager: () => 'Mr.Mouse (+' + CONFIG.WHATSAPP_PHONE + ')', chat: () => `https://wa.me/${CONFIG.WHATSAPP_PHONE}` },
-  max:      { name: 'MAX', manager: () => 'Mr.Mouse', chat: () => CONFIG.MAX_LINK },
-};
 function downloadOrderFile(file) {
   const url = URL.createObjectURL(file);
   const a = document.createElement('a');
@@ -14950,115 +14914,100 @@ function downloadOrderFile(file) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
-function sendOrderAsFile(text, channel) {
-  const ch = ORDER_CHANNELS[channel] || ORDER_CHANNELS.telegram;
-  const file = makeOrderFile(text);
-  let canShareFile = false;
-  try { canShareFile = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
-  // текст заказа на всякий случай ещё и в буфере обмена
-  copyTextToClipboard(text).catch(() => {});
-  showLongOrderNotice(ch.name, 'file', { canShareFile, managerLabel: ch.manager() }).then(proceed => {
-    if (!proceed) return;
-    if (canShareFile) {
-      // вызов прямо в обработчике нажатия кнопки окна — iOS это требует
-      navigator.share({ files: [file], title: 'Заказ Mr.Mouse' }).catch(err => {
-        if (err && err.name === 'AbortError') return; // закрыли меню — остаёмся в корзине
-        downloadOrderFile(file);
-        (channel === 'telegram' ? openTelegramChat('') : window.open(ch.chat(), '_blank'));
-        showToast('Файл заказа скачан — прикрепите его в чате 📎');
-      });
-    } else {
-      downloadOrderFile(file);
-      (channel === 'telegram' ? openTelegramChat('') : window.open(ch.chat(), '_blank'));
-      showToast('Файл заказа скачан — прикрепите его в чате 📎');
-    }
-  });
-}
-
-// 11.10: в «чужих» встроенных браузерах (WebView приложений) universal-link t.me не открывает приложение,
-// а показывает веб-страницу «SEND MESSAGE». Там идём сразу на tg://, а t.me — запасной вариант,
-// если страница так и осталась на экране. В обычном браузере и PWA — как раньше (t.me).
+// Определение встроенного браузера для подсказок об установке каталога.
 function isInAppWebView() {
   const ua = navigator.userAgent || '';
   if (isStandaloneApp()) return false;
   if (/FBAN|FBAV|Instagram|VKAndroidApp|OKApp|Avito|;\s*wv\)/i.test(ua)) return true;
   return /iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|YaBrowser/.test(ua);
 }
-// 05.11: переход в той же вкладке (после асинхронной записи заказа window.open блокируется браузером)
-function goExternal(url) { location.href = url; }
-function openTelegramChat(encodedText, sameTab) {
-  const u = CONFIG.TELEGRAM_USERNAME;
-  const web = `https://t.me/${u}` + (encodedText ? `?text=${encodedText}` : '');
-  if (!isInAppWebView()) { if (sameTab) goExternal(web); else window.open(web, '_blank'); return; }
-  let left = false;
-  const mark = () => { left = true; };
-  document.addEventListener('visibilitychange', mark);
-  window.addEventListener('pagehide', mark);
-  window.addEventListener('blur', mark);
-  try { location.href = `tg://resolve?domain=${u}` + (encodedText ? `&text=${encodedText}` : ''); } catch (e) { left = false; }
-  setTimeout(() => {
-    document.removeEventListener('visibilitychange', mark);
-    window.removeEventListener('pagehide', mark);
-    window.removeEventListener('blur', mark);
-    if (!left && !document.hidden) window.open(web, '_blank');
-  }, 1600);
-}
+// Ссылка открывается по явному нажатию. После сетевого запроса браузер может
+// заблокировать автоматический переход в Telegram, особенно во встроенной вкладке.
+// Открываем в текущей вкладке: некоторые WebView не поддерживают новые окна.
+async function sendOrderViaTelegramLink(text) {
+  const modal = document.getElementById('telegramOrderModal');
+  if (modal.classList.contains('open')) return;
 
-function sendOrderViaTelegramLink(text) {
-  const encoded = encodeURIComponent(text);
-  // У Telegram есть реальный предел длины параметра ?text= в ссылке
-  // t.me/username?text=... — при превышении сервер Telegram отвечает
-  // 400 Bad Request. Кириллица при url-кодировании "раздувается" почти
-  // втрое (одна буква -> %D0%9F), поэтому предел ощутимо ниже, чем
-  // кажется по длине исходного текста. Оставляем запас и, если заказ
-  // большой, вместо прямой ссылки с текстом просто копируем текст и
-  // открываем чат пустым — так же, как уже сделано для MAX.
-  const TELEGRAM_TEXT_LIMIT = ORDER_LINK_TEXT_LIMIT;
-  if (encoded.length <= TELEGRAM_TEXT_LIMIT) {
-    openTelegramChat(encoded);
-  } else if (ORDER_SEND_LONG_AS_FILE) {
-    // 02.10 (c): сначала — короткое сообщение со ссылкой на заказ (сразу в чат,
-    // одним нажатием «Отправить»); если не влезает и оно — файлом
-    // 05.11: если включено хранение в NocoDB — сначала короткая ссылка ?id=КОД (текст заказа лежит в таблице)
-    const sendLong = (sameTab) => {
-      if (text.length > ORDER_MAX_TEXT_LENGTH) { sendOrderAsFile(text, 'telegram'); return; }
-      const msg = buildOrderLinkMessage(text);
-      if (encodeURIComponent(msg).length <= TELEGRAM_TEXT_LIMIT) {
-        openTelegramChat(encodeURIComponent(msg), sameTab);
-      } else {
-        sendOrderAsFile(text, 'telegram');
-      }
-    };
-    if (ORDER_STORE.SUBMIT) {
-      // пока заказ записывается (до 3 с) — видимое «Формируем ссылку…», чтобы клиент не уходил со страницы
-      showOrderLinkBusy(true);
-      storeOrderText(text).then(code => {
-        if (!code) { showOrderLinkBusy(false); sendLong(true); return; }
-        // 08.11: на мгновение — «Ссылка готова», чтобы клиент видел, что всё получилось; окно уберётся при возврате на страницу
-        showOrderLinkBusy('done');
-        const shown = document.getElementById('orderLinkBusy');
-        const mine = () => document.getElementById('orderLinkBusy') === shown; // окно не сменилось новой отправкой
-        setTimeout(() => {
-          if (!mine()) return;
-          openTelegramChat(encodeURIComponent(buildOrderLinkMessage(text, code)), true);
-          setTimeout(() => { if (mine()) showOrderLinkBusy(false); }, 1500);
-        }, 450);
-      });
-    } else {
-      sendLong();
-    }
-  } else {
-    // Предупреждаем ДО перехода в мессенджер (не просто тостом, который
-    // легко пропустить, пока страница уже переключается на другое приложение).
-    // Кнопка "Понятно" ещё и на 5 секунд заблокирована с обратным отсчётом —
-    // чтобы взгляд успел зацепиться за текст про вставку из буфера обмена.
-    copyTextToClipboard(text).then(() => {
-      showLongOrderNotice('Telegram').then(proceed => {
-        if (!proceed) return; // нажали "вернуться в корзину" — никуда не переходим
-        openTelegramChat('');
-      });
-    });
+  const hint = document.getElementById('telegramOrderHint');
+  const openLink = document.getElementById('telegramOrderOpen');
+  const copyLink = document.getElementById('telegramOrderCopyLink');
+  const copyText = document.getElementById('telegramOrderCopyText');
+  const fileBtn = document.getElementById('telegramOrderFile');
+  const back = document.getElementById('telegramOrderBack');
+  const status = document.getElementById('telegramOrderStatus');
+  const manual = document.getElementById('telegramOrderManual');
+  const chatUrl = 'https://t.me/' + CONFIG.TELEGRAM_USERNAME;
+
+  function close() {
+    modal.classList.remove('open');
+    modal.onclickOutside = null;
+    back.onclick = copyLink.onclick = copyText.onclick = fileBtn.onclick = null;
+    openLink.removeAttribute('href');
+    openLink.hidden = copyLink.hidden = fileBtn.hidden = manual.hidden = true;
+    manual.value = status.textContent = '';
   }
+  async function copy(value, message) {
+    try {
+      await copyTextToClipboard(value);
+      if (modal.onclickOutside !== close) return;
+      manual.value = '';
+      manual.hidden = true;
+      status.textContent = message;
+    } catch {
+      if (modal.onclickOutside !== close) return;
+      status.textContent = 'Нажмите на поле ниже и скопируйте вручную.';
+      manual.value = value;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+    }
+  }
+
+  modal.onclickOutside = back.onclick = close;
+  copyText.onclick = () => copy(text, 'Текст заказа скопирован. Вставьте его в чате Telegram.');
+  hint.textContent = 'Готовим ссылку на заказ…';
+  modal.classList.add('open');
+
+  let message = text;
+  if (!orderFitsInLink(text)) {
+    message = '';
+    if (text.length <= ORDER_MAX_TEXT_LENGTH) {
+      const code = await storeOrderText(text);
+      if (modal.onclickOutside !== close) return;
+      const linkedOrder = buildOrderLinkMessage(text, code);
+      if (orderFitsInLink(linkedOrder)) message = linkedOrder;
+    }
+  }
+
+  if (!message) {
+    const file = makeOrderFile(text);
+    const files = [file];
+    let canShare = false;
+    try { canShare = !!(navigator.share && navigator.canShare?.({ files })); } catch {}
+    fileBtn.textContent = canShare ? 'Поделиться файлом заказа' : 'Скачать файл заказа';
+    fileBtn.onclick = async () => {
+      if (canShare) {
+        try {
+          await navigator.share({ files, title: 'Заказ Mr.Mouse' });
+          return;
+        } catch (err) {
+          if (err?.name === 'AbortError' || modal.onclickOutside !== close) return;
+        }
+      }
+      downloadOrderFile(file);
+      status.textContent = 'Прикрепите скачанный файл в чате Telegram.';
+    };
+    fileBtn.hidden = false;
+  }
+
+  const url = message ? chatUrl + '?text=' + encodeURIComponent(message) : chatUrl;
+  openLink.href = url;
+  copyLink.textContent = message ? 'Скопировать ссылку с заказом' : 'Скопировать ссылку на чат';
+  copyLink.onclick = () => copy(url, 'Ссылка скопирована. Вставьте её в «Избранное» Telegram и откройте оттуда.');
+  hint.textContent = message
+    ? 'Откройте чат и отправьте подготовленное сообщение. Если чат не открылся, скопируйте ссылку или текст заказа.'
+    : 'Откройте чат и вставьте скопированный текст заказа или прикрепите файл.';
+  openLink.hidden = copyLink.hidden = false;
 }
 
 // 10.10: способ получения не выбран — вместо тоста предлагаем самовывоз (заказ копируется, клиент
@@ -15467,20 +15416,21 @@ async function quickOrderResetCart() {
 
 // ===== 26.10: скидка менеджера на позицию =====
 let itemDiscIdx = -1, itemDiscType = 'pct';
-function openItemDiscount(idx) {
+function openItemDiscount(idx, button) {
   const item = cart[idx]; if (!item || !isManagerMode()) return;
+  closeItemDiscount();
+  const panel = document.getElementById('priceEditorTemplate').content.firstElementChild.cloneNode(true);
+  button.closest('.cart-item').after(panel);
   itemDiscIdx = idx;
   const d = item.discount;
-  itemDiscType = d ? d.type : 'price';
-  document.getElementById('itemDiscName').textContent = item.product.name + ' — ' + cartItemLinePrice(item) + ' ₽';
-  document.getElementById('itemDiscValue').value = d ? d.value : cartItemLinePrice(item);
+  itemDiscType = d ? d.type : 'rate';
+  document.getElementById('itemDiscValue').value = d ? d.value : (item.product.weighted ? item.product.price : item.product.unitPrice);
   document.getElementById('itemDiscReason').value = d ? d.reason : '';
   document.getElementById('itemDiscClearBtn').style.display = d ? '' : 'none';
+  panel.querySelector('details').open = !!d?.reason;
   setItemDiscType(itemDiscType);
-  document.getElementById('itemDiscountModal').classList.add('open');
-  setTimeout(() => document.getElementById('itemDiscValue').focus(), 50);
 }
-function closeItemDiscount() { document.getElementById('itemDiscountModal').classList.remove('open'); itemDiscIdx = -1; }
+function closeItemDiscount() { document.querySelector('.cart-price-editor')?.remove(); itemDiscIdx = -1; }
 function setItemDiscType(t) {
   const prev = itemDiscType;
   const item = cart[itemDiscIdx];
@@ -15491,6 +15441,7 @@ function setItemDiscType(t) {
   rateBtn.hidden = !rateAllowed;
   rateBtn.textContent = !weighted ? 'За штуку' : item?.product.priceBaseGrams === 1000 ? 'За кг' : 'За 100 г';
   itemDiscType = t === 'rate' ? (rateAllowed ? 'rate' : 'price') : (['rub', 'price'].includes(t) ? t : 'pct');
+  document.getElementById('itemDiscLabel').textContent = {rate: 'Цена ' + rateBtn.textContent.toLowerCase() + ', ₽', price: 'Цена позиции, ₽', pct: 'Скидка, %', rub: 'Скидка, ₽'}[itemDiscType];
   rateBtn.classList.toggle('on', itemDiscType === 'rate');
   document.getElementById('itemDiscTypePct').classList.toggle('on', itemDiscType === 'pct');
   document.getElementById('itemDiscTypeRub').classList.toggle('on', itemDiscType === 'rub');
