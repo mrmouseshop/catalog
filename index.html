@@ -91,8 +91,8 @@ function catalogHoliday(now, query) {
      обычном Safari, из-за чего тап по PDF уходил в WebApp.openLink() (==
      window.open) и меню "Поделиться" не показывалось; плюс лишний запрос к
      telegram.org, который на части сетей подвисает. Убрана целиком. -->
-<script src="photos.js?v=7406486134" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
-<script src="banners.js?v=46700a5af5" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
+<script src="photos.js?v=de45d3af9a" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="banners.js?v=927d2bb018" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- Шрифты Google Fonts подключены АСИНХРОННО (preload + подмена rel на
      "stylesheet" по onload), а не обычным блокирующим <link rel="stylesheet">.
      Причина: обычный <link rel="stylesheet"> — блокирующий ресурс, и любой
@@ -6744,7 +6744,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-12-v87');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-13-v89');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -17132,6 +17132,15 @@ function stripVerifyOrderHeading(line) {
   return headingMatch ? rest.slice(headingMatch[0].length).trimStart() : line;
 }
 
+function isVerifyContactLine(line) {
+  if (/^(?:\+?7|8)(?:[\s().-]*\d){10}$/.test(line)) return true;
+  if (/^\d+[.)]\s+/.test(line) || /[₽€$]/.test(line)) return false;
+  // Отсекаем адрес до разбиения по запятым и нечёткого поиска товаров.
+  const building = /(?:^|[\s,])(?:дом|д|корпус|корп|квартира|кв|подъезд|этаж|строение|стр|офис)\.?\s*№?\s*\d/iu;
+  const street = /(?:^|[\s,])(?:улица|ул|проспект|пр-т|переулок|пер|шоссе|бульвар|набережная|проезд)(?:[.\s,]|$)/iu;
+  return building.test(line) || (street.test(line) && /\d/.test(line));
+}
+
 async function runVerifyOrder() {
   const autoReplace = verifyAutoReplaceOnce; verifyAutoReplaceOnce = false;
   const text = document.getElementById('verifyOrderInput').value;
@@ -17451,7 +17460,7 @@ async function runVerifyOrder() {
       }
       lastWeightResult = null; continue;
     }
-    if (META_LINE_RE.test(rawLine) || (isManagerMode() && parseManagerDeliverySlot(rawLine))) {
+    if (META_LINE_RE.test(rawLine) || (isManagerMode() && (parseManagerDeliverySlot(rawLine) || isVerifyContactLine(rawLine)))) {
       lastWeightResult = null;
       continue;
     }
