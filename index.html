@@ -4891,12 +4891,29 @@ html:is(.h3-nov4,.h3-masl,.h3-cheese,.h3-oldny,.h3-bday) .holiday-slide.holiday-
   .products:has(#initialLoadingState) { min-height: 100vh; }
 
   /* ===== 12.11 (f) ===== */
-  .cdek-accept-mark { align-items: center; justify-content: center; gap: 5px; margin: 8px 0 4px; padding: 8px 8px; border-radius: 999px; background: #EAF4EC; border: 1px solid #CFE6D4; color: #1F6B33; font-weight: 500; white-space: nowrap; font-size: 12.5px; line-height: 1.2; letter-spacing: -.01em; overflow: hidden; box-sizing: border-box; }
-  button.cdek-accept-mark { width: 100%; min-height: 44px; font-family: var(--font-main); cursor: pointer; }
-  button.cdek-accept-mark:hover, button.cdek-accept-mark:active { background: #DCEFE0; }
-  .cdek-accept-mark svg { flex: none; width: 1.25em; height: 1.25em; }
-  .cdek-accept-mark.cam-wrap { white-space: normal; border-radius: 12px; text-align: center; }
-  html.a11y-on .cdek-accept-mark { white-space: normal; border-radius: 12px; font-size: .8rem; text-align: left; justify-content: flex-start; }
+  .cdek-accept-mark {
+    flex-direction: column; align-items: stretch; gap: 8px;
+    width: 100%; min-height: 44px; margin: 8px 0 4px; padding: 11px 12px 9px;
+    box-sizing: border-box; border: 1px solid #DBBE83; border-radius: 12px;
+    background: #FFFBF3; color: var(--wine); box-shadow: 0 2px 0 #E6D7BC;
+    font: 600 .79rem/1.4 var(--font-main); text-align: left; cursor: pointer;
+  }
+  .cdek-accept-mark:hover { background: #FCF4E4; }
+  .cdek-accept-mark:active { background: #F9ECCD; box-shadow: none; }
+  .cdek-accept-status { display: flex; align-items: flex-start; gap: 8px; color: #1F6B33; }
+  .cdek-accept-check {
+    display: grid; place-items: center; flex: none;
+    width: 19px; height: 19px; border-radius: 50%; background: #E5F0E7;
+  }
+  .cdek-accept-check svg { width: 13px; height: 13px; }
+  .cdek-accept-action {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-top: 7px; border-top: 1px solid #EBDDCA; font-size: .71rem;
+  }
+  .cdek-accept-action svg { flex: none; width: 15px; height: 15px; }
+  .cdek-accept-mark:hover .cdek-accept-action strong { text-decoration: underline; text-underline-offset: 2px; }
+  html.a11y-on .cdek-accept-mark { font-size: 1rem; }
+  html.a11y-on .cdek-accept-action { font-size: .9rem; }
   .cdek-icepack-qty { gap: 10px; }
   .cdek-icepack-qty .wstep-btn { width: 40px; height: 40px; font-size: 1.3rem; }
   .cdek-icepack-qty #cdekIcepackCount { min-width: 26px; text-align: center; font-size: 1rem; font-weight: 600; }
@@ -6138,7 +6155,18 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
       </div>
 
       <div id="cdekFields" style="display:none">
-        <button type="button" class="cdek-accept-mark" id="cdekAcceptMark" style="display:none" aria-haspopup="dialog" aria-controls="cdekNoticeModal" onclick="openCdekNotice()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>С условиями отправки ТК СДЭК ознакомлен и&nbsp;согласен</span></button>
+        <button type="button" class="cdek-accept-mark" id="cdekAcceptMark" style="display:none" aria-labelledby="cdekAcceptAction" aria-describedby="cdekAcceptStatus" aria-haspopup="dialog" aria-controls="cdekNoticeModal" onclick="openCdekNotice()">
+          <span class="cdek-accept-status" id="cdekAcceptStatus">
+            <span class="cdek-accept-check">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            <span>С условиями отправки ТК СДЭК ознакомлен и&nbsp;согласен</span>
+          </span>
+          <span class="cdek-accept-action">
+            <strong id="cdekAcceptAction">Открыть условия</strong>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </span>
+        </button>
         <label class="field-label" id="cdekAddressLabel">Пункт выдачи / адрес СДЭК</label>
         <input class="field-input" id="cdekAddress" placeholder="Адрес пункта выдачи СДЭК или номер ПВЗ" autocomplete="street-address" oninput="renderCart();saveDeliveryDetails();">
         <label class="field-label">ФИО получателя</label>
@@ -6744,7 +6772,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-14-v97');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-14-v100');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -13770,18 +13798,7 @@ function openCdekNotice() {
 function updateCdekAcceptMark() {
   const el = document.getElementById('cdekAcceptMark');
   if (el) el.style.display = (deliveryMethod === 'cdek' && cdekNoticeAccepted) ? 'flex' : 'none';
-  fitCdekAcceptMark();
 }
-// 12.11: строка согласия — всегда одной строкой: шрифт подбирается под ширину блока (до 8.5px, дальше — перенос)
-function fitCdekAcceptMark() {
-  const el = document.getElementById('cdekAcceptMark');
-  if (!el || !el.clientWidth || document.documentElement.classList.contains('a11y-on')) { if (el) { el.style.fontSize = ''; el.classList.remove('cam-wrap'); } return; }
-  el.classList.remove('cam-wrap');
-  let fs = 12.5; el.style.fontSize = fs + 'px';
-  while (el.scrollWidth > el.clientWidth + 0.5 && fs > 8.5) { fs -= 0.25; el.style.fontSize = fs + 'px'; }
-  if (el.scrollWidth > el.clientWidth + 0.5) { el.style.fontSize = '10px'; el.classList.add('cam-wrap'); }
-}
-document.addEventListener('DOMContentLoaded', () => { const el = document.getElementById('cdekAcceptMark'); if (el && window.ResizeObserver) { let w = 0; new ResizeObserver(() => { if (el.clientWidth !== w) { w = el.clientWidth; fitCdekAcceptMark(); } }).observe(el); } });
 function acceptCdekNotice() {
   cdekNoticeAccepted = true;
   closeCdekNotice();
