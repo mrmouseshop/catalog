@@ -42,16 +42,33 @@
 <style>
   html, body { margin: 0; background: #1C1712; }
   #pcBoot {
-    min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    flex-direction: column; gap: 14px; color: #c9a84c;
-    font: 600 16px Georgia, 'Times New Roman', serif; letter-spacing: .04em;
+    min-height: 100vh; min-height: 100svh; box-sizing: border-box; padding: 32px 20px;
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    color: #e0c47c; text-align: center;
+    background: radial-gradient(ellipse at 50% 44%, #392c1b 0, #241d15 30%, #1c1712 65%);
+    font: 400 14px/1.5 Georgia, 'Times New Roman', serif;
   }
-  #pcBoot i {
-    width: 34px; height: 34px; border-radius: 50%;
-    border: 3px solid rgba(201,168,76,.25); border-top-color: #c9a84c;
-    animation: pcSpin .9s linear infinite;
+  .pc-boot-mark { position: relative; width: 116px; height: 116px; display: grid; place-items: center; margin-bottom: 24px; }
+  .pc-boot-mark::before {
+    content: ''; position: absolute; inset: -14px; border: 1px solid #c9a84c24; border-radius: 50%;
+    box-shadow: 0 0 55px #c9a84c26; opacity: .5; animation: pcBootGlow 3s ease-in-out infinite;
   }
-  @keyframes pcSpin { to { transform: rotate(360deg); } }
+  .pc-boot-mark img { width: 116px; height: auto; display: block; filter: drop-shadow(0 8px 18px #0006); }
+  .pc-boot-name { font-size: 30px; letter-spacing: .035em; color: #f0d99c; }
+  .pc-boot-tagline { margin-top: 5px; font-size: 12px; letter-spacing: .15em; color: #b6a58c; }
+  .pc-boot-track { width: 168px; height: 2px; margin-top: 30px; background: #c9a84c26; overflow: hidden; border-radius: 2px; }
+  .pc-boot-track::after {
+    content: ''; display: block; width: 45%; height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg, transparent, #e8c86b, transparent);
+    animation: pcBootShimmer 1.8s ease-in-out infinite;
+  }
+  .pc-boot-status { margin-top: 12px; color: #a99a84; font: 12px/1.5 system-ui, sans-serif; letter-spacing: .03em; }
+  @keyframes pcBootShimmer { from { transform: translateX(-110%); } to { transform: translateX(335%); } }
+  @keyframes pcBootGlow { 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .pc-boot-mark::before, .pc-boot-track::after { animation: none; }
+    .pc-boot-track::after { width: 100%; background: #c9a84c; }
+  }
 </style>
 
 <!-- ============ ПК-вёрстка: подмешивается в index.html при загрузке ============ -->
@@ -213,7 +230,7 @@
   body.pc-mode .shelf-more { font-size: .8rem; cursor: pointer; }
   body.pc-mode .shelf-more:hover { text-decoration: underline; }
   body.pc-mode .shelf-row {
-    gap: 14px; margin: 0 -16px; padding: 0 16px 12px;
+    gap: 14px; margin: 0 -16px; padding: var(--shelf-decoration-space, 0px) 16px 12px;
     scrollbar-width: thin; scrollbar-color: rgba(28,23,18,.28) transparent;
   }
   body.pc-mode .shelf-row::-webkit-scrollbar { display: block; height: 8px; }
@@ -299,7 +316,8 @@
   body.pc-mode #cartBody .cart-veil-layer { inset: 0; border-radius: 0; }
   body.pc-mode #cartBody .empty-cart { padding-top: 60px; }
   body.pc-mode:not(.manager-mode) .drawer-body > .pc-side { align-self: stretch; }
-  body.pc-mode:not(.manager-mode) .pc-side-scroll { padding-right: 8px; }
+  /* Оставляем место под внешний ореол у границ прокручиваемой колонки. */
+  body.pc-mode:not(.manager-mode) .pc-side-scroll { padding: 10px; }
   body.pc-mode .pc-side-scroll::-webkit-scrollbar { width: 6px; }
   body.pc-mode .pc-side-scroll::-webkit-scrollbar-button { display: none; height: 0; }
   body.pc-mode .pc-side-scroll::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
@@ -447,7 +465,7 @@
   body.pc-mode.pc-nav-on .filters-panel { padding: 14px 16px; }
   body.pc-mode.pc-nav-on .products { padding-left: 0; padding-right: 0; }
   body.pc-mode.pc-nav-on .subcategories { padding-left: 0; padding-right: 0; }
-  body.pc-mode.pc-nav-on .shelf-row { margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+  body.pc-mode.pc-nav-on .shelf-row { margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: var(--shelf-decoration-end, 0px) !important; }
   body.pc-mode.pc-nav-on .pc-shelf-arrow.left { left: 2px; }
   body.pc-mode.pc-nav-on .pc-shelf-arrow.right { right: 2px; }
   /* большая строка медалей не нужна — разделы в панели; блок остаётся в DOM нулевой высоты (якорь прокрутки «к каталогу») */
@@ -760,7 +778,20 @@
     }, true);
     var pl = document.getElementById('productList');
     if (pl) new MutationObserver(function () { sync(); }).observe(pl, { childList: true, subtree: true });
-    setInterval(sync, 1000); sync();
+    // Изменения каталога обрабатывает observer. По таймеру нужны только
+    // открытые плашки корзины, пока не истекли пять секунд бездействия.
+    setInterval(function () {
+      if (document.hidden) return;
+      var now = Date.now();
+      Object.keys(T).forEach(function (id) {
+        if (!T[id] || now - T[id] < MS) return;
+        var card = document.querySelector('#productList .product-card.cc3[data-pid="' + id + '"]');
+        if (!card) { delete T[id]; return; }
+        if (!card.classList.contains('pc-sum-hidden')) { syncCard(card, now); adjust(card); }
+        if (card.classList.contains('pc-sum-hidden')) T[id] = 0;
+      });
+    }, 1000);
+    sync();
   };
 
   // 10.11: ПК-апгрейд — боковая панель «Разделы» (только клиент; менеджерская раскладка не меняется)
@@ -796,6 +827,7 @@
       var q = document.getElementById('searchInput');
       return typeof activeCategory !== 'undefined' && activeCategory === 'Все' && !(q && q.value.trim());
     }
+    var clickedKey = "";
     function build() {
       if (!inAll()) { spy(); return; }
       var h = '', shelves = pl.querySelectorAll('.shelf'), secs = pl.querySelectorAll('.section-title');
@@ -803,7 +835,7 @@
       shelves.forEach(function (s, i) {
         var t = s.querySelector('.sg-t'); if (!t) return;
         var c = num((s.querySelector('.shelf-more') || {}).textContent) || s.querySelectorAll('.shelf-card').length;
-        h += '<button type="button" class="pc-nav-i" data-k="sh' + i + '">' + svgOf(s.querySelector('.shelf-head')) + '<span class="n">' + esc(t.textContent.trim()) + '</span><span class="c">' + c + '</span></button>';
+        h += '<button type="button" class="pc-nav-i" data-k="sh' + i + '" data-category="' + esc(s.dataset.category || '') + '">' + svgOf(s.querySelector('.shelf-head')) + '<span class="n">' + esc(t.textContent.trim()) + '</span><span class="c">' + c + '</span></button>';
       });
       if (shelves.length && secs.length) h += '<div class="pc-nav-sep"></div>';
       secs.forEach(function (s, i) {
@@ -820,6 +852,7 @@
         }).join('') + '</div>';
       });
       if (h === list.__h) { spy(); return; }
+      clickedKey = "";
       list.__h = h; list.innerHTML = h; spy();
     }
     function target(k) {
@@ -835,10 +868,11 @@
       var t = target(k);
       if (!t || !inAll()) { try { setCategory('Все'); } catch (e) {} t = target(k); }
       if (!t) return;
-      var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + scrollY - off()), behavior: rm ? 'auto' : 'smooth' });
+      clickedKey = k;
+      spy();
+      window.scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + scrollY - off()), behavior: 'instant' });
     }
-    list.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) go(b.dataset.k); });
+    list.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b && b.dataset.category) openPseudoScreen(b.dataset.category, true); else if (b) go(b.dataset.k); });
     var raf = 0;
     function spy() {
       cancelAnimationFrame(raf);
@@ -850,7 +884,13 @@
           if (!act) { var f = list.querySelector('.pc-nav-i'); act = f ? f.dataset.k : ''; }
           list.querySelectorAll('.pc-nav-sub[data-for="' + act + '"] .pc-nav-s').forEach(function (b, j) { var t = target(b.dataset.k); if (t && (j === 0 || t.getBoundingClientRect().top <= lim)) sub = b.dataset.k; });
         }
-        list.querySelectorAll('.pc-nav-i').forEach(function (b) { var on = b.dataset.k === act; if (b.classList.contains('on') !== on) b.classList.toggle('on', on); });
+        // У конца страницы заголовок может не дойти до линии scrollspy.
+        if (inAll() && clickedKey && target(clickedKey)) {
+          act = clickedKey.split("u")[0];
+          if (clickedKey !== act) sub = clickedKey;
+          else if (!sub.startsWith(act + "u")) sub = "";
+        }
+        list.querySelectorAll('.pc-nav-i').forEach(function (b) { var on = b.dataset.k === act || (!!b.dataset.category && b.dataset.category === activeCategory); if (b.classList.contains('on') !== on) b.classList.toggle('on', on); });
         list.querySelectorAll('.pc-nav-sub').forEach(function (d) { var h = d.dataset.for !== act; if (d.hidden !== h) d.hidden = h; });
         list.querySelectorAll('.pc-nav-s').forEach(function (b) { var on = b.dataset.k === sub; if (b.classList.contains('on') !== on) b.classList.toggle('on', on); });
         var a = list.querySelector('.pc-nav-i.on');
@@ -862,6 +902,19 @@
     }
     var bq = 0;
     new MutationObserver(function () { clearTimeout(bq); bq = setTimeout(build, 60); }).observe(pl, { childList: true });
+    function resumeScrollSpy(e) {
+      if (nav.contains(e.target)) return;
+      clickedKey = '';
+      spy();
+    }
+    window.addEventListener('wheel', resumeScrollSpy, { passive: true });
+    window.addEventListener('touchmove', resumeScrollSpy, { passive: true });
+    window.addEventListener('pointerdown', function (e) {
+      if (e.clientX >= document.documentElement.clientWidth) resumeScrollSpy(e);
+    }, { passive: true });
+    window.addEventListener('keydown', function (e) {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) resumeScrollSpy(e);
+    });
     window.addEventListener('scroll', spy, { passive: true });
     window.addEventListener('resize', spy);
     build(); setTimeout(build, 800);
@@ -1000,8 +1053,9 @@
     document.open(); document.write(out); document.close();
   }
 
+  const indexRequest = fetch('index.html', { cache: 'no-cache' });
   function start() {
-    fetch('index.html', { cache: 'no-cache' })
+    indexRequest
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(boot)
       .catch(function () { go('index.html'); });
@@ -1011,7 +1065,13 @@
 </script>
 </head>
 <body>
-<div id="pcBoot"><i></i><div>Mr.Mouse</div></div>
+<div id="pcBoot" role="status" aria-live="polite">
+  <div class="pc-boot-mark" aria-hidden="true"><img src="icons/hero-logo.png" alt="" width="116" height="116" decoding="async" fetchpriority="low"></div>
+  <div class="pc-boot-name">Mr.Mouse</div>
+  <div class="pc-boot-tagline">Сыры и деликатесы</div>
+  <div class="pc-boot-track" aria-hidden="true"></div>
+  <div class="pc-boot-status">Открываем каталог…</div>
+</div>
 <noscript><p style="color:#c9a84c;text-align:center">Для работы сайта нужен JavaScript. <a href="index.html" style="color:#fff">Мобильная версия</a></p></noscript>
 </body>
 </html>

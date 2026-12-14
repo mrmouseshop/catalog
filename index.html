@@ -43,11 +43,42 @@ function catalogHoliday(now, query) {
     var v = localStorage.getItem('mm_view');
     if (v === 'mobile') return;
     var desk = innerWidth >= 1024 && matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (v === 'pc' || desk) location.replace('pc.html' + location.search + location.hash);
+    if (v === 'pc' || desk) { location.replace('pc.html' + location.search + location.hash); window.redirectingToPc = true; }
   } catch (e) {}
 })();
 </script>
 <meta charset="UTF-8">
+<script>
+async function fetchLiveCatalog() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    const res = await fetch('catalog.json?t=' + Date.now(), {
+      cache: 'no-store', headers: { 'X-Live': '1' }, signal: controller.signal
+    });
+    if (!res.ok) throw new Error('catalog.json: HTTP ' + res.status);
+    const records = await res.json();
+    const ids = new Set();
+    if (!Array.isArray(records)) throw new Error('Некорректный формат каталога');
+    for (const rec of records) {
+      const id = rec && rec.Id;
+      if ((typeof id !== 'number' && typeof id !== 'string') || !String(id).trim() || ids.has(String(id))) {
+        throw new Error('Некорректный или повторяющийся Id в каталоге');
+      }
+      ids.add(String(id));
+    }
+    return records;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+// Загружаем свежие данные параллельно с разбором страницы.
+if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.test(location.protocol)) {
+  window.firstCatalogRequest = fetchLiveCatalog();
+  window.firstCatalogRequest.catch(() => {}); // Ошибку обработает loadCatalog.
+}
+</script>
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Mr. Mouse — Элитные сыры и деликатесы</title>
@@ -91,8 +122,6 @@ function catalogHoliday(now, query) {
      обычном Safari, из-за чего тап по PDF уходил в WebApp.openLink() (==
      window.open) и меню "Поделиться" не показывалось; плюс лишний запрос к
      telegram.org, который на части сетей подвисает. Убрана целиком. -->
-<script src="photos.js?v=0fa803477f" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
-<script src="banners.js?v=7590e12525" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- Шрифты Google Fonts подключены АСИНХРОННО (preload + подмена rel на
      "stylesheet" по onload), а не обычным блокирующим <link rel="stylesheet">.
      Причина: обычный <link rel="stylesheet"> — блокирующий ресурс, и любой
@@ -3395,20 +3424,7 @@ function catalogHoliday(now, query) {
     cursor: pointer;
   }
   .loading-state { text-align: center; padding: 50px 20px; color: var(--gray); font-size: 0.85rem; }
-  /* Крутящийся индикатор загрузки каталога — раньше на месте товаров был
-     только статичный текст "Загружаем каталог…" без единого движения,
-     из-за чего на паузе в несколько секунд (например, пока не подгрузится
-     первая страница с NocoDB) страница выглядела не "загружается", а
-     "зависла/сломалась". Простое CSS-кольцо, которое крутится, — самый
-     дешёвый и надёжный сигнал "процесс идёт", без внешних библиотек/картинок. */
-  .loading-spinner {
-    width: 34px; height: 34px; margin: 0 auto 14px;
-    border: 3px solid rgba(107, 39, 55, 0.15);
-    border-top-color: var(--wine);
-    border-radius: 50%;
-    animation: loading-spin 0.8s linear infinite;
-  }
-  @keyframes loading-spin { to { transform: rotate(360deg); } }
+  .loading-state.catalog-loading { grid-column: 1 / -1; width: 100%; }
   /* Подсказка "загрузка идёт дольше обычного" — появляется отдельным
      JS-таймером (см. loadCatalog), если первая страница каталога не
      пришла за несколько секунд. До этого момента просто не существует в
@@ -4887,10 +4903,10 @@ html:is(.h3-nov4,.h3-masl,.h3-cheese,.h3-oldny,.h3-bday) .holiday-slide.holiday-
   /* ===== 12.11 (d): доводка по решениям пользователя ===== */
   .confirm-box.cf2 .cf2-actions-gap { margin-top: 18px; }
   .sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-  /* 39: пока каталог грузится, под список зарезервирована высота экрана — подвал не прыгает */
-  .products:has(#initialLoadingState) { min-height: 100vh; }
+  /* Компактное место для догрузки товаров: не растягиваем индикатор на экран. */
+  .products:has(#initialLoadingState) { min-height: 260px; align-content: start; }
 
-  /* Фирменная заставка телефонной версии — до первой загрузки каталога. */
+  /* Общая заставка до первого показа товаров или сообщения об ошибке. */
   html.catalog-booting { overflow: hidden; }
   #catalogBoot[hidden] { display: none; }
   #catalogBoot {
@@ -4903,7 +4919,7 @@ html:is(.h3-nov4,.h3-masl,.h3-cheese,.h3-oldny,.h3-bday) .holiday-slide.holiday-
   .catalog-boot-mark { position: relative; width: 116px; height: 116px; display: grid; place-items: center; margin-bottom: 24px; }
   .catalog-boot-mark::before {
     content: ''; position: absolute; inset: -14px; border: 1px solid #c9a84c24; border-radius: 50%;
-    box-shadow: 0 0 55px #c9a84c12; animation: catalogBootGlow 3s ease-in-out infinite;
+    box-shadow: 0 0 55px #c9a84c26; opacity: .5; animation: catalogBootGlow 3s ease-in-out infinite;
   }
   .catalog-boot-mark img { width: 116px; height: auto; display: block; filter: drop-shadow(0 8px 18px #0006); }
   .catalog-boot-name { font-size: 30px; letter-spacing: .035em; color: #f0d99c; }
@@ -4916,7 +4932,7 @@ html:is(.h3-nov4,.h3-masl,.h3-cheese,.h3-oldny,.h3-bday) .holiday-slide.holiday-
   }
   .catalog-boot-status { margin-top: 12px; color: #a99a84; font: 12px/1.5 system-ui, sans-serif; letter-spacing: .03em; }
   @keyframes catalogBootShimmer { from { transform: translateX(-110%); } to { transform: translateX(335%); } }
-  @keyframes catalogBootGlow { 50% { box-shadow: 0 0 65px #c9a84c26; border-color: #c9a84c55; } }
+  @keyframes catalogBootGlow { 50% { opacity: 1; } }
   @media (max-height: 420px) {
     .catalog-boot-mark, .catalog-boot-mark img { width: 72px; }
     .catalog-boot-mark { height: 72px; margin-bottom: 16px; }
@@ -5654,7 +5670,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
 </head>
 <body>
 <div id="catalogBoot" role="status" aria-live="polite" hidden>
-  <div class="catalog-boot-mark" aria-hidden="true"><img src="icons/hero-logo.png" alt="" width="116" height="116" decoding="async"></div>
+  <div class="catalog-boot-mark" aria-hidden="true"><img src="icons/hero-logo.png" alt="" width="116" height="116" decoding="async" fetchpriority="low"></div>
   <div class="catalog-boot-name">Mr.Mouse</div>
   <div class="catalog-boot-tagline">Сыры и деликатесы</div>
   <div class="catalog-boot-track" aria-hidden="true"></div>
@@ -5665,8 +5681,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
   var boot = document.getElementById('catalogBoot');
   var manager = /(^|[?&])manager(=|&|$)/.test(location.search);
   try { manager = manager || localStorage.getItem('mrmouse_manager_v1') === '1'; } catch (e) {}
-  // В pc.html уже есть собственная заставка; менеджеру оставляем рабочий экран.
-  if (window.__PC_MODE || manager) { boot.remove(); return; }
+  if (manager) { boot.remove(); return; }
   boot.hidden = false;
   document.documentElement.classList.add('catalog-booting');
   var timer = setTimeout(dismiss, 6000);
@@ -5678,8 +5693,11 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
   }
   window.dismissCatalogBoot = dismiss;
   window.addEventListener('error', dismiss);
+
 })();
 </script>
+<script src="photos.js?v=de45d3af9a" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="banners.js?v=927d2bb018" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- 08.10: гравюрные значки разделов (вариант D «Гравюра») -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="gravureIcons"><defs>
 <!-- Гравюрные иконки 48×48: основной контур 1.6, штриховка 0.9 -->
@@ -6058,7 +6076,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
   <div class="categories" id="categories"></div>
 </div>
 <div class="subcategories" id="subcategories"></div>
-<div class="products" id="productList" role="main" aria-label="Товары"><div class="loading-state" id="initialLoadingState"><div class="loading-spinner"></div>Загружаем каталог…</div></div>
+<div class="products" id="productList" role="main" aria-label="Товары"><div class="loading-state catalog-loading" id="initialLoadingState" role="status" aria-live="polite">Загружаем каталог…</div></div>
 <footer class="site-footer">
   <svg class="site-footer-sprig" aria-hidden="true"><use href="#g-sprig"/></svg>
   © 2026 <span class="site-footer-brand">Mr.Mouse</span>. Все права защищены.
@@ -6838,7 +6856,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-14-v101');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-14-v103');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -8166,30 +8184,6 @@ function applyRawRecords(rawRecords) {
   renderCategories();
 }
 
-async function fetchLiveCatalog() {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
-  try {
-    const res = await fetch('catalog.json?t=' + Date.now(), {
-      cache: 'no-store', headers: { 'X-Live': '1' }, signal: controller.signal
-    });
-    if (!res.ok) throw new Error('catalog.json: HTTP ' + res.status);
-    const records = await res.json();
-    const ids = new Set();
-    if (!Array.isArray(records)) throw new Error('Некорректный формат каталога');
-    for (const rec of records) {
-      const id = rec && rec.Id;
-      if ((typeof id !== 'number' && typeof id !== 'string') || !String(id).trim() || ids.has(String(id))) {
-        throw new Error('Некорректный или повторяющийся Id в каталоге');
-      }
-      ids.add(String(id));
-    }
-    return records;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
 function showCatalogSnapshotStatus(message) {
   const banner = document.getElementById('offlineSnapshotBanner');
   if (banner) {
@@ -8228,7 +8222,9 @@ async function loadCatalog() {
   }, 6000);
 
   try {
-    const allRawRecords = await fetchLiveCatalog();
+    const request = window.firstCatalogRequest;
+    window.firstCatalogRequest = null;
+    const allRawRecords = await (request || fetchLiveCatalog());
     applyRawRecords(allRawRecords);
     lastStockRefreshTime = Date.now();
     lastStockRefreshOk = true;
@@ -9840,6 +9836,10 @@ function renderBySubcats(cat, items) {
   return html;
 }
 
+function catalogLoadingHtml() {
+  return '<div class="loading-state catalog-loading" id="initialLoadingState" role="status" aria-live="polite">Загружаем каталог…</div>';
+}
+
 function renderProducts() {
   lastFilteredQuery = document.getElementById('searchInput').value.trim();   // 03.11 (c): что сейчас отрисовано
   const search = normalizeSearch(document.getElementById('searchInput').value);
@@ -9849,7 +9849,7 @@ function renderProducts() {
   if (!products.length) {
     el.innerHTML = catalogFullyLoaded
       ? '<div class="empty-state">В каталоге пока нет товаров в наличии.</div>'
-      : '<div class="loading-state"><div class="loading-spinner"></div>Загружаем каталог…</div>';
+      : catalogLoadingHtml();
     return;
   }
 
@@ -13313,7 +13313,7 @@ function renderCartInner() {
   }
   if (deliveryCostDetailNote) {
     if (!isManagerMode() && deliveryMethod === 'cdek') {
-      deliveryCostDetailNote.innerHTML = 'Заказ отправляем по предоплате. Срок доставки — около 2–3 дней.<br>Услуги ТК СДЭК оплачиваются при получении. (~500&nbsp;<strong>₽</strong>)';
+      deliveryCostDetailNote.innerHTML = 'Заказ отправляем по предоплате. Срок доставки — около трёх дней.<br>Услуги ТК СДЭК оплачиваются при получении. (~500&nbsp;<strong>₽</strong>)';
     } else {
       deliveryCostDetailNote.textContent = !isManagerMode() && deliveryCost > 0 ? deliveryNote : '';
     }
@@ -36109,10 +36109,7 @@ function startCatalogLoad() {
       `Проверьте интернет-соединение и попробуйте ещё раз.<br>` +
       `<button class="catalog-retry-btn" onclick="retryLoadCatalog()">Попробовать снова</button><br>` +
       `<a class="catalog-retry-secondary-btn" href="price-list.pdf" target="_blank" rel="noopener" onclick="openPdfPrice(event)">📄 Скачать PDF-прайс</a></div>`;
-  }).finally(() => {
-    catalogLoadPending = false;
-    window.dismissCatalogBoot?.();
-  });
+  }).finally(() => { catalogLoadPending = false; window.dismissCatalogBoot?.(); });
 }
 
 function retryLoadCatalog() {
@@ -36122,7 +36119,7 @@ function retryLoadCatalog() {
   // внутри loadCatalog(), она должна срабатывать и при повторных попытках, не
   // только при самой первой) и запускаем загрузку заново.
   document.getElementById('productList').innerHTML =
-    '<div class="loading-state" id="initialLoadingState"><div class="loading-spinner"></div>Загружаем каталог…</div>';
+    catalogLoadingHtml();
   startCatalogLoad();
 }
 
