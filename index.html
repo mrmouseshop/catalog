@@ -91,8 +91,8 @@ function catalogHoliday(now, query) {
      обычном Safari, из-за чего тап по PDF уходил в WebApp.openLink() (==
      window.open) и меню "Поделиться" не показывалось; плюс лишний запрос к
      telegram.org, который на части сетей подвисает. Убрана целиком. -->
-<script src="photos.js?v=079b749614" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
-<script src="banners.js?v=7590e12525" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
+<script src="photos.js?v=de45d3af9a" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="banners.js?v=927d2bb018" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- Шрифты Google Fonts подключены АСИНХРОННО (preload + подмена rel на
      "stylesheet" по onload), а не обычным блокирующим <link rel="stylesheet">.
      Причина: обычный <link rel="stylesheet"> — блокирующий ресурс, и любой
@@ -6746,7 +6746,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-14-v94');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-14-v95');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -14853,15 +14853,9 @@ function ruPlural(n, one, few, many) {
   if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
   return many;
 }
-// товары заказа (и подарок) для orderPack: recId — стабильный номер записи NocoDB
-function orderPackItems() {
-  const out = cart.map(it => ({ recId: it.product.recId, name: it.product.name }));
-  try { const g = computeCartTotals().giftProduct; if (g) out.push({ recId: g.recId, name: g.name }); } catch (e) {}
-  return out;
-}
 // 05.11: короткая ссылка через NocoDB. Текст заказа кладётся в таблицу «Заказы» публичной ФОРМОЙ
-// (только добавление, токена в коде нет), в сообщение уходит order.html?id=КОД. Пока SUBMIT пуст —
-// функция выключена; не записалось (нет сети, таймаут, ошибка) — работает прежняя ссылка с #.
+// (только добавление, токена в коде нет), в сообщение уходит order.html?id=КОД.
+// Если запись недоступна, передаём текст заказа или предлагаем файл.
 const ORDER_STORE = {
   SUBMIT: 'https://app.nocodb.com/api/v2/public/shared-view/8afd531e-b747-46df-be02-4743db1c1a7c/rows',   // https://app.nocodb.com/api/v2/public/shared-view/<UUID формы>/rows
   TIMEOUT_MS: 3000,
@@ -14889,19 +14883,14 @@ async function storeOrderText(text) {
     clearTimeout(timer);
   }
 }
-function buildOrderLinkMessage(text, shortCode) {
+function orderLinkMessageIntro(text) {
   const n = cart.length;
   let total = 0;
   try { total = computeCartTotals().total || 0; } catch (e) {}
   const sum = String(total).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   // 13.11: «Экспресс с утра» виден сразу в сообщении клиента, а не только после перехода по ссылке
   const ne = /^🌅 ЭКСПРЕСС С УТРА/m.test(text) ? '🌅 ЭКСПРЕСС С УТРА\n' : '';
-  if (shortCode) return `Здравствуйте! Мой заказ — ${n} ${ruPlural(n, 'позиция', 'позиции', 'позиций')} на ${sum} ₽:\n${ne}${orderViewUrl()}?id=${shortCode}`;
-  // 07.10: компактный формат «~» (названия -> номера из каталога + словарь); не вышло — обычное LZ
-  // 11.10: «Здравствуй, Mr. Mouse, мой заказ:» в ссылку не кладём — клиент и так пишет «Здравствуйте! Мой заказ…» (ссылка короче)
-  const linkText = text.replace(/^Здравствуй, Mr\. Mouse, мой заказ:\s*\n+/, '');
-  const packed = orderPack(linkText, orderPackItems()) || orderLinkSafe(LZU.compress(linkText));
-  return `Здравствуйте! Мой заказ — ${n} ${ruPlural(n, 'позиция', 'позиции', 'позиций')} на ${sum} ₽:\n${ne}${orderViewUrl()}#${packed}`;
+  return `Здравствуйте! Мой заказ — ${n} ${ruPlural(n, 'позиция', 'позиции', 'позиций')} на ${sum} ₽:\n${ne}`;
 }
 
 // ===== 02.10: длинный заказ — файлом .txt (запасной вариант) =====
@@ -14929,8 +14918,8 @@ function isInAppWebView() {
   if (/FBAN|FBAV|Instagram|VKAndroidApp|OKApp|Avito|;\s*wv\)/i.test(ua)) return true;
   return /iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|YaBrowser/.test(ua);
 }
-// Сначала собираем ссылку без запроса, чтобы открыть Telegram по исходному
-// нажатию. Если после запроса браузер потерял активацию, остаётся кнопка.
+// После записи заказа переходим по HTTPS в текущей вкладке. Для самого
+// перехода по ссылке не нужно открывать новое окно или ждать второго нажатия.
 async function sendOrderViaTelegramLink(text) {
   const modal = document.getElementById('telegramOrderModal');
   if (modal.classList.contains('open')) return;
@@ -14970,24 +14959,20 @@ async function sendOrderViaTelegramLink(text) {
   }
 
   modal.onclickOutside = back.onclick = close;
-  hint.textContent = 'Готовим ссылку на заказ…';
+  hint.textContent = 'Готовим короткую ссылку на заказ…';
   modal.classList.add('open');
 
   let message = '';
   if (text.length <= ORDER_MAX_TEXT_LENGTH) {
-    const packedOrder = buildOrderLinkMessage(text);
-    if (orderFitsInLink(packedOrder)) {
-      message = packedOrder;
-    } else {
-      const code = await storeOrderText(text);
-      if (modal.onclickOutside !== close) return;
-      if (code) {
-        const linkedOrder = buildOrderLinkMessage(text, code);
-        if (orderFitsInLink(linkedOrder)) message = linkedOrder;
-      }
-      if (!message && orderFitsInLink(text)) message = text;
+    const intro = orderLinkMessageIntro(text);
+    const code = await storeOrderText(text);
+    if (modal.onclickOutside !== close) return;
+    if (code) {
+      const linkedOrder = intro + orderViewUrl() + '?id=' + code;
+      if (orderFitsInLink(linkedOrder)) message = linkedOrder;
     }
   }
+  if (!message && orderFitsInLink(text)) message = text;
 
   if (!message) {
     const file = makeOrderFile(text);
@@ -15016,7 +15001,7 @@ async function sendOrderViaTelegramLink(text) {
     ? 'Если Telegram не открылся, нажмите «Открыть Telegram» или скопируйте сообщение и вставьте его в чат @' + CONFIG.TELEGRAM_USERNAME + '.'
     : 'Откройте чат и вставьте скопированный текст заказа или прикрепите файл.';
   openLink.hidden = copyText.disabled = false;
-  if (message && navigator.userActivation?.isActive !== false) {
+  if (message) {
     try { location.assign(openLink.href); } catch { /* остаётся ссылка для ручного открытия */ }
   }
 }
