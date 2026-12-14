@@ -6138,8 +6138,6 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
       </div>
 
       <div id="cdekFields" style="display:none">
-        <div class="field-note" style="margin-top:0;">Заказ отправляем по предоплате. Срок доставки — около 2–3 дней.</div>
-        <div class="field-note">Услуги транспортной компании СДЭК покупатель оплачивает самостоятельно при получении заказа.</div>
         <button type="button" class="cdek-accept-mark" id="cdekAcceptMark" style="display:none" aria-haspopup="dialog" aria-controls="cdekNoticeModal" onclick="openCdekNotice()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>С условиями отправки ТК СДЭК ознакомлен и&nbsp;согласен</span></button>
         <label class="field-label" id="cdekAddressLabel">Пункт выдачи / адрес СДЭК</label>
         <input class="field-input" id="cdekAddress" placeholder="Адрес пункта выдачи СДЭК или номер ПВЗ" autocomplete="street-address" oninput="renderCart();saveDeliveryDetails();">
@@ -6746,7 +6744,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-14-v95');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-14-v97');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -13215,12 +13213,17 @@ function renderCartInner() {
     if (!isManagerMode() && deliveryCost > 0) {
       deliveryCostRow.style.display = 'flex';
       deliveryCostRow.innerHTML = `<span>${esc(deliveryLabel)}</span><span>~${deliveryCost} ₽</span>`;
-      if (deliveryCostDetailNote) deliveryCostDetailNote.textContent = deliveryNote;
-      fitDeliveryRecalcNote();
     } else {
       deliveryCostRow.style.display = 'none';
-      if (deliveryCostDetailNote) deliveryCostDetailNote.textContent = '';
     }
+  }
+  if (deliveryCostDetailNote) {
+    if (!isManagerMode() && deliveryMethod === 'cdek') {
+      deliveryCostDetailNote.innerHTML = 'Заказ отправляем по предоплате. Срок доставки — около 2–3 дней.<br>Услуги ТК СДЭК оплачиваются при получении. (~500&nbsp;<strong>₽</strong>)';
+    } else {
+      deliveryCostDetailNote.textContent = !isManagerMode() && deliveryCost > 0 ? deliveryNote : '';
+    }
+    fitDeliveryRecalcNote();
   }
 
   const cdekSurchargeRow = document.getElementById('cdekSurchargeRow');
