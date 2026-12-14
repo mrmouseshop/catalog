@@ -91,8 +91,8 @@ function catalogHoliday(now, query) {
      обычном Safari, из-за чего тап по PDF уходил в WebApp.openLink() (==
      window.open) и меню "Поделиться" не показывалось; плюс лишний запрос к
      telegram.org, который на части сетей подвисает. Убрана целиком. -->
-<script src="photos.js?v=15dbca81cf" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
-<script src="banners.js?v=7590e12525" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
+<script src="photos.js?v=de45d3af9a" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="banners.js?v=927d2bb018" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- Шрифты Google Fonts подключены АСИНХРОННО (preload + подмена rel на
      "stylesheet" по onload), а не обычным блокирующим <link rel="stylesheet">.
      Причина: обычный <link rel="stylesheet"> — блокирующий ресурс, и любой
@@ -4892,6 +4892,8 @@ html:is(.h3-nov4,.h3-masl,.h3-cheese,.h3-oldny,.h3-bday) .holiday-slide.holiday-
 
   /* ===== 12.11 (f) ===== */
   .cdek-accept-mark { align-items: center; justify-content: center; gap: 5px; margin: 8px 0 4px; padding: 8px 8px; border-radius: 999px; background: #EAF4EC; border: 1px solid #CFE6D4; color: #1F6B33; font-weight: 500; white-space: nowrap; font-size: 12.5px; line-height: 1.2; letter-spacing: -.01em; overflow: hidden; box-sizing: border-box; }
+  button.cdek-accept-mark { width: 100%; min-height: 44px; font-family: var(--font-main); cursor: pointer; }
+  button.cdek-accept-mark:hover, button.cdek-accept-mark:active { background: #DCEFE0; }
   .cdek-accept-mark svg { flex: none; width: 1.25em; height: 1.25em; }
   .cdek-accept-mark.cam-wrap { white-space: normal; border-radius: 12px; text-align: center; }
   html.a11y-on .cdek-accept-mark { white-space: normal; border-radius: 12px; font-size: .8rem; text-align: left; justify-content: flex-start; }
@@ -6136,8 +6138,9 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
       </div>
 
       <div id="cdekFields" style="display:none">
-        <div class="field-note" style="margin-top:0;">Только по предоплате, срок доставки ~2–3 дня</div>
-        <div class="cdek-accept-mark" id="cdekAcceptMark" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>С условиями отправки ТК СДЭК ознакомлен и&nbsp;согласен</span></div>
+        <div class="field-note" style="margin-top:0;">Заказ отправляем по предоплате. Срок доставки — около 2–3 дней.</div>
+        <div class="field-note">Услуги транспортной компании СДЭК покупатель оплачивает самостоятельно при получении заказа.</div>
+        <button type="button" class="cdek-accept-mark" id="cdekAcceptMark" style="display:none" aria-haspopup="dialog" aria-controls="cdekNoticeModal" onclick="openCdekNotice()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>С условиями отправки ТК СДЭК ознакомлен и&nbsp;согласен</span></button>
         <label class="field-label" id="cdekAddressLabel">Пункт выдачи / адрес СДЭК</label>
         <input class="field-input" id="cdekAddress" placeholder="Адрес пункта выдачи СДЭК или номер ПВЗ" autocomplete="street-address" oninput="renderCart();saveDeliveryDetails();">
         <label class="field-label">ФИО получателя</label>
@@ -6365,8 +6368,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
     <p class="gn2-text" id="telegramOrderHint" role="status"></p>
     <div class="confirm-actions">
       <a class="confirm-btn confirm-yes" id="telegramOrderOpen" target="_self" rel="noreferrer" hidden>Открыть Telegram</a>
-      <button class="confirm-btn confirm-no" type="button" id="telegramOrderCopyLink" hidden>Скопировать ссылку</button>
-      <button class="confirm-btn confirm-no" type="button" id="telegramOrderCopyText">Скопировать текст заказа</button>
+      <button class="confirm-btn confirm-no" type="button" id="telegramOrderCopyText" disabled>Скопировать сообщение для Telegram</button>
       <button class="confirm-btn confirm-no" type="button" id="telegramOrderFile" hidden>Скачать файл заказа</button>
       <button class="confirm-btn confirm-no" type="button" id="telegramOrderBack">Вернуться в корзину</button>
     </div>
@@ -6744,7 +6746,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-13-v89');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-14-v94');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -13226,7 +13228,7 @@ function renderCartInner() {
   if (cdekSurcharge > 0) {
     cdekSurchargeRow.style.display = 'flex';
     cdekSurchargeRow.innerHTML = `<span>Комиссия за отправку СДЭК</span><span>+${cdekSurcharge} ₽</span>`;
-    cdekSurchargeNote.textContent = 'При заказе на СДЭК суммой ниже 5000₽ действует комиссия нашего магазина за отправку (это не стоимость доставки, а комиссия магазина). Услуги транспортной компании СДЭК покупатель оплачивает самостоятельно при получении заказа.';
+    cdekSurchargeNote.textContent = 'При заказе на СДЭК суммой ниже 5000₽ действует комиссия нашего магазина за отправку (это не стоимость доставки, а комиссия магазина).';
   } else {
     cdekSurchargeRow.style.display = 'none';
     cdekSurchargeNote.textContent = '';
@@ -13337,7 +13339,7 @@ function setDeliveryMethod(method) {
   document.getElementById('cdekFields').style.display = method === 'cdek' ? 'block' : 'none';
   if (method === 'cdek') {
     cdekNoticeAccepted = false;   // 05.11: при каждом выборе СДЭК — заново
-    document.getElementById('cdekNoticeModal').classList.add('open');
+    openCdekNotice();
   }
   setTimeout(updateCdekAcceptMark, 0);
   // Ни при СДЭК, ни при самовывозе блок "Адрес доставки / Когда доставить /
@@ -13757,6 +13759,11 @@ function showLongOrderNotice(messengerName = 'Telegram', mode = 'paste', opts = 
 // в корзине; закрытие окна иначе (тап мимо) согласием не считается
 let cdekNoticeAccepted = false;
 const CDEK_ACCEPT_LINE = 'С условиями отправки ТК СДЭК ознакомлен и согласен ✅';
+function openCdekNotice() {
+  const modal = document.getElementById('cdekNoticeModal');
+  modal.classList.add('open');
+  modal.querySelector('.cdek-notice-text').scrollTop = 0;
+}
 function updateCdekAcceptMark() {
   const el = document.getElementById('cdekAcceptMark');
   if (el) el.style.display = (deliveryMethod === 'cdek' && cdekNoticeAccepted) ? 'flex' : 'none';
@@ -14837,6 +14844,7 @@ function orderUnpack(packed, lookup) {
 // ==ORDERPACK-END==
 function orderViewUrl() {
   const u = new URL('order.html', location.href);
+  if (u.protocol === 'file:') return 'https://mrmouseshop.github.io/catalog/order.html';
   return u.origin + u.pathname;
 }
 function ruPlural(n, one, few, many) {
@@ -14921,16 +14929,14 @@ function isInAppWebView() {
   if (/FBAN|FBAV|Instagram|VKAndroidApp|OKApp|Avito|;\s*wv\)/i.test(ua)) return true;
   return /iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|YaBrowser/.test(ua);
 }
-// Ссылка открывается по явному нажатию. После сетевого запроса браузер может
-// заблокировать автоматический переход в Telegram, особенно во встроенной вкладке.
-// Открываем в текущей вкладке: некоторые WebView не поддерживают новые окна.
+// Сначала собираем ссылку без запроса, чтобы открыть Telegram по исходному
+// нажатию. Если после запроса браузер потерял активацию, остаётся кнопка.
 async function sendOrderViaTelegramLink(text) {
   const modal = document.getElementById('telegramOrderModal');
   if (modal.classList.contains('open')) return;
 
   const hint = document.getElementById('telegramOrderHint');
   const openLink = document.getElementById('telegramOrderOpen');
-  const copyLink = document.getElementById('telegramOrderCopyLink');
   const copyText = document.getElementById('telegramOrderCopyText');
   const fileBtn = document.getElementById('telegramOrderFile');
   const back = document.getElementById('telegramOrderBack');
@@ -14941,9 +14947,9 @@ async function sendOrderViaTelegramLink(text) {
   function close() {
     modal.classList.remove('open');
     modal.onclickOutside = null;
-    back.onclick = copyLink.onclick = copyText.onclick = fileBtn.onclick = null;
+    back.onclick = copyText.onclick = fileBtn.onclick = null;
     openLink.removeAttribute('href');
-    openLink.hidden = copyLink.hidden = fileBtn.hidden = manual.hidden = true;
+    copyText.disabled = openLink.hidden = fileBtn.hidden = manual.hidden = true;
     manual.value = status.textContent = '';
   }
   async function copy(value, message) {
@@ -14964,18 +14970,22 @@ async function sendOrderViaTelegramLink(text) {
   }
 
   modal.onclickOutside = back.onclick = close;
-  copyText.onclick = () => copy(text, 'Текст заказа скопирован. Вставьте его в чате Telegram.');
   hint.textContent = 'Готовим ссылку на заказ…';
   modal.classList.add('open');
 
-  let message = text;
-  if (!orderFitsInLink(text)) {
-    message = '';
-    if (text.length <= ORDER_MAX_TEXT_LENGTH) {
+  let message = '';
+  if (text.length <= ORDER_MAX_TEXT_LENGTH) {
+    const packedOrder = buildOrderLinkMessage(text);
+    if (orderFitsInLink(packedOrder)) {
+      message = packedOrder;
+    } else {
       const code = await storeOrderText(text);
       if (modal.onclickOutside !== close) return;
-      const linkedOrder = buildOrderLinkMessage(text, code);
-      if (orderFitsInLink(linkedOrder)) message = linkedOrder;
+      if (code) {
+        const linkedOrder = buildOrderLinkMessage(text, code);
+        if (orderFitsInLink(linkedOrder)) message = linkedOrder;
+      }
+      if (!message && orderFitsInLink(text)) message = text;
     }
   }
 
@@ -15000,14 +15010,15 @@ async function sendOrderViaTelegramLink(text) {
     fileBtn.hidden = false;
   }
 
-  const url = message ? chatUrl + '?text=' + encodeURIComponent(message) : chatUrl;
-  openLink.href = url;
-  copyLink.textContent = message ? 'Скопировать ссылку с заказом' : 'Скопировать ссылку на чат';
-  copyLink.onclick = () => copy(url, 'Ссылка скопирована. Вставьте её в «Избранное» Telegram и откройте оттуда.');
+  openLink.href = message ? chatUrl + '?text=' + encodeURIComponent(message) : chatUrl;
+  copyText.onclick = () => copy(message || text, 'Сообщение скопировано. Вставьте его в чат @' + CONFIG.TELEGRAM_USERNAME + ' и отправьте.');
   hint.textContent = message
-    ? 'Откройте чат и отправьте подготовленное сообщение. Если чат не открылся, скопируйте ссылку или текст заказа.'
+    ? 'Если Telegram не открылся, нажмите «Открыть Telegram» или скопируйте сообщение и вставьте его в чат @' + CONFIG.TELEGRAM_USERNAME + '.'
     : 'Откройте чат и вставьте скопированный текст заказа или прикрепите файл.';
-  openLink.hidden = copyLink.hidden = false;
+  openLink.hidden = copyText.disabled = false;
+  if (message && navigator.userActivation?.isActive !== false) {
+    try { location.assign(openLink.href); } catch { /* остаётся ссылка для ручного открытия */ }
+  }
 }
 
 // 10.10: способ получения не выбран — вместо тоста предлагаем самовывоз (заказ копируется, клиент
