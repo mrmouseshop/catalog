@@ -4890,6 +4890,45 @@ html:is(.h3-nov4,.h3-masl,.h3-cheese,.h3-oldny,.h3-bday) .holiday-slide.holiday-
   /* 39: пока каталог грузится, под список зарезервирована высота экрана — подвал не прыгает */
   .products:has(#initialLoadingState) { min-height: 100vh; }
 
+  /* Фирменная заставка телефонной версии — до первой загрузки каталога. */
+  html.catalog-booting { overflow: hidden; }
+  #catalogBoot[hidden] { display: none; }
+  #catalogBoot {
+    position: fixed; inset: 0; z-index: 100001; box-sizing: border-box; padding: 32px 20px;
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    color: #e0c47c; text-align: center;
+    background: radial-gradient(ellipse at 50% 44%, #392c1b 0, #241d15 30%, #1c1712 65%);
+    font: 400 14px/1.5 Georgia, 'Times New Roman', serif;
+  }
+  .catalog-boot-mark { position: relative; width: 116px; height: 116px; display: grid; place-items: center; margin-bottom: 24px; }
+  .catalog-boot-mark::before {
+    content: ''; position: absolute; inset: -14px; border: 1px solid #c9a84c24; border-radius: 50%;
+    box-shadow: 0 0 55px #c9a84c12; animation: catalogBootGlow 3s ease-in-out infinite;
+  }
+  .catalog-boot-mark img { width: 116px; height: auto; display: block; filter: drop-shadow(0 8px 18px #0006); }
+  .catalog-boot-name { font-size: 30px; letter-spacing: .035em; color: #f0d99c; }
+  .catalog-boot-tagline { margin-top: 5px; font-size: 12px; letter-spacing: .15em; color: #b6a58c; }
+  .catalog-boot-track { width: 168px; height: 2px; margin-top: 30px; background: #c9a84c26; overflow: hidden; border-radius: 2px; }
+  .catalog-boot-track::after {
+    content: ''; display: block; width: 45%; height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg, transparent, #e8c86b, transparent);
+    animation: catalogBootShimmer 1.8s ease-in-out infinite;
+  }
+  .catalog-boot-status { margin-top: 12px; color: #a99a84; font: 12px/1.5 system-ui, sans-serif; letter-spacing: .03em; }
+  @keyframes catalogBootShimmer { from { transform: translateX(-110%); } to { transform: translateX(335%); } }
+  @keyframes catalogBootGlow { 50% { box-shadow: 0 0 65px #c9a84c26; border-color: #c9a84c55; } }
+  @media (max-height: 420px) {
+    .catalog-boot-mark, .catalog-boot-mark img { width: 72px; }
+    .catalog-boot-mark { height: 72px; margin-bottom: 16px; }
+    .catalog-boot-track { margin-top: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .catalog-boot-mark::before, .catalog-boot-track::after { animation: none; }
+    .catalog-boot-track::after { width: 100%; background: #c9a84c; }
+  }
+  html.a11y-still .catalog-boot-mark::before,
+  html.a11y-still .catalog-boot-track::after { animation: none; }
+
   /* ===== 12.11 (f) ===== */
   .cdek-accept-mark {
     flex-direction: column; align-items: stretch; gap: 8px;
@@ -5614,6 +5653,33 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
 </style>
 </head>
 <body>
+<div id="catalogBoot" role="status" aria-live="polite" hidden>
+  <div class="catalog-boot-mark" aria-hidden="true"><img src="icons/hero-logo.png" alt="" width="116" height="116" decoding="async"></div>
+  <div class="catalog-boot-name">Mr.Mouse</div>
+  <div class="catalog-boot-tagline">Сыры и деликатесы</div>
+  <div class="catalog-boot-track" aria-hidden="true"></div>
+  <div class="catalog-boot-status">Открываем каталог…</div>
+</div>
+<script>
+(function () {
+  var boot = document.getElementById('catalogBoot');
+  var manager = /(^|[?&])manager(=|&|$)/.test(location.search);
+  try { manager = manager || localStorage.getItem('mrmouse_manager_v1') === '1'; } catch (e) {}
+  // В pc.html уже есть собственная заставка; менеджеру оставляем рабочий экран.
+  if (window.__PC_MODE || manager) { boot.remove(); return; }
+  boot.hidden = false;
+  document.documentElement.classList.add('catalog-booting');
+  var timer = setTimeout(dismiss, 6000);
+  function dismiss() {
+    clearTimeout(timer);
+    boot.remove();
+    document.documentElement.classList.remove('catalog-booting');
+    window.removeEventListener('error', dismiss);
+  }
+  window.dismissCatalogBoot = dismiss;
+  window.addEventListener('error', dismiss);
+})();
+</script>
 <!-- 08.10: гравюрные значки разделов (вариант D «Гравюра») -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="gravureIcons"><defs>
 <!-- Гравюрные иконки 48×48: основной контур 1.6, штриховка 0.9 -->
@@ -6772,7 +6838,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-14-v100');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-14-v101');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -36043,7 +36109,10 @@ function startCatalogLoad() {
       `Проверьте интернет-соединение и попробуйте ещё раз.<br>` +
       `<button class="catalog-retry-btn" onclick="retryLoadCatalog()">Попробовать снова</button><br>` +
       `<a class="catalog-retry-secondary-btn" href="price-list.pdf" target="_blank" rel="noopener" onclick="openPdfPrice(event)">📄 Скачать PDF-прайс</a></div>`;
-  }).finally(() => { catalogLoadPending = false; });
+  }).finally(() => {
+    catalogLoadPending = false;
+    window.dismissCatalogBoot?.();
+  });
 }
 
 function retryLoadCatalog() {
