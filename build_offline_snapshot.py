@@ -27,16 +27,18 @@ build_offline_snapshot.py — собирает offline.html: полностью 
   - Автоматический подбор ПВЗ СДЭК (и в обычной версии сайта работает
     так же — просто ссылка на официальный поиск СДЭК).
 
-Установка: pip install requests
+Установка: pip install requests Pillow
 
 Использование:
   NOCODB_TOKEN=ваш_токен python build_offline_snapshot.py
+  python build_offline_snapshot.py --input-dir путь_к_папке_с_catalog.json_и_photos.js
 
 Создаст offline.html рядом с index.html. Рекомендуется коммитить его
 в репозиторий и обновлять по расписанию (как photos.js) — см.
 build-offline.yml.
 """
 
+import argparse
 import base64
 import datetime
 import io
@@ -46,7 +48,6 @@ import re
 import sys
 import time
 
-import requests
 from PIL import Image
 
 NOCODB_URL = "https://app.nocodb.com"
@@ -69,6 +70,7 @@ MAX_RETRIES = 6
 
 
 def request_with_retry(url, **kwargs):
+    import requests
     delay = 2
     for attempt in range(1, MAX_RETRIES + 1):
         resp = requests.get(url, **kwargs)
@@ -151,7 +153,11 @@ def fetch_all_records():
 
 
 def main():
-    if not TOKEN:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input-dir", help="Каталог с опубликованными catalog.json и photos.js")
+    args = parser.parse_args()
+    photos_file = PHOTOS_FILE
+    if not args.input_dir and not TOKEN:
         print("Не задан NOCODB_TOKEN", file=sys.stderr)
         sys.exit(1)
 
@@ -159,8 +165,17 @@ def main():
         print(f"Не найден {INDEX_FILE} — запускайте скрипт из папки с index.html", file=sys.stderr)
         sys.exit(1)
 
-    print("Загружаю товары из NocoDB...")
-    all_records = fetch_all_records()
+    if args.input_dir:
+        photos_file = os.path.join(args.input_dir, "photos.js")
+        if not os.path.isfile(photos_file):
+            parser.error("В указанной папке отсутствует photos.js")
+        with open(os.path.join(args.input_dir, "catalog.json"), encoding="utf-8") as source:
+            all_records = json.load(source)
+        if not isinstance(all_records, list) or not all_records:
+            parser.error("Ожидался непустой список товаров в catalog.json")
+    else:
+        print("Загружаю товары из NocoDB...")
+        all_records = fetch_all_records()
     print(f"  товаров всего: {len(all_records)}")
 
     # Товары без названия или не в наличии на сайте всё равно не
@@ -176,6 +191,10 @@ def main():
     with open(INDEX_FILE, "r", encoding="utf-8") as f:
         html = f.read()
 
+    # У автономного файла нет соседней pc.html и сетевого каталога.
+    html = html.replace("if (window.__PC_MODE || navigator.webdriver) return;",
+                        "if (window.OFFLINE_SNAPSHOT || window.__PC_MODE || navigator.webdriver) return;", 1)
+
     # Вырезаем внешние сетевые ресурсы, которые в офлайне бесполезны:
     # - Telegram Web App SDK — не нужен вне Telegram, а на некоторых
     #   устройствах (сообщалось про iOS Quick Look) сетевой запрос к нему
@@ -186,15 +205,14 @@ def main():
     if telegram_tag in html:
         html = html.replace(telegram_tag, "", 1)
         print("  вырезан внешний Telegram Web App SDK (не нужен офлайн)")
-    fonts_match = re.search(r'<link href="https://fonts\.googleapis\.com/[^"]*" rel="stylesheet">\n?', html)
-    if fonts_match:
-        html = html.replace(fonts_match.group(0), "", 1)
+    html, removed_fonts = re.subn(r'<link\b[^>]*href="https://fonts\.googleapis\.com/[^"]*"[^>]*>', "", html)
+    if removed_fonts:
         print("  вырезаны внешние Google Fonts (офлайн всё равно не загрузятся; сайт покажет системный шрифт)")
 
     kept_ids = {str(r.get("Id")) for r in records}
     photos_js = ""
-    if os.path.exists(PHOTOS_FILE):
-        with open(PHOTOS_FILE, "r", encoding="utf-8") as f:
+    if os.path.exists(photos_file):
+        with open(photos_file, "r", encoding="utf-8") as f:
             photos_js_raw = f.read()
         # photos.js хранит миниатюры для ВСЕХ товаров (включая те, что не
         # попали в офлайн-снепшот) — оставляем только те, что реально
@@ -274,7 +292,7 @@ def main():
         html = banners_tag_re.sub(lambda m: '<script>window.BANNER_CACHE = [];</script>', html, count=1)
         print("  вырезаны баннеры карусели (декоративны, не нужны в офлайн-файле)")
 
-    # 2) Добавляем снепшот каталога сразу за инлайненным photos.js —
+    # 2) Добавляем снепшот перед проверкой перехода на ПК и предзагрузкой —
     # loadCatalog() в index.html уже умеет проверять window.OFFLINE_SNAPSHOT
     # и, если он есть, использовать его без единого обращения к NocoDB.
     # Данные лежат в <script type="application/json"> (браузер воспринимает
@@ -286,7 +304,9 @@ def main():
         f"<script>window.OFFLINE_SNAPSHOT = "
         f"JSON.parse(document.getElementById('offline-snapshot-json').textContent);</script>"
     )
-    html = html.replace(new_photos_tag, new_photos_tag + "\n" + snapshot_tag, 1)
+    if "<head>" not in html:
+        raise ValueError("Не найден <head> в index.html")
+    html = html.replace("<head>", '<head>\n<meta charset="utf-8">\n' + snapshot_tag, 1)
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write(html)
