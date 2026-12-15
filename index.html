@@ -1908,6 +1908,23 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
     border-radius: 16px;
   }
   .cart-ready-hint { margin: 4px 0 0; font: 500 0.68rem/1.3 var(--font-main); color: var(--wine); min-height: 1.3em; }
+  body:not(.pc-mode) #cartDrawerBody { overflow-anchor: none; }
+  body:not(.pc-mode) .cart-ready-steps { grid-template-columns: .8fr 1fr 1.2fr; }
+  body:not(.pc-mode) .cart-ready-step span::before { content: '✓ '; visibility: hidden; }
+  body:not(.pc-mode) .cart-ready-step.done span::before { visibility: visible; }
+  body:not(.pc-mode) #cashSlotNote:not([hidden]) { margin: 4px 0 8px; }
+  .cart-scroll-nav { display: flex; gap: 4px; }
+  #cartDrawer .cart-scroll-nav .circle-scroll-btn {
+    display: flex; position: relative; inset: auto; width: 34px; height: 34px;
+    background: var(--gold-light); color: var(--wine); box-shadow: none;
+  }
+  .cart-scroll-nav .circle-scroll-btn:not(.show) { visibility: hidden; }
+  #cartDrawer .cart-scroll-nav .veil-pulse { animation: none; background: var(--wine); color: #fff; }
+  body:not(.pc-mode) #cartDrawer .drawer-header { gap: 6px; padding-inline: 12px; }
+  @media (max-width: 380px) {
+    body:not(.pc-mode) #cartDrawer .drawer-header h2 { font-size: 1.1rem; }
+    body:not(.pc-mode) #totalSumTop { font-size: .88rem; }
+  }
   .cart-ready-hint.ok { color: #8a6418; font-weight: 600; }
   body:not(.manager-mode) .send-buttons { border-radius: 16px; padding: 6px; margin-left: -6px; margin-right: -6px; }
   #deliverySection { position: relative; }
@@ -3380,7 +3397,7 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
   /* 02.10 (h): «наверх по корзине» — корзина открывается снизу; кнопка внутри
      шторки, у верхнего края прокручиваемой части */
   /* 04.10: «наверх по корзине» — на том же месте, что и «Наверх» в каталоге (bottom 150px справа) */
-  .circle-scroll-btn.cart-scroll-up-btn { bottom: 150px; z-index: 210; }
+  body > .circle-scroll-btn.cart-scroll-up-btn { bottom: 150px; z-index: 210; }
 
   .no-results { text-align: center; padding: 30px; color: var(--gray); font-style: italic; font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; }
   /* Кнопка "Попробовать снова" в сообщении о неудачной загрузке каталога —
@@ -6873,7 +6890,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-15-v105');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-15-v106');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -12193,23 +12210,38 @@ function syncCartDrawerHeight() {
   const start = () => {
     const body = document.getElementById('cartDrawerBody'); if (!body) return;
     const vv = window.visualViewport;
-    body.addEventListener('change', e => {
+    // Сохраняем положение нажатой строки до отрисовки кадра.
+    // Отложенные коррекции конфликтуют с новым тапом и ручной прокруткой.
+    const positions = new WeakMap();
+    function remember(e) {
       const t = e.target;
-      if (!t || !t.matches || !t.matches('input[type="checkbox"], input[type="radio"], select')) return;
-      const anchor = t.closest('label, .same-as-before-highlight') || t;
-      const y0 = anchor.getBoundingClientRect().top;
-      let touched = false;
-      const stop = () => { touched = true; };
-      body.addEventListener('touchmove', stop, { once: true, passive: true });
-      body.addEventListener('wheel', stop, { once: true, passive: true });
-      const fix = () => {
-        if (touched || !anchor.isConnected) return;
-        const d = anchor.getBoundingClientRect().top - y0;
-        if (Math.abs(d) > 2) body.scrollTop += d;
-      };
-      requestAnimationFrame(fix); [60, 250, 600].forEach(ms => setTimeout(fix, ms));
-      if (t.type === 'checkbox' && t.closest('.toggle-switch')) setTimeout(() => { try { t.blur(); } catch (_) {} }, 0);
-    }, true);
+      const anchor = e.type === 'click'
+        ? t.closest('.delivery-methods button, #dateTypeBtn-today, #dateTypeBtn-other')
+        : t.matches('input[type="checkbox"], input[type="radio"], select')
+          ? t.closest('label, .same-as-before-highlight') || t : null;
+      if (!anchor || !anchor.getClientRects().length) return;
+      positions.set(e, { anchor, top: anchor.getBoundingClientRect().top });
+    }
+    function restore(e) {
+      const saved = positions.get(e);
+      if (!saved || !saved.anchor.getClientRects().length) return;
+      const delta = saved.anchor.getBoundingClientRect().top - saved.top;
+      if (Math.abs(delta) >= 1) body.scrollTop += delta;
+      if (e.target.closest('.toggle-switch') && !e.target.matches(':focus-visible')) e.target.blur();
+    }
+    for (const type of ['change', 'click']) {
+      body.addEventListener(type, remember, true);
+      body.addEventListener(type, restore);
+    }
+    if (!document.body.classList.contains('pc-mode')) {
+      // Стрелки не должны закрывать тумблеры, даже при прокрутке.
+      const nav = document.createElement('div');
+      nav.className = 'cart-scroll-nav';
+      nav.append(document.getElementById('cartScrollUpBtn'), document.getElementById('cartScrollDownBtn'));
+      document.getElementById('totalSumTop').before(nav);
+      document.getElementById('cartReadyDelivery').querySelector('span').textContent = 'Получение';
+      document.querySelector('label[for="cashCheck"]').after(document.getElementById('cashSlotNote'));
+    }
 
     // 03.11 (c) по замечанию пользователя: раньше шторка «вставала над клавиатурой» (низ поднимался,
     // высота ужималась) — под ней просвечивал каталог (клавиатура iOS полупрозрачная), было тесно, а при
