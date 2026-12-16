@@ -2782,6 +2782,30 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
   body.manager-mode #cartBody input.cart-weight-input.weight-pending:not(:focus) {
     background: #e6e5e2; color: #635f59; border-color: #c9c6bf; box-shadow: none;
   }
+  #cartBody .packing-name {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  #cartBody .packing-check {
+    display: grid;
+    place-items: center;
+    flex: 0 0 32px;
+    height: 32px;
+    margin: -5px -1px -5px -5px;
+    cursor: pointer;
+  }
+  #cartBody .packing-check input {
+    width: 19px;
+    height: 19px;
+    margin: 0;
+    accent-color: #297348;
+    cursor: pointer;
+  }
+  #cartBody .cart-item:has(.packing-check input:checked) {
+    background: #edf5e9;
+    border-radius: 8px;
+  }
   #cartBody .weight-check {
     flex-basis: 100%; text-align: left; background: none; border: 0; padding: 4px 0;
     color: var(--wine); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -6913,7 +6937,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v110');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v112');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -7540,6 +7564,7 @@ function preorderQtyOf(id) { const it = preorderItem(id); return it ? (it.qty ||
 // например, достигнут ещё один порог. Сбрасывается в null, как только
 // кандидатов не остаётся, чтобы новое достижение порога снова спросило.
 let selectedGiftId = null;
+let packedGiftId = null;
 let giftHandledKey = null;
 
 
@@ -11803,6 +11828,7 @@ function saveCartToStorage() {
   try {
     const light = cart.map(item => ({
       productId: item.product.recId,
+      packedContents: item.packedContents,
       qty: item.qty,
       pieces: item.pieces,
       expanded: item.expanded,
@@ -11852,6 +11878,7 @@ async function restoreCartFromStorage() {
       // по нему после перезагрузки страницы было ошибкой (корзина "терялась")
       let product = item.custom ? null : products.find(p => String(p.recId) === String(item.productId));
       const restoredDisc = isManagerMode() ? sanitizeItemDiscount(item.discount) : null;   // 26.10
+      const packedContents = isManagerMode() ? item.packedContents : undefined;
       // 31.10: своя позиция менеджера / снятая с продажи (у менеджера) — как своя позиция
       if (item.custom) {
         if (!isManagerMode()) { skippedNotFound++; continue; }
@@ -11874,7 +11901,7 @@ async function restoreCartFromStorage() {
       if (item.preorder) {
         const pq = Number(item.qty);
         if (!Number.isFinite(pq) || pq <= 0) { skippedCorrupted++; continue; }
-        restored.push(Object.assign({ product, qty: pq, preorder: true }, restoredDisc ? { discount: restoredDisc } : {}));
+        restored.push(Object.assign({ product, qty: pq, preorder: true, packedContents }, restoredDisc ? { discount: restoredDisc } : {}));
         continue;
       }
       // Строгая проверка данных перед восстановлением — если qty/pieces
@@ -11885,11 +11912,11 @@ async function restoreCartFromStorage() {
           ? item.pieces.filter(pc => pc && Number.isFinite(pc.weight) && pc.weight > 0 && (pc.note == null || typeof pc.note === 'string'))
           : [];
         if (!pieces.length) { skippedCorrupted++; continue; }
-        restored.push(Object.assign({ product, pieces, expanded: !!item.expanded }, restoredDisc ? { discount: restoredDisc } : {}));
+        restored.push(Object.assign({ product, pieces, packedContents, expanded: !!item.expanded }, restoredDisc ? { discount: restoredDisc } : {}));
       } else {
         const qty = Number(item.qty);
         if (!Number.isFinite(qty) || qty <= 0) { skippedCorrupted++; continue; }
-        restored.push(Object.assign(item.exactGrams > 0 && product.priceMode === 'approxPiece' ? { product, qty, exactGrams: Number(item.exactGrams) } : { product, qty }, restoredDisc ? { discount: restoredDisc } : {}));
+        restored.push(Object.assign({ product, qty, packedContents }, item.exactGrams > 0 && product.priceMode === 'approxPiece' ? { exactGrams: Number(item.exactGrams) } : {}, restoredDisc ? { discount: restoredDisc } : {}));
       }
     }
     console.log(`[Корзина] Сохранено позиций: ${light.length}, восстановлено: ${restored.length}, не найдено в каталоге: ${skippedNotFound}, повреждено: ${skippedCorrupted}.`);
@@ -11994,7 +12021,33 @@ function syncSeafoodDelivery() {
     }
   } finally { syncingSeafoodDelivery = false; }
 }
+function packingContents(item) {
+  return JSON.stringify([item.product.name, item.qty, item.exactGrams, item.pieces?.map(piece => piece.weight)]);
+}
+
+function packingCheckbox(product, item) {
+  const checked = item ? !!item.packedContents : packedGiftId === product.id;
+  const index = item ? cart.indexOf(item) : -1;
+  return `<label class="packing-check" title="Собрано"><input type="checkbox" aria-label="Собрано — ${esc(product.name)}"
+    ${checked ? 'checked' : ''} onchange="markPacked(${index}, this.checked)"></label>`;
+}
+
+function markPacked(index, checked) {
+  if (!isManagerMode()) return;
+  if (index === -1) {
+    packedGiftId = checked ? selectedGiftId : null;
+    return;
+  }
+  const item = cart[index];
+  if (!item) return;
+  item.packedContents = checked ? packingContents(item) : undefined;
+  saveCartToStorage();
+}
+
 function updateCartCount() {
+  for (const item of cart) {
+    if (item.packedContents && item.packedContents !== packingContents(item)) delete item.packedContents;
+  }
   syncSeafoodDelivery();
   if (typeof qoUpdateCartLine === 'function') qoUpdateCartLine();   // 01.11
   document.getElementById('cartCount').textContent = cart.length;
@@ -13001,6 +13054,7 @@ function renderCartInner() {
     // getGiftCandidates/computeCartTotals): кандидатов больше нет, поэтому
     // новое достижение порога в будущем должно снова спросить клиента.
     selectedGiftId = null;
+    packedGiftId = null;
     giftHandledKey = null;
     const promoInputEmpty = document.getElementById('promoInput');
     if (promoInputEmpty) {
@@ -13268,7 +13322,9 @@ function renderCartInner() {
       <div class="cart-item${isLastInStock ? ' cart-item-laststock' : ''}">
         ${isManagerMode() && !mobileClientLayout ? '' : cartThumbHtml(p)}
         <div style="flex:1;min-width:0">
+          ${isManagerMode() ? `<div class="packing-name">${packingCheckbox(p, item)}` : ''}
           <div class="cart-item-name">${esc(p.name)}${countBadge}${p.isCustom ? ' <span class="badge-custom">своя</span>' : ''}${isLastInStock ? ' <span class="badge-laststock">Последний из наличия</span>' : ''}</div>
+          ${isManagerMode() ? '</div>' : ''}
           ${(isManagerMode() && p.priceMode === 'weight' && p.bestBefore) ? `<span class="cart-exp${(p.daysLeft !== null && p.daysLeft !== undefined && p.daysLeft < 31) ? ' soon' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 4 4 5 4 9s-4 5-4 9M16 3c0 4-4 5-4 9s4 5 4 9"/></svg>Годен до ${esc(shortBestBefore(p.bestBefore))}</span>` : ''}
           <div class="cart-item-detail">${esc(detailText)}</div>
           ${isLastInStock ? `<div class="cart-item-detail" style="color:#a91409;font-weight:600;">⚠️ Это последняя позиция из остатка (${lastInStockLimit}${stockUnit(p)}) — уберите товар из каталога</div>` : ''}
@@ -13293,12 +13349,15 @@ function renderCartInner() {
   // Если кандидатов несколько — рядом кнопка "Выбрать другой подарок".
   // Если выбор ещё не сделан, но кандидаты есть — показываем приглашение
   // выбрать (на случай, если клиент закрыл всплывающее окно, не выбирая).
+  if (!giftProduct || packedGiftId !== giftProduct.id) packedGiftId = null;
   if (giftProduct) {
     html += `
       <div class="cart-section-title">🎁 Подарок за заказ</div>
       <div class="cart-item">
         <div style="flex:1">
+          ${isManagerMode() ? `<div class="packing-name">${packingCheckbox(giftProduct)}` : ''}
           <div class="cart-item-name">${esc(giftProduct.name)}</div>
+          ${isManagerMode() ? '</div>' : ''}
           <div class="cart-item-detail">Подарок за заказ от ${giftProduct.giftThreshold}₽</div>
           ${giftCandidates.length > 1 ? `<button class="pieces-toggle" onclick="openGiftChoiceModal()">🔄 Выбрать другой подарок</button>` : ''}
         </div>
