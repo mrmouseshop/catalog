@@ -2779,6 +2779,13 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
     font-size: 0.7rem;
   }
   .piece-weight-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  body.manager-mode #cartBody input.cart-weight-input.weight-pending:not(:focus) {
+    background: #e6e5e2; color: #635f59; border-color: #c9c6bf; box-shadow: none;
+  }
+  #cartBody .weight-check {
+    flex-basis: 100%; text-align: left; background: none; border: 0; padding: 4px 0;
+    color: var(--wine); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
   .piece-price { flex: 1 1 100%; min-width: 0; color: var(--wine); font-weight: 600; white-space: normal; word-break: break-word; order: 3; }
   .piece-remove { background: none; border: none; color: var(--gray); cursor: pointer; font-size: 0.85rem; padding: 0 2px; margin-left: auto; }
   .piece-split-btn {
@@ -2924,7 +2931,7 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
     cursor: pointer;
   }
   .date-field-wrap:focus-within { border-color: var(--gold); }
-  input[type="date"] {
+  #dateFieldWrap input[type="date"] {
     -webkit-appearance: none;
     appearance: none;
     position: absolute;
@@ -2956,7 +2963,7 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
     background-size: contain;
     pointer-events: none;
   }
-  input[type="date"]::-webkit-calendar-picker-indicator {
+  #dateFieldWrap input[type="date"]::-webkit-calendar-picker-indicator {
     position: absolute;
     left: 0; top: 0; width: 100%; height: 100%;
     opacity: 0;
@@ -3201,6 +3208,13 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
   /* Информационная карточка точки самовывоза — нередактируемая, вместо
      задизейбленных полей адреса/времени, которые здесь ни при чём. Адрес
      и телефон кликабельны (карты/звонок), остальное — просто текст. */
+  .pickup-plan { border: 0; padding: 0; margin: 14px 0; min-width: 0; }
+  .pickup-plan legend { padding: 0; font-size: .88rem; font-weight: 600; }
+  .pickup-plan p { margin: 4px 0 8px; font-size: .76rem; line-height: 1.4; color: var(--text-2); }
+  .pickup-plan .pickup-inputs { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
+  .pickup-plan label { font-size: .76rem; }
+  .pickup-plan input.field-input { display: block; min-width: 0; width: 100%; margin-top: 4px; height: 42px; padding: 6px; box-sizing: border-box; }
+  .pickup-plan #pickupError { color: var(--wine); }
   .pickup-info-box {
     background: #fff;
     border: 1.5px solid var(--light-border);
@@ -5741,8 +5755,8 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
 
 })();
 </script>
-<script src="photos.js?v=6e720d227b" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
-<script src="banners.js?v=7590e12525" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
+<script src="photos.js?v=de45d3af9a" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="banners.js?v=927d2bb018" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- 08.10: гравюрные значки разделов (вариант D «Гравюра») -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="gravureIcons"><defs>
 <!-- Гравюрные иконки 48×48: основной контур 1.6, штриховка 0.9 -->
@@ -6300,6 +6314,15 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
           <hr class="pickup-info-divider">
           <p class="pickup-info-warning">❗️Выдача производится у подъезда #3❗️</p>
         </div>
+        <fieldset class="pickup-plan" id="pickupPlan" oninput="updatePickupPlan()">
+          <legend>Дата и примерное время самовывоза</legend>
+          <p>Подскажите, когда планируете приехать, чтобы мы успели собрать ваш заказ.</p>
+          <div class="pickup-inputs">
+            <label>Дата<input class="field-input" type="date" id="pickupDate" aria-describedby="pickupError"></label>
+            <label>Время (МСК)<input class="field-input" type="time" id="pickupTime" min="10:00" max="21:00" aria-describedby="pickupError"></label>
+          </div>
+          <p id="pickupError" role="status" hidden></p>
+        </fieldset>
       </div>
 
       <label class="same-as-before-highlight" id="sameAsBeforeRow" for="sameAsBeforeCheck" style="display:none">
@@ -6890,7 +6913,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-15-v106');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v108');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -7360,7 +7383,7 @@ function roundWeightForLimitCheck(rawWeight, product) {
 // (например «от 400г»), если он больше общего MIN_WEIGHT. Жёсткий пол всегда
 // MIN_WEIGHT (300г): меньше него не даём в любом случае, а вот между 300 и
 // productMinGrams — разрешаем, но по-дружески предупреждаем.
-async function resolveWeight(rawWeight, product, explicitPieces) {
+async function resolveWeight(rawWeight, product, explicitPieces, actualCartWeight = false) {
   if (!Number.isFinite(rawWeight) || rawWeight <= 0) {
     showToast('Введите вес в граммах');
     return null;
@@ -7385,7 +7408,7 @@ async function resolveWeight(rawWeight, product, explicitPieces) {
   // касается только обычных весовых товаров (Weighted) — для товаров с
   // плавающим весом (FloatingWeight) эта функция вообще не вызывается,
   // их вес приходит готовым числом из поля MinQty, без ручного ввода.
-  const weight = roundWeightForLimitCheck(rawWeight, product);
+  const weight = actualCartWeight && isManagerMode() ? Math.round(rawWeight) : roundWeightForLimitCheck(rawWeight, product);
   if (weight <= 0) {
     showToast('Введите вес в граммах');
     return null;
@@ -11431,7 +11454,7 @@ async function stepCartPieceWeight(id, idx, delta) {
   const piece = item.pieces[idx];
   const oldWeight = piece.weight;
   const step = isManagerMode() && item.product.isCustom ? 1 : WEIGHT_STEP;
-  const result = await resolveWeight(oldWeight + delta * step, item.product);
+  const result = await resolveWeight(oldWeight + delta * step, item.product, undefined, true);
   if (!result) { renderCart(); return; }
 
   // Проверяем только при увеличении: новый суммарный вес кусков, на которые
@@ -11458,7 +11481,7 @@ async function updateCartPieceWeight(id, idx, val) {
   const item = cart.find(c=>c.product.id===id);
   if (!item) return;
   const oldWeight = item.pieces[idx].weight;
-  const result = await resolveWeight(parseFloat(val), item.product);
+  const result = await resolveWeight(parseFloat(val), item.product, undefined, true);
   if (!result) { renderCart(); return; } // откатываем поле к прежнему значению
 
   const newWeightSum = result.pieces.reduce((s,pc)=>s+pc.weight, 0);
@@ -12040,6 +12063,8 @@ function clearCommentInput() {
 // листа") — значит, должны стирать одно и то же.
 function resetCartAndOrderFields() {
   cart = [];
+  document.getElementById('pickupDate').value = '';
+  document.getElementById('pickupTime').value = '';
   updateCartCount();
   // "Комментарий к заказу" (commentInput) — общее поле для обеих версий, и
   // раньше оставалось нетронутым при очистке корзины: пожелание/пометка от
@@ -13107,11 +13132,12 @@ function renderCartInner() {
         extraHtml = `
           <div style="margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},0,-1)">−</button>
-            <input class="cart-weight-input" type="text" inputmode="numeric" pattern="[0-9]*" data-fkey="w${p.id}_0" value="${piece.weight||''}" placeholder="${weightPlaceholder}"
+            <input class="cart-weight-input${isManagerMode() && piece.needsWeightCheck ? ' weight-pending' : ''}" type="text" inputmode="numeric" pattern="[0-9]*" data-fkey="w${p.id}_0" value="${piece.weight||''}" placeholder="${weightPlaceholder}"
               onchange="deferCartChange(updateCartPieceWeight, ${p.id}, 0, this.value)"${weightMinAttr} step="1" onfocus="moveCaretToEnd(this)">
             <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},0,1)">+</button>
             <span style="font-size:0.65rem;color:var(--gray)">гр</span>
             ${splitBtn}
+            ${weightCheckButton(p.id, 0, piece)}
           </div>
         `;
       } else {
@@ -13133,7 +13159,7 @@ function renderCartInner() {
           <div class="piece-row">
             <div class="piece-weight-controls">
               <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},${idx},-1)">−</button>
-              <input class="cart-weight-input" type="text" inputmode="numeric" pattern="[0-9]*" data-fkey="w${p.id}_${idx}" value="${weight}"
+              <input class="cart-weight-input${isManagerMode() && pieces[idx].needsWeightCheck ? ' weight-pending' : ''}" type="text" inputmode="numeric" pattern="[0-9]*" data-fkey="w${p.id}_${idx}" value="${weight}"
                 onchange="deferCartChange(updateCartPieceWeight, ${p.id}, ${idx}, this.value)"${weightMinAttr} step="1" onfocus="moveCaretToEnd(this)">
               <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},${idx},1)">+</button>
               <span style="font-size:0.62rem;color:var(--gray)">гр</span>
@@ -13141,6 +13167,7 @@ function renderCartInner() {
             <span class="piece-price">${Math.round(rate * weight / priceBaseGrams)}₽${note ? ' · '+esc(note) : ''}</span>
             ${(!isApproxManagerLine && weight >= MIN_WEIGHT * 2) ? `<button class="piece-split-btn" onclick="splitCartPiece(${p.id},${idx})">✂️</button>` : ''}
             <button class="piece-remove" onclick="removeCartPiece(${p.id},${idx})">✕</button>
+            ${weightCheckButton(p.id, idx, pieces[idx])}
           </div>
         `;
         const piecesListHtml = isManagerMode()
@@ -13496,6 +13523,7 @@ function setDeliveryMethod(method) {
   // внутри — теперь вместо него отдельный, полноценно оформленный блок.
   document.getElementById('courierFields').style.display = (method === 'cdek' || method === 'pickup') ? 'none' : '';
   document.getElementById('pickupFields').style.display = method === 'pickup' ? 'block' : 'none';
+  if (method === 'pickup') updatePickupPlan();
 
   // "Данные прежние" при самовывозе не нужна — адрес там не редактируется
   // (см. информационный блок pickupFields), а телефон и так необязателен.
@@ -13645,6 +13673,29 @@ function localISODate(d) {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
+}
+
+function pickupPlanError() {
+  const date = document.getElementById('pickupDate');
+  const time = document.getElementById('pickupTime');
+  if (date.validity.badInput || time.validity.badInput) return 'Укажите дату и время полностью.';
+  if (!date.value && !time.value) return '';
+  if (!date.value) return 'Выберите дату самовывоза.';
+  const now = mskNow(), today = localISODate(now);
+  if (date.value < today) return 'Выберите сегодняшнюю или будущую дату.';
+  if (!time.value) return 'Укажите примерное время самовывоза.';
+  if (time.value < '10:00' || time.value > '21:00') return 'Забрать заказ можно с 10:00 до 21:00 по Москве.';
+  const [h,m] = time.value.split(':').map(Number);
+  if (date.value === today && h*60+m < now.getHours()*60+now.getMinutes()) return 'Это время уже прошло. Выберите более позднее время или другой день.';
+  return '';
+}
+
+function updatePickupPlan() {
+  document.getElementById('pickupDate').min = localISODate(mskNow());
+  const error = document.getElementById('pickupError');
+  error.textContent = pickupPlanError();
+  error.hidden = !error.textContent;
+  updateCartReadiness();
 }
 
 function isNextCalendarDaySelected() {
@@ -14379,6 +14430,14 @@ function buildOrderText(channel) {
     if (channel === 'copy') {
       const cdekBlock = managerCdekRecipientBlock(document.getElementById('managerClientRawText').value);
       if (cdekBlock) { lines.push(''); lines.push(cdekBlock); }
+      const iceQty = cart.reduce((sum, item) => {
+        if (item.preorder || !/акк(?:умулятор[а-я]*|ум)?\.?\s*холода|хладоэлемент/i.test(item.product.name)) return sum;
+        return sum + Number(item.qty || 0);
+      }, 0);
+      if (iceQty) {
+        if (!cdekBlock) lines.push('');
+        lines.push(`+акк холода ${iceQty}шт`);
+      }
     }
     return joinOrderLines(lines);
   }
@@ -14418,6 +14477,9 @@ function buildOrderText(channel) {
     }
   } else if (deliveryMethod === 'pickup') {
     lines.push('Способ получения: самовывоз (Марьино, ул. Донецкая, д 19)');
+    const pickupDay = document.getElementById('pickupDate').value;
+    const pickupTime = document.getElementById('pickupTime').value;
+    if (pickupDay && pickupTime) lines.push('Самовывоз: ' + pickupDay.split('-').reverse().join('.') + ', примерно в ' + pickupTime + ' (МСК)');
     if (cash) lines.push('Оплата: наличными');
   } else if (deliveryMethod === 'cdek') {
     const cdekAddress = document.getElementById('cdekAddress').value.trim();
@@ -14458,6 +14520,7 @@ function getOrderMissing() {
   if (!deliveryMethod) { miss.push('способ получения'); return miss; }
   const val = id => (document.getElementById(id)?.value || '').trim();
   const sameAsBefore = !!document.getElementById('sameAsBeforeCheck')?.checked;
+  if (deliveryMethod === 'pickup' && pickupPlanError()) miss.push('дату и время самовывоза');
   if (deliveryMethod === 'courier') {
     if (!sameAsBefore && !val('addressInput')) miss.push('адрес');
     const express = !!document.getElementById('expressCheck')?.checked;
@@ -14716,6 +14779,11 @@ function validateOrderFields() {
     return false;
   }
   if (!deliveryMethod) { showToast('Выберите способ получения'); return false; }
+  if (deliveryMethod === 'pickup' && pickupPlanError()) {
+    updatePickupPlan();
+    document.getElementById('pickupPlan').scrollIntoView({block:'center'});
+    return false;
+  }
   const sameAsBefore = document.getElementById('sameAsBeforeCheck').checked;
   const phone = document.getElementById('phoneInput').value.trim();
   // Для самовывоза телефон не обязателен (но поле остаётся доступным для заполнения);
@@ -15228,6 +15296,19 @@ function askNoDeliveryMethod(channel) {
 }
 
 let sendStockCheckPending = false;
+function weightCheckButton(id, idx, piece) {
+  if (!isManagerMode() || !piece.needsWeightCheck) return '';
+  return `<button type="button" class="weight-check" onclick="confirmPieceWeight(${id},${idx})">✓ Подтвердить ${piece.weight} г</button>`;
+}
+
+function confirmPieceWeight(id, idx) {
+  if (!isManagerMode()) return;
+  const piece = cart.find(item => item.product.id === id && !item.preorder)?.pieces?.[idx];
+  if (!piece) return;
+  delete piece.needsWeightCheck;
+  renderCart();
+}
+
 function sendOrder(channel, opts) {
   if (flushCartEdits(() => sendOrder(channel, opts))) return;
   if (cart.length && !isManagerMode() && !deliveryMethod) { pickupCopyNoticePending = false; askNoDeliveryMethod(channel); return; }
@@ -15284,6 +15365,21 @@ function sendOrder(channel, opts) {
     }
   }
 
+  if (isManagerMode()) {
+    const pending = cart.flatMap(item => (item.pieces || []).filter(piece => piece.needsWeightCheck));
+    if (pending.length) {
+      askConfirm(`Сверьте вес с фактическим. Осталось проверить: ${pending.length}. Все куски добавлены и вес совпадает?`, 'Всё совпадает', 'Проверить').then(ok => {
+        if (!ok) {
+          document.querySelector('#cartBody .weight-pending')?.scrollIntoView({block:'center'});
+          return;
+        }
+        pending.forEach(piece => delete piece.needsWeightCheck);
+        renderCart();
+        sendOrder(channel, opts);
+      });
+      return;
+    }
+  }
   const text = buildOrderText(channel);
 
   if (channel === 'copy') {
@@ -16241,6 +16337,9 @@ function parseAndFillDelivery(text, action = 'replace') {
       }
       filled = true;
     } else if (methodText.startsWith('самовывоз')) {
+      const plan = /^Самовывоз: (\d{2})\.(\d{2})\.(\d{4}), примерно в (\d{2}:\d{2})/m.exec(text);
+      document.getElementById('pickupDate').value = plan ? [plan[3], plan[2], plan[1]].join('-') : '';
+      document.getElementById('pickupTime').value = plan ? plan[4] : '';
       setDeliveryMethod('pickup');
       filled = true;
     } else if (methodText.startsWith('СДЭК')) {
@@ -16952,6 +17051,9 @@ function askCartMergeChoice(message) {
 // дублируется отдельной строкой.
 function mergeIntoCart(newItems) {
   for (const item of newItems) {
+    if (isManagerMode() && item.pieces) {
+      item.pieces.forEach(piece => { piece.needsWeightCheck = true; });
+    }
     const existing = cart.find(c => c.product.id === item.product.id && !!c.preorder === !!item.preorder);
     if (item.pieces) {
       if (existing && existing.pieces) {
@@ -17545,6 +17647,7 @@ async function runVerifyOrder() {
   }
 
   for (const rawLine of rawLines) {
+    if (/^\+акк холода \d+шт$/i.test(rawLine)) continue;
     let m;
 
     if ((m = /^Цена за (?:вес|штуку):\s*(\d+)\s*₽\/(кг|100гр|шт)(?:\s+—\s+(.*))?$/i.exec(rawLine))) {
