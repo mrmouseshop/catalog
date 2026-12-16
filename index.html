@@ -2818,6 +2818,11 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
     font: bold 11px/1 Arial, sans-serif;
   }
   #cartBody .weight-check:is(:hover, :active) { background: #f6e4e6; border-color: var(--wine); }
+  #cartBody .weight-review {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 6px; margin: 0 0 10px;
+    font-size: 12px; font-weight: 600; color: var(--wine);
+  }
   @media (min-width: 760px) {
     body.manager-mode #cartBody .ci-thumb { width: 68px; height: 68px; }
   }
@@ -7017,7 +7022,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v118');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v120');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -13487,6 +13492,13 @@ function renderCartInner() {
   if (pendingCartStockNotice) {
     html = `<div class="cart-stock-notice">⚠️ ${esc(pendingCartStockNotice)}</div>` + html;
   }
+  const pendingWeights = pendingWeightPieces();
+  if (pendingWeights.length) {
+    html = `<div class="weight-review">
+      <span>Проверить вес · ${pendingWeights.length} ${ruPlural(pendingWeights.length, 'кусок', 'куска', 'кусков')}</span>
+      <button type="button" class="weight-check" onclick="confirmAllWeights()">Подтвердить все</button>
+    </div>` + html;
+  }
   body.innerHTML = html;
   restoreCartInputState(body, cartInputState);
 
@@ -15448,6 +15460,17 @@ function needsWeightCheck(piece) {
   return isManagerMode() && piece.verifiedWeight !== piece.weight;
 }
 
+function pendingWeightPieces() {
+  if (!isManagerMode()) return [];
+  return cart.flatMap(item => (item.pieces || []).filter(needsWeightCheck));
+}
+
+function confirmAllWeights() {
+  if (!isManagerMode() || flushCartEdits(confirmAllWeights)) return;
+  for (const piece of pendingWeightPieces()) piece.verifiedWeight = piece.weight;
+  renderCart();
+}
+
 function weightCheckButton(id, idx, piece) {
   if (!needsWeightCheck(piece)) return '';
   return `<button type="button" class="weight-check" onclick="confirmPieceWeight(${id},${idx})">Подтвердить ${piece.weight} г</button>`;
@@ -15464,7 +15487,7 @@ function confirmPieceWeight(id, idx) {
 function sendOrder(channel, opts) {
   if (flushCartEdits(() => sendOrder(channel, opts))) return;
   if (isManagerMode()) {
-    const pending = cart.reduce((sum, item) => sum + (item.pieces || []).filter(needsWeightCheck).length, 0);
+    const pending = pendingWeightPieces().length;
     if (pending) {
       document.querySelector('#cartBody .weight-pending')?.scrollIntoView({block: 'center'});
       showToast(`Осталось проверить: ${pending}. Измените или подтвердите вес каждого куска.`);
