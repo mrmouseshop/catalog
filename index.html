@@ -2807,8 +2807,19 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
     border-radius: 8px;
   }
   #cartBody .weight-check {
-    flex-basis: 100%; text-align: left; background: none; border: 0; padding: 4px 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 32px; max-width: 100%; padding: 5px 11px;
+    border: 1px solid #dcbfc4; border-radius: 18px; background: #fff6f6;
     color: var(--wine); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  #cartBody .weight-check::before {
+    content: '✓'; display: grid; place-items: center; flex: none;
+    width: 16px; height: 16px; border-radius: 50%; color: white; background: var(--wine);
+    font: bold 11px/1 Arial, sans-serif;
+  }
+  #cartBody .weight-check:is(:hover, :active) { background: #f6e4e6; border-color: var(--wine); }
+  @media (min-width: 760px) {
+    body.manager-mode #cartBody .ci-thumb { width: 68px; height: 68px; }
   }
   .piece-price { flex: 1 1 100%; min-width: 0; color: var(--wine); font-weight: 600; white-space: normal; word-break: break-word; order: 3; }
   .piece-remove { background: none; border: none; color: var(--gray); cursor: pointer; font-size: 0.85rem; padding: 0 2px; margin-left: auto; }
@@ -6937,7 +6948,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v112');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v114');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -13320,7 +13331,7 @@ function renderCartInner() {
     }
     html += `
       <div class="cart-item${isLastInStock ? ' cart-item-laststock' : ''}">
-        ${isManagerMode() && !mobileClientLayout ? '' : cartThumbHtml(p)}
+        ${cartThumbHtml(p)}
         <div style="flex:1;min-width:0">
           ${isManagerMode() ? `<div class="packing-name">${packingCheckbox(p, item)}` : ''}
           <div class="cart-item-name">${esc(p.name)}${countBadge}${p.isCustom ? ' <span class="badge-custom">своя</span>' : ''}${isLastInStock ? ' <span class="badge-laststock">Последний из наличия</span>' : ''}</div>
@@ -13354,6 +13365,7 @@ function renderCartInner() {
     html += `
       <div class="cart-section-title">🎁 Подарок за заказ</div>
       <div class="cart-item">
+        ${isManagerMode() ? cartThumbHtml(giftProduct) : ''}
         <div style="flex:1">
           ${isManagerMode() ? `<div class="packing-name">${packingCheckbox(giftProduct)}` : ''}
           <div class="cart-item-name">${esc(giftProduct.name)}</div>
@@ -15369,7 +15381,7 @@ function needsWeightCheck(piece) {
 
 function weightCheckButton(id, idx, piece) {
   if (!needsWeightCheck(piece)) return '';
-  return `<button type="button" class="weight-check" onclick="confirmPieceWeight(${id},${idx})">✓ Подтвердить ${piece.weight} г</button>`;
+  return `<button type="button" class="weight-check" onclick="confirmPieceWeight(${id},${idx})">Подтвердить ${piece.weight} г</button>`;
 }
 
 function confirmPieceWeight(id, idx) {
