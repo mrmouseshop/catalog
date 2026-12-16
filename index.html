@@ -5537,8 +5537,8 @@ body.manager-mode .manager-row .mgr-catalog-price { width:150px; max-width:100%;
 body.manager-mode .manager-row .mgr-catalog-price .prod-price-pill { display:flex; justify-content:center; align-items:center; box-sizing:border-box; width:100%; padding:5px 8px; font-size:1rem; text-align:center; }
 body.manager-mode .manager-row .mgr-catalog-price .prod-price-qualifier { text-align:center; white-space:nowrap; font-size:.75rem; }
 body.manager-mode .manager-row .mgr-catalog-price .old-price { font-size:1rem; font-weight:700; }
-body.manager-mode .product-card.manager-row { grid-template-columns:58px minmax(180px,440px) 150px 110px 140px minmax(0,1fr); }
-@media(max-width:1050px) and (min-width:760px) { body.manager-mode .product-card.manager-row { grid-template-columns:48px minmax(160px,1fr) 150px 100px 140px; } }
+body.manager-mode .product-card.manager-row { grid-template-columns:68px minmax(180px,440px) 150px 110px 140px minmax(0,1fr); }
+@media(max-width:1050px) and (min-width:760px) { body.manager-mode .product-card.manager-row { grid-template-columns:56px minmax(160px,1fr) 150px 100px 140px; } }
 @media(max-width:759px) { body.manager-mode .product-card.manager-row { grid-template-columns:48px minmax(0,1fr) 150px; } }
 </style>
 <style>
@@ -5578,18 +5578,71 @@ body.manager-mode .product-card.manager-row { grid-template-columns:58px minmax(
 <style>
 @media (min-width: 1051px) {
   body.manager-mode .product-card.manager-row.manager-weighted {
-    grid-template-columns: 58px minmax(180px,440px) 150px 140px 110px minmax(0,1fr);
+    grid-template-columns: 68px minmax(180px,440px) 150px 140px 110px minmax(0,1fr);
     grid-template-areas: "thumb name catalogprice counters priceaction cart"
                          "thumb specs catalogprice counters priceaction cart";
   }
 }
 @media (min-width: 760px) and (max-width: 1050px) {
   body.manager-mode .product-card.manager-row.manager-weighted {
-    grid-template-columns: 48px minmax(160px,1fr) 150px 140px 100px;
+    grid-template-columns: 56px minmax(160px,1fr) 150px 140px 100px;
     grid-template-areas: "thumb name catalogprice counters priceaction"
                          "thumb specs catalogprice counters priceaction"
                          "thumb specs catalogprice cart cart";
   }
+}
+@media (min-width: 760px) {
+  body.manager-mode .product-card.manager-row {
+    min-height: 92px;
+    box-sizing: border-box;
+    padding-block: 7px;
+    row-gap: 2px;
+    align-content: center;
+  }
+  body.manager-mode .manager-row .mgr-name-row {
+    flex-wrap: nowrap;
+    align-self: end;
+  }
+  body.manager-mode .manager-row .mgr-name-row .prod-name {
+    line-height: 1.1;
+    margin-bottom: 0;
+    text-wrap: pretty;
+  }
+  body.manager-mode .manager-row .mgr-specs-row {
+    align-self: start;
+    gap: 2px;
+  }
+  body.manager-mode .manager-row .mgr-specs-row > .prod-specs { line-height: 1.2; }
+  body.manager-mode .manager-row .mgr-catalog-price,
+  body.manager-mode .manager-row .mgr-price-action,
+  body.manager-mode .manager-row .prod-counters {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 56px;
+    gap: 4px;
+  }
+  body.manager-mode .manager-row .mgr-catalog-price .prod-price-pill,
+  body.manager-mode .manager-row .mgr-price-action .add-btn,
+  body.manager-mode .manager-row .weight-stepper { min-height: 28px; }
+  body.manager-mode .manager-row .mgr-price-note,
+  body.manager-mode .manager-row .mgr-catalog-price .prod-price-qualifier,
+  body.manager-mode .manager-row .mgr-price-action .manager-copy-btn {
+    margin: 0;
+    min-height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+@media (min-width: 760px) {
+  body.manager-mode .product-card.manager-row .prod-thumb { width: 56px; height: 56px; }
+}
+@media (min-width: 1051px) {
+  body.manager-mode .product-card.manager-row .prod-thumb { width: 68px; height: 68px; }
+}
+@media (min-width: 760px) and (max-width: 849px) {
+  body.manager-mode .product-card.manager-row { min-height: 126px; }
 }
 .mgr-buy-col{display:contents}
 @media(max-width:759px){body.manager-mode .product-card.manager-row{grid-template-rows:auto auto auto;grid-template-areas:"thumb name name" "specs specs buy" "cart cart cart";}body.manager-mode .manager-row .mgr-buy-col{grid-area:buy;display:flex;flex-direction:column;align-items:flex-end;gap:7px;min-width:0;}body.manager-mode .manager-row .mgr-catalog-price{order:0}body.manager-mode .manager-row .mgr-counters{order:1}body.manager-mode .manager-row .mgr-price-action{order:2}}
@@ -6964,7 +7017,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v116');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v118');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
