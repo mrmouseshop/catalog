@@ -5575,7 +5575,23 @@ body.manager-mode .product-card.manager-row { grid-template-columns:58px minmax(
  body.manager-mode .manager-row .mgr-counters:empty,body.manager-mode .manager-row .mgr-cart-col:empty,body.manager-mode .manager-row .mgr-cart-col:has(.prod-cart-summary-empty){display:none;}
 }
 </style>
-<style>.mgr-buy-col{display:contents}
+<style>
+@media (min-width: 1051px) {
+  body.manager-mode .product-card.manager-row.manager-weighted {
+    grid-template-columns: 58px minmax(180px,440px) 150px 140px 110px minmax(0,1fr);
+    grid-template-areas: "thumb name catalogprice counters priceaction cart"
+                         "thumb specs catalogprice counters priceaction cart";
+  }
+}
+@media (min-width: 760px) and (max-width: 1050px) {
+  body.manager-mode .product-card.manager-row.manager-weighted {
+    grid-template-columns: 48px minmax(160px,1fr) 150px 140px 100px;
+    grid-template-areas: "thumb name catalogprice counters priceaction"
+                         "thumb specs catalogprice counters priceaction"
+                         "thumb specs catalogprice cart cart";
+  }
+}
+.mgr-buy-col{display:contents}
 @media(max-width:759px){body.manager-mode .product-card.manager-row{grid-template-rows:auto auto auto;grid-template-areas:"thumb name name" "specs specs buy" "cart cart cart";}body.manager-mode .manager-row .mgr-buy-col{grid-area:buy;display:flex;flex-direction:column;align-items:flex-end;gap:7px;min-width:0;}body.manager-mode .manager-row .mgr-catalog-price{order:0}body.manager-mode .manager-row .mgr-counters{order:1}body.manager-mode .manager-row .mgr-price-action{order:2}}
 </style><style>@media(max-width:759px){body.manager-mode .product-card.cc3{padding:12px;gap:0}body.manager-mode .products{padding:16px;gap:10px}body.manager-mode .cc3 .prod-price-pill{padding:7px 12px;font-size:.78rem}}</style><style>
 /* Мобильный менеджер: горизонтальная граница документа, как у клиентского каталога. */
@@ -6948,7 +6964,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v114');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v116');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -10943,7 +10959,7 @@ function renderProductCards(items) {
         // дальше в отдельных колонках (растянуты на обе строки по высоте):
         // сводка по корзине, степперы, цена, кнопка "в корзину"
         html += `
-          <div class="product-card manager-row ${!p.inStock?'out-of-stock':''}" data-pid="${p.id}">
+          <div class="product-card manager-row ${p.weighted ? 'manager-weighted' : ''} ${!p.inStock?'out-of-stock':''}" data-pid="${p.id}">
             <div class="prod-thumb"${window.OFFLINE_SNAPSHOT ? '' : ` onclick="openProductInfo(${p.id})"`}>${p.photo ? `<img loading="lazy" decoding="async" width="130" height="130" src="${p.photo}" data-fallbacks="${p.photoList.slice(1).map(encodeURIComponent).join(',')}" onerror="handleImgError(this)" alt="">` : thumbPh()}</div>
             <div class="mgr-name-row">
               <span class="prod-name">${esc(p.name)}</span>
