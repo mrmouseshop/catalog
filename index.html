@@ -6913,7 +6913,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v108');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v110');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -11448,6 +11448,14 @@ async function setExactQty(id, rawValue, inputEl) {
 // Шаг +/- для конкретного куска уже в корзине (по индексу внутри pieces).
 // Если в результате перешагнули порог PARTS_THRESHOLD — кусок может
 // раздробиться на несколько (splice заменяет один элемент на N)
+function replaceEditedPiece(item, idx, pieces) {
+  if (isManagerMode() && pieces.length === 1) {
+    if (pieces[0].weight === item.pieces[idx].weight) return;
+    pieces[0].verifiedWeight = pieces[0].weight;
+  }
+  item.pieces.splice(idx, 1, ...pieces);
+}
+
 async function stepCartPieceWeight(id, idx, delta) {
   const item = cart.find(c=>c.product.id===id);
   if (!item) return;
@@ -11472,7 +11480,7 @@ async function stepCartPieceWeight(id, idx, delta) {
     }
   }
 
-  item.pieces.splice(idx, 1, ...result.pieces);
+  replaceEditedPiece(item, idx, result.pieces);
   renderCart();
   if (!updateSingleProductCard(id)) renderProducts();
 }
@@ -11497,7 +11505,7 @@ async function updateCartPieceWeight(id, idx, val) {
     }
   }
 
-  item.pieces.splice(idx, 1, ...result.pieces);
+  replaceEditedPiece(item, idx, result.pieces);
   renderCart();
   if (!updateSingleProductCard(id)) renderProducts();
 }
@@ -13132,7 +13140,7 @@ function renderCartInner() {
         extraHtml = `
           <div style="margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},0,-1)">−</button>
-            <input class="cart-weight-input${isManagerMode() && piece.needsWeightCheck ? ' weight-pending' : ''}" type="text" inputmode="numeric" pattern="[0-9]*" data-fkey="w${p.id}_0" value="${piece.weight||''}" placeholder="${weightPlaceholder}"
+            <input class="cart-weight-input${needsWeightCheck(piece) ? ' weight-pending' : ''}" type="text" inputmode="numeric" pattern="[0-9]*" data-fkey="w${p.id}_0" value="${piece.weight||''}" placeholder="${weightPlaceholder}"
               onchange="deferCartChange(updateCartPieceWeight, ${p.id}, 0, this.value)"${weightMinAttr} step="1" onfocus="moveCaretToEnd(this)">
             <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},0,1)">+</button>
             <span style="font-size:0.65rem;color:var(--gray)">гр</span>
@@ -13159,7 +13167,7 @@ function renderCartInner() {
           <div class="piece-row">
             <div class="piece-weight-controls">
               <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},${idx},-1)">−</button>
-              <input class="cart-weight-input${isManagerMode() && pieces[idx].needsWeightCheck ? ' weight-pending' : ''}" type="text" inputmode="numeric" pattern="[0-9]*" data-fkey="w${p.id}_${idx}" value="${weight}"
+              <input class="cart-weight-input${needsWeightCheck(pieces[idx]) ? ' weight-pending' : ''}" type="text" inputmode="numeric" pattern="[0-9]*" data-fkey="w${p.id}_${idx}" value="${weight}"
                 onchange="deferCartChange(updateCartPieceWeight, ${p.id}, ${idx}, this.value)"${weightMinAttr} step="1" onfocus="moveCaretToEnd(this)">
               <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},${idx},1)">+</button>
               <span style="font-size:0.62rem;color:var(--gray)">гр</span>
@@ -15296,8 +15304,12 @@ function askNoDeliveryMethod(channel) {
 }
 
 let sendStockCheckPending = false;
+function needsWeightCheck(piece) {
+  return isManagerMode() && piece.verifiedWeight !== piece.weight;
+}
+
 function weightCheckButton(id, idx, piece) {
-  if (!isManagerMode() || !piece.needsWeightCheck) return '';
+  if (!needsWeightCheck(piece)) return '';
   return `<button type="button" class="weight-check" onclick="confirmPieceWeight(${id},${idx})">✓ Подтвердить ${piece.weight} г</button>`;
 }
 
@@ -15305,12 +15317,20 @@ function confirmPieceWeight(id, idx) {
   if (!isManagerMode()) return;
   const piece = cart.find(item => item.product.id === id && !item.preorder)?.pieces?.[idx];
   if (!piece) return;
-  delete piece.needsWeightCheck;
+  piece.verifiedWeight = piece.weight;
   renderCart();
 }
 
 function sendOrder(channel, opts) {
   if (flushCartEdits(() => sendOrder(channel, opts))) return;
+  if (isManagerMode()) {
+    const pending = cart.reduce((sum, item) => sum + (item.pieces || []).filter(needsWeightCheck).length, 0);
+    if (pending) {
+      document.querySelector('#cartBody .weight-pending')?.scrollIntoView({block: 'center'});
+      showToast(`Осталось проверить: ${pending}. Измените или подтвердите вес каждого куска.`);
+      return;
+    }
+  }
   if (cart.length && !isManagerMode() && !deliveryMethod) { pickupCopyNoticePending = false; askNoDeliveryMethod(channel); return; }
   if (!validateOrderFields()) { pickupCopyNoticePending = false; return; }
   if (!window.OFFLINE_SNAPSHOT && !opts?.acceptUnverified && (stockRefreshPromise || !lastStockRefreshOk ||
@@ -15365,21 +15385,6 @@ function sendOrder(channel, opts) {
     }
   }
 
-  if (isManagerMode()) {
-    const pending = cart.flatMap(item => (item.pieces || []).filter(piece => piece.needsWeightCheck));
-    if (pending.length) {
-      askConfirm(`Сверьте вес с фактическим. Осталось проверить: ${pending.length}. Все куски добавлены и вес совпадает?`, 'Всё совпадает', 'Проверить').then(ok => {
-        if (!ok) {
-          document.querySelector('#cartBody .weight-pending')?.scrollIntoView({block:'center'});
-          return;
-        }
-        pending.forEach(piece => delete piece.needsWeightCheck);
-        renderCart();
-        sendOrder(channel, opts);
-      });
-      return;
-    }
-  }
   const text = buildOrderText(channel);
 
   if (channel === 'copy') {
@@ -17052,7 +17057,7 @@ function askCartMergeChoice(message) {
 function mergeIntoCart(newItems) {
   for (const item of newItems) {
     if (isManagerMode() && item.pieces) {
-      item.pieces.forEach(piece => { piece.needsWeightCheck = true; });
+      item.pieces.forEach(piece => { delete piece.verifiedWeight; });
     }
     const existing = cart.find(c => c.product.id === item.product.id && !!c.preorder === !!item.preorder);
     if (item.pieces) {
