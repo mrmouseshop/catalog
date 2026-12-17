@@ -2371,6 +2371,14 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
   }
   .confirm-box p { font-size: 0.85rem; color: var(--dark); margin-bottom: 16px; line-height: 1.4; }
   .long-order-box { max-width: 340px; }
+  #avitoParts .confirm-box { width: min(92vw,410px); max-width: none; max-height: 86vh; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain; text-align: left; }
+  #avitoParts h3 { font-size: 1.05rem; margin-bottom: 8px; }
+  #avitoParts p { font-size: .82rem; margin: 8px 0; }
+  #avitoParts button { width: 100%; padding: 11px; border-radius: 12px; font: 600 .84rem var(--font-main); background: var(--wine); color: white; border: 1px solid transparent; cursor: pointer; margin-top: 7px; }
+  #avitoParts small { display: block; font-weight: 400; margin-top: 3px; }
+  #avitoParts .copied { color: #236036; background: #eaf5ec; border-color: #bedac6; }
+  #avitoParts .secondary { color: var(--wine); background: var(--cream); border-color: var(--light-border); }
+  #avitoParts textarea { width: 100%; height: 110px; font-size: 16px; }
   .long-order-paste-demo { margin: 4px auto 18px; }
   .long-order-steps { margin: 4px 0 14px 18px; padding: 0; text-align: left; font-size: 0.8rem; line-height: 1.45; }
   .long-order-steps li { margin-bottom: 4px; }
@@ -6754,6 +6762,17 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
   </div>
 </div>
 
+<div class="confirm-overlay" id="avitoParts" onclick="if(event.target===this) closeAvitoParts()" onkeydown="if(event.key==='Escape') closeAvitoParts()">
+  <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="avitoTitle">
+    <h3 id="avitoTitle"></h3>
+    <p>Длинное сообщение в Авито может обрезаться. Скопируйте первую часть, вставьте её в чат и отправьте. Затем вернитесь сюда за следующей.</p>
+    <div id="avitoList"></div>
+    <p id="avitoStatus" role="status"></p>
+    <textarea id="avitoManual" readonly hidden aria-label="Текст для ручного копирования"></textarea>
+    <div id="avitoAll"></div>
+    <button type="button" class="secondary" onclick="closeAvitoParts()">Вернуться в корзину</button>
+  </div>
+</div>
 <div class="confirm-overlay" id="copyDoneModal" onclick="if (event.target === this) closeCopyDone();">
   <div class="confirm-box gn2" role="dialog" aria-modal="true" aria-label="Заказ скопирован">
     <!-- 31.10: после «Скопировать заказ» — всегда (у клиента), с подсказкой «Вставить» -->
@@ -7022,7 +7041,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-16-v120');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-17-v121');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -12871,6 +12890,134 @@ function showGiftAdded(p) {
 }
 function closeGiftAdded() { document.getElementById('giftAddedModal')?.classList.remove('open'); }
 // 31.10: «Заказ скопирован» — у клиента всегда отдельным окном с подсказкой «Вставить»
+function splitAvitoParts(text, code) {
+  if (text.length <= 950) return [text];
+  // Оставляем место под номер, счётчик частей и признак переноса длинной строки.
+  const limit = 950 - ('Заказ № ' + code + ' · Часть 000000 из 000000 ↪\n').length;
+  const blocks = [];
+  let footer = false;
+  for (const line of text.split('\n')) {
+    if (/^Подытог:/.test(line)) footer = true;
+    if (!blocks.length || (!footer && /^\d+\)\s/.test(line)) || (footer && /^Подытог:/.test(line))) blocks.push(line);
+    else blocks[blocks.length-1] += '\n' + line;
+  }
+  const chunks = [];
+  let current = '', continued = false;
+  function flush() {
+    if (current) chunks.push({ body: current, continued });
+    current = ''; continued = false;
+  }
+  for (const block of blocks) {
+    if (current && current.length + 1 + block.length > limit) flush();
+    if (current) current += '\n';
+    let rest = block;
+    while (rest.length > limit) {
+      let cut = rest.lastIndexOf('\n', limit);
+      const fullLine = cut > 0;
+      if (!fullLine) cut = limit - (/[\uD800-\uDBFF]/.test(rest[limit-1]) ? 1 : 0);
+      current = rest.slice(0, cut);
+      flush();
+      continued = !fullLine;
+      rest = rest.slice(cut + Number(fullLine));
+    }
+    current += rest;
+  }
+  flush();
+  return chunks.map((part,i) => 'Заказ № ' + code + ' · Часть ' + (i+1) + ' из ' + chunks.length +
+    (part.continued ? ' ↪' : '') + '\n' + part.body);
+}
+
+function joinAvitoParts(raw) {
+  const input = raw.replace(/\r\n?/g, '\n');
+  const headers = [...input.matchAll(/^Заказ №[ \t\u00a0]*(\d{4}) · Часть (\d+) из (\d+)( ↪)?[ \t]*$/gm)];
+  if (!headers.length) return { text: raw };
+  const total = Number(headers[0][3]), parts = new Map();
+  for (const [i,h] of headers.entries()) {
+    const n = Number(h[2]);
+    if (h[1] !== headers[0][1] || Number(h[3]) !== total || n < 1 || n > total)
+      return {error:'Вставьте части только одного заказа с одинаковым номером.'};
+    if (parts.has(n)) return {error:'Часть ' + n + ' повторяется. Удалите лишнюю копию.'};
+    const body = input.slice(h.index+h[0].length+1, headers[i+1]?.index ?? input.length).replace(/\n$/, '');
+    if (!body.trim()) return {error:'В части ' + n + ' нет текста заказа.'};
+    parts.set(n,{body, continued:!!h[4]});
+  }
+  let text = '';
+  for (let n=1; n<=total; n++) {
+    const part = parts.get(n);
+    if (!part) return {error:'Не хватает части ' + n + ' из ' + total + '. Вставьте её перед проверкой.'};
+    text += (n>1 && !part.continued ? '\n' : '') + part.body;
+  }
+  return {text};
+}
+
+let avitoReturnFocus;
+function closeAvitoParts() {
+  const modal = document.getElementById('avitoParts');
+  modal.classList.remove('open');
+  modal.querySelector('#avitoList').replaceChildren();
+  modal.querySelector('#avitoAll').replaceChildren();
+  modal.querySelector('textarea').value = '';
+  avitoReturnFocus?.focus({preventScroll:true});
+}
+function showAvitoParts(text) {
+  // Один и тот же текст получает тот же номер при повторном открытии.
+  let hash = 0;
+  for (let i=0;i<text.length;i++) hash = (Math.imul(hash,31)+text.charCodeAt(i)) >>> 0;
+  const code = 1000 + hash % 9000;
+  const parts = splitAvitoParts(text,code);
+  const el = id => document.getElementById(id);
+  const modal = el('avitoParts'), manual = el('avitoManual'), status = el('avitoStatus');
+  avitoReturnFocus = document.activeElement;
+  el('avitoTitle').textContent = 'Заказ № ' + code + ' для Авито';
+  manual.hidden = true;
+  status.textContent = 'Скопировано частей — 0 из ' + parts.length;
+  const copied = new Set();
+  let busy = false;
+  function add(value,i) {
+    const full = i === undefined;
+    const button = document.createElement('button');
+    button.type = 'button';
+    const title = document.createElement('span');
+    const label = full ? 'Скопировать весь заказ целиком' : 'Скопировать часть ' + (i+1) + ' из ' + parts.length;
+    title.textContent = label;
+    button.append(title);
+    if (full) button.className = 'secondary';
+    else {
+      const ids = [...value.matchAll(/^(\d+)\)\s/gm)].map(m=>m[1]);
+      const sub = document.createElement('small');
+      const info = ids.length ? [ids.length===1 ? 'Позиция '+ids[0] : 'Позиции '+ids[0]+'–'+ids.at(-1)] : [];
+      if (/^Итого:/m.test(value)) info.push('итог');
+      sub.textContent = info.join(' · ') || 'Продолжение заказа';
+      button.append(sub);
+    }
+    button.onclick = async () => {
+      if (busy) return;
+      busy = true;
+      manual.hidden = true;
+      try {
+        await copyTextToClipboard(value);
+        if (!button.isConnected) return;
+        if (!full) copied.add(i);
+        button.classList.add('copied');
+        title.textContent = full ? '✓ Весь заказ скопирован' : '✓ Часть ' + (i+1) + ' скопирована';
+        status.textContent = full ? 'В буфере весь заказ. В Авито отправляйте его по частям.' :
+          'Скопировано частей — ' + copied.size + ' из ' + parts.length + '. Отправьте часть ' + (i+1) + ' в чат.';
+      } catch {
+        if (!button.isConnected) return;
+        status.textContent = 'Скопируйте выделенный текст вручную.';
+        manual.value = value; manual.hidden = false; manual.focus(); manual.select();
+      } finally { busy = false; }
+    };
+    el(full ? 'avitoAll' : 'avitoList').append(button);
+  }
+  parts.forEach(add);
+  add(text);
+  modal.classList.add('open');
+  modal.querySelector('.confirm-box').scrollTop = 0;
+  el('avitoList').firstChild.focus({preventScroll:true});
+}
+
+
 function showCopyDone() { document.getElementById('copyDoneModal')?.classList.add('open'); }
 function closeCopyDone() { document.getElementById('copyDoneModal')?.classList.remove('open'); }
 
@@ -15552,6 +15699,7 @@ function sendOrder(channel, opts) {
 
   if (channel === 'copy') {
     const withNotice = pickupCopyNoticePending; pickupCopyNoticePending = false;
+    if (!isManagerMode() && text.length > 950) return showAvitoParts(text);
     copyTextToClipboard(text).then(() => {
       // 31.10: у клиента — всегда окно с подсказкой (раньше только после выбора самовывоза), у менеджера — тост
       if (!isManagerMode()) showCopyDone();
@@ -17533,10 +17681,17 @@ function isVerifyContactLine(line) {
 
 async function runVerifyOrder() {
   const autoReplace = verifyAutoReplaceOnce; verifyAutoReplaceOnce = false;
-  const text = document.getElementById('verifyOrderInput').value;
+  const rawOrder = document.getElementById('verifyOrderInput').value;
   const resultsEl = document.getElementById('verifyOrderResults');
+  const joined = joinAvitoParts(rawOrder);
+  if (joined.error) {
+    resultsEl.textContent = joined.error;
+    showToast(joined.error);
+    return;
+  }
+  const text = joined.text;
   if (!text.trim()) { resultsEl.innerHTML = '<div class="verify-line vo-note">Вставьте текст заказа или скриншот</div>'; return; }
-  verifyLastRunText = text;   // 08.11: см. goToCartFromVerify
+  verifyLastRunText = rawOrder;
 
   // Длинное название с расшифровкой состава в скобках (например у сырных/
   // мясных ассорти) мессенджер клиента иногда сам переносит на новую
