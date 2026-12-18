@@ -7041,7 +7041,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-17-v121');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-18-v124');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -11325,7 +11325,7 @@ async function addWeighted(id) {
   const p = findProductById(id);
   const input = document.getElementById('w'+id);
   // Пустое поле + просто нажатие «+» — добавляем минимальный вес товара
-  const rawWeight = input.value ? parseFloat(input.value) : (p.minWeightGrams || MIN_WEIGHT);
+  const rawWeight = input.value ? parseFloat(input.value) : (isManagerMode() ? managerDefaultWeight(p) : (p.minWeightGrams || MIN_WEIGHT));
 
   // Сверяем лимит с уже округлённым (как это сделает resolveWeight ниже)
   // весом, а не с сырым rawWeight — иначе округление вверх до ближайших 5г
@@ -11768,14 +11768,10 @@ function stepCartAddWeight(id, delta) {
 // весе, подтверждение при весе меньше обычного минимума), что и на карточке
 // 12.11: у клиента «+ добавить кусок» раскрывает готовые веса и «свой вес» (поле — только при «своём весе»)
 const cartAddOpen = new Set(), cartAddCustom = new Set();
-function renderManagerCartAdd(id, placeholder) {
-  if (!cartAddOpen.has(id)) return `<div class="cart-add-weight-row"><button class="cart-add-weight-btn" onclick="toggleCartAdd(${id})">+ добавить кусок</button></div>`;
-  return `<div class="cart-add-weight-row cart-add-open"><div class="cart-add-custom">
-    <input class="cart-weight-input" type="text" inputmode="numeric" id="cartAddW${id}" data-fkey="add${id}" placeholder="${esc(placeholder)}" aria-label="Вес куска, граммы" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomWeightFromCart(${id});}">
-    <button class="cart-add-weight-btn" onclick="addCustomWeightFromCart(${id})">Добавить</button>
-    <button class="cart-add-cancel" onclick="toggleCartAdd(${id})" aria-label="Отмена">✕</button>
-  </div></div>`;
+function managerDefaultWeight(p) {
+  return (p.priceMode === 'approxPiece' && p.pieceWeightGrams) || p.minWeightGrams || p.pieceWeightGrams || MIN_WEIGHT;
 }
+
 function toggleCartAdd(id) {
   if (cartAddOpen.has(id)) { cartAddOpen.delete(id); cartAddCustom.delete(id); } else cartAddOpen.add(id);
   renderCart();
@@ -11790,11 +11786,12 @@ async function addCustomWeightFromCart(id, grams) {
   const item = cart.find(c => c.product.id === id);
   if (!item) return;
   const input = document.getElementById('cartAddW' + id);
-  if (!grams && input && !input.value.trim() && (!isManagerMode() || cartAddOpen.has(id))) { input.focus(); return; }   // «свой вес» без числа — ждём ввода
-  const rawWeight = grams ? grams : input && input.value ? parseFloat(input.value) : (item.product.minWeightGrams || MIN_WEIGHT);
+  if (!grams && input && !input.value.trim() && !isManagerMode()) { input.focus(); return; }   // «свой вес» без числа — ждём ввода
+  const fallback = isManagerMode() ? managerDefaultWeight(item.product) : (item.product.minWeightGrams || MIN_WEIGHT);
+  const rawWeight = grams ?? (input?.value.trim() ? parseFloat(input.value) : fallback);
 
   // См. addWeighted() выше — сверяем с округлённым весом, не с сырым.
-  const check = checkReservationLimit(item.product, true, roundWeightForLimitCheck(rawWeight, item.product));
+  const check = checkReservationLimit(item.product, true, isManagerMode() ? Math.round(rawWeight) : roundWeightForLimitCheck(rawWeight, item.product));
   if (check.blocked) {
     if (check.reason === 'reserved') { openReservationModal(id, () => addCustomWeightFromCart(id)); return; }
     if (check.reason === 'stockLimit') { showToast(stockLimitToastText(item.product, true, check.available)); return; }
@@ -11802,7 +11799,7 @@ async function addCustomWeightFromCart(id, grams) {
     return;
   }
 
-  const result = await resolveWeight(rawWeight, item.product);
+  const result = await resolveWeight(rawWeight, item.product, undefined, true);
   if (!result) return;
   item.pieces.push(...result.pieces);
   if (input) input.value = '';
@@ -13496,7 +13493,7 @@ function renderCartInner() {
       // логика, что на карточке товара (можно вводить любой вес, не только
       // готовые порции), не нужно возвращаться в каталог за новым куском
       if (mobileClientLayout) {
-        extraHtml += renderManagerCartAdd(p.id, weightPlaceholder);
+        extraHtml += `<div class="cart-add-weight-row"><button class="cart-add-weight-btn" onclick="addCustomWeightFromCart(${p.id})">+ добавить кусок · ${managerDefaultWeight(p)} г</button></div>`;
       } else if (!isManagerMode()) {
         const addOpen = cartAddOpen.has(p.id), addCustom = addOpen && cartAddCustom.has(p.id);
         extraHtml += !addOpen
@@ -13564,7 +13561,7 @@ function renderCartInner() {
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
           <button class="cart-item-remove" onclick="removeFromCart(${p.id})">✕</button>
-          ${itemDiscAmt ? `<span class="cart-item-price"><s class="cart-item-old">${linePrice}₽</s> ${linePrice - itemDiscAmt}₽</span>` : `<span class="cart-item-price">${linePrice ? linePrice+'₽' : (item.preorder ? 'предзаказ' : '—')}</span>`}
+          ${itemDiscAmt ? `<span class="cart-item-price"><s class="cart-item-old">${linePrice}₽</s> ${linePrice - itemDiscAmt}₽</span>` : `<span class="cart-item-price">${linePrice ? linePrice+'₽' : (item.preorder ? 'предзаказ' : p.isCustom && p.price === 0 ? '🎁 0 ₽' : '—')}</span>`}
           ${isManagerMode() && !item.preorder && linePrice != null ? `<button class="cart-item-disc${itemDiscAmt ? ' on' : ''}" onclick="openItemDiscount(${cart.indexOf(item)}, this)">Изменить цену</button>` : ''}
           ${isManagerMode() && p.isCustom ? `<button class="cart-item-disc" onclick="openCustomItem(${cart.indexOf(item)})">✎ правка</button>` : ''}
         </div>
@@ -14551,7 +14548,7 @@ function splitCdekAddress(addr) {
 }
 
 function managerGiftLine(item, lineNum) {
-  if (!isManagerMode() || item.preorder || !item.discount || cartItemNetPrice(item) !== 0) return '';
+  if (!isManagerMode() || item.preorder || (!item.discount && !(item.product.isCustom && item.product.price === 0)) || cartItemNetPrice(item) !== 0) return '';
   const weight = item.product.weighted ? (item.pieces || []).map(piece => piece.weight + 'гр').join(', ') : '';
   const quantity = weight || (item.qty > 1 ? item.qty + ' шт' : '');
   return lineNum + ')\u00a0' + item.product.name.replace(/\s+/g, ' ').trim() + ' — 🎁' + (quantity ? ' · ' + quantity : '');
@@ -16071,11 +16068,21 @@ function setCustomItemBase(b) {
     ? (customItemBase === 1000 ? 'Цена за 1 кг' : 'Цена за 100 гр') : 'Цена за 1 шт';
   updateCustomItemPreview();
 }
-function readCustomNum(id) { return parseFloat(String(document.getElementById(id).value).replace(/\s/g, '').replace(',', '.')); }
+function readCustomNum(id) {
+  const raw = document.getElementById(id).value.replace(/\s/g, '').replace(',', '.');
+  return /^(?:\d+\.?\d*|\.\d+)$/.test(raw) ? Number(raw) : NaN;
+}
+function customItemAmount() {
+  const raw = document.getElementById('customItemQty').value.trim();
+  if (!raw) return customItemMode === 'weight' ? MIN_WEIGHT : 1;
+  return readCustomNum('customItemQty');
+}
+
 function updateCustomItemPreview() {
   const el = document.getElementById('customItemPreview');
   const price = readCustomNum('customItemPrice');
   if (!(price >= 0)) { el.textContent = ''; return; }
+  if (price === 0) { el.textContent = '🎁 Подарок · 0 ₽'; return; }
   if (customItemIdx >= 0) {
     const item = cart[customItemIdx];
     if (!item) { el.textContent = ''; return; }
@@ -16086,7 +16093,7 @@ function updateCustomItemPreview() {
     el.textContent = `Сумма позиции: ${sum} ₽`;
     return;
   }
-  const q = readCustomNum('customItemQty');
+  const q = customItemAmount();
   if (customItemMode === 'weight') {
     const g = q > 0 ? Math.round(q) : 0;
     el.textContent = g ? `${g} гр × ${price} ₽/${customItemBase === 1000 ? 'кг' : '100гр'} = ${Math.round(price * g / customItemBase)} ₽` : '';
@@ -16099,16 +16106,17 @@ function applyCustomItem() {
   const name = document.getElementById('customItemName').value.replace(/\s+/g, ' ').trim();
   const price = readCustomNum('customItemPrice');
   if (!name) { showToast('Впишите название позиции'); document.getElementById('customItemName').focus(); return; }
-  if (!(price > 0)) { showToast('Впишите цену'); document.getElementById('customItemPrice').focus(); return; }
+  if (!Number.isFinite(price) || price < 0 || (price > 0 && price < 0.005)) { showToast('Впишите цену от 0 ₽'); document.getElementById('customItemPrice').focus(); return; }
   if (customItemIdx >= 0) {
     const item = cart[customItemIdx]; if (!item) { closeCustomItem(); return; }
     const pr = item.product;
     pr.name = name.slice(0, 120);
     pr.price = Math.round(price * 100) / 100;
     pr.unitPrice = pr.price;
+    if (pr.price === 0) delete item.discount;
     pr.customSpec = customSpecOf(pr);
   } else {
-    const q = readCustomNum('customItemQty');
+    const q = customItemAmount();
     const p = makeCustomProduct({ name, mode: customItemMode, price, base: customItemBase });
     if (p.weighted) {
       const g = Math.round(q);
@@ -16257,7 +16265,7 @@ async function quickOrderAddWeight(id) {
   // подсказки в корзине (см. quickAddSuggested). Раньше пустое поле просто
   // блокировало добавление тостом "Введите вес в граммах" — по просьбе
   // пользователя это заменено на удобный дефолт, без лишнего шага.
-  const rawWeight = input && input.value ? parseFloat(input.value) : (p.minWeightGrams || p.pieceWeightGrams || MIN_WEIGHT);
+  const rawWeight = input?.value.trim() ? parseFloat(input.value) : managerDefaultWeight(p);
 
   const check = checkReservationLimit(p, true, rawWeight);
   if (check.blocked) {
@@ -18024,17 +18032,20 @@ async function runVerifyOrder() {
     if ((m = /^(?:№?\d+[.)]?\s+)?(.+?)\s*—\s*🎁(?:\s*·\s*(.+))?\s*$/u.exec(rawLine))) {
       lastWeightResult = null;
       const name = m[1].trim();
-      const product = isManagerMode() ? products.find(p => normalizeSearch(p.name) === normalizeSearch(name)) : null;
+      let product = isManagerMode() ? products.find(p => normalizeSearch(p.name) === normalizeSearch(name)) : null;
       const quantity = m[2] || '';
       const count = quantity.match(/^(\d+)\s*шт$/i);
       const pieces = /^\d+гр(?:,\s*\d+гр)*$/i.test(quantity)
         ? quantity.split(',').map(part => ({ weight: parseInt(part, 10), note: '' }))
         : [];
       const qty = count ? Number(count[1]) : 1;
+      if (!product && isManagerMode() && (!quantity || count || pieces.length)) {
+        product = makeCustomProduct({name, price: 0, mode: pieces.length ? 'weight' : 'piece'});
+      }
       const valid = product && (product.weighted ? pieces.length && pieces.every(piece => piece.weight > 0)
         : (!quantity || count) && Number.isSafeInteger(qty) && qty > 0);
       if (valid) {
-        const discount = { type: 'price', value: 0, reason: '' };
+        const discount = product.isCustom ? undefined : { type: 'price', value: 0, reason: '' };
         rebuiltCart.push(product.weighted ? { product, pieces, discount } : { product, qty, discount });
       }
       results.push({ num: '🎁', name, status: valid ? 'ok' : 'unknown',
