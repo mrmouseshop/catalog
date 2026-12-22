@@ -6109,7 +6109,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
       <li><span class="hto2-ic"><svg class="mi2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.3"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg></span><span class="hto2-t"><b>Нажимайте «в корзину»</b><span>на карточках нужных&nbsp;товаров</span></span></li>
       <li><span class="hto2-ic"><svg class="mi2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><span class="hto2-t"><b>Откройте корзину</b><span>кнопка в шапке&nbsp;сайта</span></span></li>
       <li><span class="hto2-ic"><svg class="mi2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 9.5h3.6l3.4 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><span class="hto2-t"><b>Выберите способ получения</b><span>курьер, самовывоз или&nbsp;СДЭК</span></span></li>
-      <li><span class="hto2-ic"><svg class="mi2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></span><span class="hto2-t"><b>Отправьте заказ кнопкой</b><span>Telegram, WhatsApp, MAX или «Скопировать заказ». Текст заказа подставится сам&nbsp;— останется нажать&nbsp;«Отправить».</span></span></li>
+      <li><span class="hto2-ic"><svg class="mi2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></span><span class="hto2-t"><b>Отправьте заказ кнопкой</b><span>Выберите Telegram, WhatsApp, MAX или «Скопировать заказ». Если в Telegram поле пустое, вернитесь на сайт и скопируйте готовое сообщение.</span></span></li>
     </ol>
     <div class="hto2-cards">
       <div class="hto2-card"><span class="hto2-brand"><svg aria-hidden="true" focusable="false" viewBox="0 0 248 248" xmlns="http://www.w3.org/2000/svg" fill="none"><path fill="#2AABEE" d="M0 0h248v248H0z"/><path fill="#fff" d="M129.362 93.057q-16.659 6.93-66.588 28.682-8.107 3.225-8.494 6.308c-.436 3.475 3.916 4.844 9.842 6.707l.12.038q1.155.361 2.377.756c5.83 1.895 13.672 4.113 17.749 4.201q5.547.12 12.382-4.574 46.65-31.491 48.162-31.833c.711-.162 1.696-.365 2.364.228.668.594.602 1.718.531 2.019-.431 1.838-17.512 17.718-26.351 25.936l-.074.068c-2.717 2.526-4.64 4.315-5.037 4.726-.894.93-1.807 1.81-2.684 2.655-5.415 5.221-9.477 9.136.226 15.53 4.649 3.064 8.373 5.6 12.085 8.128l.031.02c4.064 2.768 8.119 5.53 13.365 8.968 1.336.876 2.613 1.787 3.856 2.673 4.731 3.372 8.981 6.402 14.232 5.919 3.051-.281 6.202-3.149 7.803-11.706 3.782-20.221 11.218-64.035 12.936-82.09.15-1.582-.039-3.606-.191-4.495-.152-.888-.47-2.155-1.625-3.092-1.368-1.11-3.48-1.344-4.424-1.328-4.295.076-10.884 2.367-42.593 15.556"/></svg></span><div><b>Большой заказ в Telegram</b> уходит ссылкой: «Мой заказ&nbsp;— …&nbsp;позиций на …&nbsp;₽» и ссылка на полный заказ. Просто отправьте его&nbsp;менеджеру.</div></div>
@@ -6483,8 +6483,9 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
          данные клиента (адрес, телефон, время и т.п.) — одним свободным
          текстом, а не по отдельным полям -->
     <div class="delivery-section" id="managerDeliverySection" style="display:none">
-      <label class="field-label">Стоимость доставки, ₽</label>
-      <input class="field-input" type="number" id="managerDeliveryCost" placeholder="0" oninput="renderCart()">
+      <label class="field-label" for="managerDeliveryCost">Стоимость доставки, ₽</label>
+      <input class="field-input" type="text" inputmode="decimal" id="managerDeliveryCost" placeholder="0" autocomplete="off"
+        onbeforeinput="this.dataset.previous = this.value" oninput="editManagerAmount(this, renderCart)">
 
       <div class="mgr-cdek-toggle" id="mgrCdekToggle" onclick="toggleManagerCdekFee()">
         <span class="mgr-cdek-toggle-icon">📦</span>
@@ -6766,7 +6767,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
     <ol class="fh2-steps">
       <li id="fhStepGoods"><span class="fh2-ic"><svg class="mi2" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg></span><span><b>Проверьте товары</b><small>количество и&nbsp;вес можно поправить прямо в&nbsp;списке</small></span></li>
       <li id="fhStepDelivery"><span class="fh2-ic"><svg class="mi2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3z"/><path d="M14 9.5h3.6l3.4 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><span><b>Выберите способ получения</b><small id="fhDeliveryNote">курьер, самовывоз или&nbsp;СДЭК — и&nbsp;заполните поля</small></span></li>
-      <li id="fhStepSend"><span class="fh2-ic"><svg class="mi2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></span><span><b>Нажмите кнопку внизу корзины</b><small>Telegram, WhatsApp или&nbsp;MAX — текст заказа подставится сам. Для Авито — «Скопировать заказ» и&nbsp;«Вставить» в&nbsp;диалоге.</small></span></li>
+      <li id="fhStepSend"><span class="fh2-ic"><svg class="mi2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></span><span><b>Нажмите кнопку внизу корзины</b><small>Выберите Telegram, WhatsApp или MAX. Если в Telegram нет текста, скопируйте сообщение на сайте и вставьте в чат. Для Авито нажмите «Скопировать заказ».</small></span></li>
     </ol>
     <div class="confirm-actions gn2-actions fh2-actions">
       <button class="confirm-btn confirm-yes" style="flex:1" onclick="closeFinishHelp()">Понятно</button>
@@ -7053,7 +7054,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-21-v127');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-22-v130');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -9325,7 +9326,7 @@ const HOMOGLYPH_RE = new RegExp('[' + Object.keys(HOMOGLYPH_MAP).join('') + ']',
 // европейские буквы с диакритикой (Latin-1 Supplement + Latin Extended-A) —
 // этого достаточно для названий товаров; \p{N} заменён на обычные "0-9".
 // 04.10: выдержку пишут по-разному — «30 месяцев», «30 мес.», «30мес» — сводим к одному виду «30мес»
-const AGING_RE = /(\d+)\s*(?:месяц(?:ев|а)?|мес)\.?(?![а-яё])/gi;
+const AGING_RE = /(\d+)\s*(?:месяц(?:ев|а)?|мес|mesi)\.?(?![а-яёa-z])/gi;
 function normalizeAging(s) { return (s || '').replace(AGING_RE, '$1мес'); }
 // 26.10: названия товаров нормализуются постоянно (каждое окно разбора ×
 // каждый товар) — запоминаем последние результаты.
@@ -9810,6 +9811,10 @@ let managerSearchOptions = [];
 
 let managerSearchQuery = '';
 
+// При запросе «30» выдержка 30 мес важнее совпадения с весом 300 г.
+function agingSearchRank(name, query) {
+  return /^\d+$/.test(query) && normalizeSearch(name).split(' ').includes(normalizeSearch(query + 'мес')) ? 1 : 0;
+}
 function directCatalogSearchMatch(product, variants) {
   const name = normalizeSearch(product.name);
   return variants.some(v => name.includes(v) || matchesSectionTerm(product, v) || synonymIncludes(name, v));
@@ -9923,7 +9928,7 @@ function renderSuggestions() {
     }))
     .map(p => ({ p, idx: Infinity }));
   matches = matches.concat(sectionOrSynonymMatches)
-    .sort((a, b) => a.idx - b.idx || a.p.name.localeCompare(b.p.name))
+    .sort((a, b) => agingSearchRank(b.p.name, search) - agingSearchRank(a.p.name, search) || a.idx - b.idx || a.p.name.localeCompare(b.p.name))
     .slice(0, 8);
 
   // Точных совпадений вообще нет — пробуем нечёткий поиск (допуск на опечатки)
@@ -13266,6 +13271,16 @@ document.addEventListener('DOMContentLoaded', () => {
   if (note && typeof ResizeObserver !== 'undefined') new ResizeObserver(fitDeliveryRecalcNote).observe(note);
   if (document.fonts) document.fonts.ready.then(fitDeliveryRecalcNote);
 });
+function editManagerAmount(input, refresh) {
+  const value = input.value.replace(/\s/g, '').replace(',', '.');
+  if (!/^\d*\.?\d*$/.test(value) || !Number.isFinite(Number(value || 0))) {
+    input.value = input.dataset.previous || '';
+    return;
+  }
+  if (input.value !== value) input.value = value;
+  refresh();
+}
+
 function renderCart() {
   syncCashDateRestriction();
   const sc = document.getElementById('cartDrawerBody');
@@ -15459,8 +15474,12 @@ async function sendOrderViaTelegramLink(text) {
   const status = document.getElementById('telegramOrderStatus');
   const manual = document.getElementById('telegramOrderManual');
   const chatUrl = 'https://t.me/' + CONFIG.TELEGRAM_USERNAME;
+  const title = document.getElementById('telegramOrderTitle');
+  let manualCopyStarted = false;
+  let cancelWrite;
 
   function close() {
+    cancelWrite?.();
     modal.classList.remove('open');
     modal.onclickOutside = null;
     back.onclick = copyText.onclick = fileBtn.onclick = null;
@@ -15469,6 +15488,7 @@ async function sendOrderViaTelegramLink(text) {
     manual.value = status.textContent = '';
   }
   async function copy(value, message) {
+    manualCopyStarted = true;
     try {
       await copyTextToClipboard(value);
       if (modal.onclickOutside !== close) return;
@@ -15486,18 +15506,44 @@ async function sendOrderViaTelegramLink(text) {
   }
 
   modal.onclickOutside = back.onclick = close;
+  title.textContent = 'Заказ в Telegram';
+  copyText.textContent = 'Скопировать сообщение для Telegram';
   hint.textContent = 'Готовим короткую ссылку на заказ…';
   modal.classList.add('open');
 
   let message = '';
+  let backup;
   if (text.length <= ORDER_MAX_TEXT_LENGTH) {
     const intro = orderLinkMessageIntro(text);
+    // Запрашиваем запись в момент нажатия. Текст передаём только после
+    // подтверждения сервера, чтобы не скопировать нерабочую ссылку.
+    let provideText;
+    try {
+      if (navigator.clipboard?.write && typeof ClipboardItem === 'function') {
+        const data = new Promise((resolve, reject) => {
+          provideText = resolve;
+          cancelWrite = () => reject(new Error('Заказ не подготовлен'));
+        });
+        data.catch(() => {});
+        backup = navigator.clipboard.write([new ClipboardItem({'text/plain': data})])
+          .then(() => true, () => false);
+      }
+    } catch { backup = null; }
     const code = await storeOrderText(text);
     if (modal.onclickOutside !== close) return;
     if (code) {
       const linkedOrder = intro + orderViewUrl() + '?id=' + code;
       if (orderFitsInLink(linkedOrder)) message = linkedOrder;
     }
+    if (message) {
+      if (backup) provideText(new Blob([message], {type:'text/plain'}));
+      else {
+        try {
+          backup = navigator.clipboard?.writeText?.(message).then(() => true, () => false);
+        } catch { backup = null; }
+      }
+    } else cancelWrite?.();
+    cancelWrite = null;
   }
   if (!message && orderFitsInLink(text)) message = text;
 
@@ -15524,11 +15570,21 @@ async function sendOrderViaTelegramLink(text) {
 
   openLink.href = message ? chatUrl + '?text=' + encodeURIComponent(message) : chatUrl;
   copyText.onclick = () => copy(message || text, 'Сообщение скопировано. Вставьте его в чат @' + CONFIG.TELEGRAM_USERNAME + ' и отправьте.');
+  title.textContent = 'Заказ подготовлен';
   hint.textContent = message
-    ? 'Если Telegram не открылся, нажмите «Открыть Telegram» или скопируйте сообщение и вставьте его в чат @' + CONFIG.TELEGRAM_USERNAME + '.'
-    : 'Откройте чат и вставьте скопированный текст заказа или прикрепите файл.';
+    ? 'В чате @' + CONFIG.TELEGRAM_USERNAME + ' нажмите «Отправить». Если открылся профиль, нажмите «Написать».'
+    : 'Скопируйте заказ и вставьте его в чат или прикрепите файл.';
   openLink.hidden = copyText.disabled = false;
   if (message) {
+    status.textContent = 'Если поле ввода пустое, скопируйте сообщение здесь и вставьте его в чат.';
+    // Переход не зависит от разрешений или скорости работы буфера обмена.
+    backup?.then(ok => {
+      if (modal.onclickOutside !== close || manualCopyStarted) return;
+      if (ok) {
+        copyText.textContent = 'Скопировать сообщение повторно';
+        status.textContent = 'Сообщение скопировано. Если поле ввода пустое, нажмите на него и выберите «Вставить».';
+      }
+    });
     try { location.assign(openLink.href); } catch { /* остаётся ссылка для ручного открытия */ }
   }
 }
@@ -16214,6 +16270,7 @@ function renderQuickOrderResults() {
   if (!matches.length) {
     matches = products.filter(p => p.inStock && fuzzyIncludes(normalizeSearch(p.name), searchVars));
   }
+  if (/^\d+$/.test(search)) matches.sort((a, b) => agingSearchRank(b.name, search) - agingSearchRank(a.name, search));
   const qoTotal = matches.length;
   matches = matches.slice(0, 15);
 
@@ -17749,7 +17806,8 @@ async function runVerifyOrder() {
   // 902500₽. Строка, начинающаяся с "(" и не имеющая своего номера
   // позиции, сама по себе никогда не бывает самостоятельным товаром —
   // всегда безопасно приклеить её к предыдущей строке.
-  const rawLinesSplit = text.split('\n').map(l => stripVerifyOrderHeading(l.trim())).filter(Boolean);
+  // Скидка на заказ после цены не задаёт количество товара.
+  const rawLinesSplit = text.replace(/(₽)[ \t]*\(\s*[−–-]\s*\d+(?:[.,]\d+)?\s*%\s+на\s+заказ\s*(?:🔥\uFE0F?)?\s*\)/gi, '$1').split('\n').map(l => stripVerifyOrderHeading(l.trim())).filter(Boolean);
   const rawLines = [];
   for (const line of rawLinesSplit) {
     if (rawLines.length && /^\(/.test(line) && !/^\d+\./.test(line)) {
@@ -36523,6 +36581,13 @@ restoreDeliveryDetails();
 if (isManagerMode()) {
   document.getElementById('managerBar').classList.add('show');
   document.body.classList.add('manager-mode');
+  // Текстовое поле сохраняет прокрутку страницы без изменения суммы колесом.
+  for (const input of document.querySelectorAll('#priceFromInput, #priceToInput')) {
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.onbeforeinput = () => { input.dataset.previous = input.value; };
+    input.oninput = () => editManagerAmount(input, renderProducts);
+  }
   // Менеджеру должен открываться сразу полный каталог, а не раздел NEW
   // (который клиенту по умолчанию удобнее видеть первым)
   activeCategory = 'Все';
