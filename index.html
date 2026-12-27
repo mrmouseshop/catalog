@@ -1609,6 +1609,18 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
   /* 07.10: то же на мини-карточках витрин — флажок на верхней кромке фото (внутри карточки 7px отступа) */
   .shelf-flags { position: absolute; top: -6px; left: 3px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; pointer-events: none; }
   .shelf-flags .cc-flag { font-size: 0.5rem; line-height: 1.25; padding: 2px 5px; box-shadow: 0 1px 3px rgba(28,23,18,0.25); }
+  .shelf-card .shelf-od { pointer-events:auto; cursor:help; }
+  .shelf-od:focus-visible { outline:2px solid var(--wine); outline-offset:2px; }
+  #shelfDiscountTip {
+    position:fixed; z-index:9999; box-sizing:border-box; width:min(278px, calc(100vw - 24px));
+    background:#fffdf8; border:1px solid #d5c6ae; border-radius:14px; padding:13px 15px;
+    color:#392e25; font:500 max(13px,.78rem)/1.45 var(--font-main);
+    box-shadow:0 6px 24px #2417092b; pointer-events:none;
+  }
+  #shelfDiscountTip strong { display:block; color:#21683f; margin-bottom:4px; font-size:1.08em; }
+  #shelfDiscountTip::after { content:''; position:absolute; left:var(--arrow); bottom:-6px;
+    width:10px; height:10px; background:#fffdf8; border:solid #d5c6ae; border-width:0 1px 1px 0; transform:rotate(45deg); }
+  #shelfDiscountTip.below::after { top:-6px; transform:rotate(225deg); }
   .shelf-od {
     position: absolute;
     left: 4px;
@@ -7076,7 +7088,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-28-v138');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-28-v139');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -9030,6 +9042,67 @@ function scrollToCatalogTop(instant = false) {
 // карточке товара уже внутри него (раньше — к карточке в общем каталоге
 // "Все" ниже витрин). renderProducts() синхронный, поэтому карточка уже в
 // DOM сразу после setCategory().
+(function initShelfDiscountTip() {
+  let anchor, tip;
+  const badge = e => e.target.closest?.('.shelf-od[data-discount]');
+  function hide() {
+    if (!anchor) return;
+    anchor.setAttribute('aria-expanded','false');
+    anchor.removeAttribute('aria-describedby');
+    tip.remove();
+    anchor = null;
+  }
+  function show(el) {
+    if (anchor === el) return;
+    hide();
+    anchor = el;
+    tip = document.createElement('div');
+    tip.id = 'shelfDiscountTip';
+    tip.setAttribute('role','tooltip');
+    const title = document.createElement('strong');
+    title.textContent = '🎁 Скидка ' + el.dataset.discount + '% на заказ';
+    tip.append(title, 'Действует на остальные товары без скидки. Акционные и технические позиции в расчёт не входят.');
+    document.body.append(tip);
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    const center = r.left + r.width / 2;
+    const x = Math.max(12, Math.min(center - w / 2, document.documentElement.clientWidth - w - 12));
+    const below = r.top < h + 18;
+    tip.classList.toggle('below', below);
+    tip.style.left = x + 'px';
+    tip.style.top = (below ? r.bottom + 10 : r.top - h - 10) + 'px';
+    tip.style.setProperty('--arrow', (Math.min(w-22,Math.max(22,center-x))-6)+'px');
+    el.setAttribute('aria-expanded','true');
+    el.setAttribute('aria-describedby',tip.id);
+  }
+  document.addEventListener('pointerover', e => {
+    const el = badge(e);
+    if (el && e.pointerType === 'mouse' && window.__PC_MODE) show(el);
+  });
+  document.addEventListener('pointerout', e => {
+    if (anchor && e.pointerType === 'mouse' && window.__PC_MODE && badge(e) === anchor) hide();
+  });
+  document.addEventListener('pointerdown', e => { if (anchor && badge(e) !== anchor) hide(); },true);
+  document.addEventListener('click', e => {
+    const el = badge(e);
+    if (!el) return;
+    e.preventDefault(); e.stopPropagation();
+    if (anchor === el && !(window.__PC_MODE && e.pointerType === 'mouse')) hide();
+    else show(el);
+  },true);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' || e.key === 'Tab') hide();
+    const el = badge(e);
+    if (el && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault(); e.stopPropagation();
+      if (!e.repeat) anchor === el ? hide() : show(el);
+    }
+  },true);
+  window.addEventListener('scroll', e => {
+    if (anchor && (e.target === document || e.target.contains?.(anchor))) hide();
+  },true);
+  window.addEventListener('resize',hide);
+  window.addEventListener('blur',hide);
+})();
 function openShelfProduct(cat, id) {
   const instant = !!window.__PC_MODE && (cat === '🆕 NEW' || cat === '🔥 Акции');
   setCategory(cat);
@@ -9131,7 +9204,7 @@ function renderShelves(passes) {
         ? `<img loading="lazy" decoding="async" src="${p.photo}" data-fallbacks="${p.photoList.slice(1).map(encodeURIComponent).join(',')}" onerror="handleImgError(this)" alt="">`
         : thumbPh();
       return `<button class="shelf-card" onclick="openShelfProduct('${cat}', ${p.id})">
-        <span class="shelf-thumb">${thumb}${shelfFlags(p)}${p.hasOrderDiscount ? `<span class="badge-orderdiscount shelf-od">🎁 −${p.orderDiscountPercent}% на остальные товары</span>` : ''}</span>
+        <span class="shelf-thumb">${thumb}${shelfFlags(p)}${p.hasOrderDiscount ? `<span class="badge-orderdiscount shelf-od" role="button" tabindex="0" aria-expanded="false" aria-label="Условия скидки ${p.orderDiscountPercent}%" data-discount="${p.orderDiscountPercent}">🎁 −${p.orderDiscountPercent}% на заказ*</span>` : ''}</span>
         <span class="shelf-name">${esc(p.name)}</span>
         <span class="shelf-price">${oldPrice}${priceMain}</span>
       </button>`;
@@ -36551,6 +36624,7 @@ function renderBannerCarousel() {
   }
   function dwell() {
     const slide = banners[current];
+    if (!slide) return 4000;
     const now = nyNowMs();
     const hasCountdown = (slide.holiday && activeHoliday?.midnight > now) ||
       (slide.ny && nyState(now)?.mode === 'timer');
