@@ -2712,6 +2712,27 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
   }
   .drawer-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600; flex: 1; }
   #cartPositionCount { display: block; font: 600 .75rem/1.2 var(--font-main); color: var(--wine); white-space: nowrap; }
+  #cartDrawer .drawer-header h2 {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px;
+    line-height: 1.15; margin: 0;
+  }
+  body.manager-mode .cart-client-title { display: none; }
+  body.manager-mode #cartPositionCount {
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  body.manager-mode:not(.pc-mode) #cartDrawer .drawer-header h2 {
+    font-size: clamp(1.05rem, 5vw, 1.3rem); column-gap: 7px;
+  }
+  body:not(.manager-mode) #cartPositionCount {
+    background: rgba(114, 38, 57, .08); border-radius: 999px; padding: 4px 9px;
+  }
+  body:not(.manager-mode):not(.pc-mode) #cartDrawer .drawer-header h2 {
+    font-size: clamp(1.05rem, 5vw, 1.3rem); column-gap: 6px;
+  }
+  body:not(.manager-mode):not(.pc-mode) #cartPositionCount {
+    font-size: .6875rem; padding: 3px 6px;
+  }
   .drawer-header-total { font-size: 1rem; font-weight: 600; color: var(--wine); white-space: nowrap; }
   .drawer-close {
     background: var(--light-border);
@@ -6306,7 +6327,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
   <div class="drawer-handle"></div>
   <div class="drawer-header">
     <button class="drawer-close" onclick="toggleCart()" aria-label="Закрыть">✕</button>
-    <h2>Ваш заказ <span id="cartPositionCount" aria-live="polite">0 позиций</span></h2>
+    <h2><span class="cart-client-title">Ваш заказ</span> <span id="cartPositionCount" aria-live="polite">0 позиций</span></h2>
     <span class="drawer-header-total" id="totalSumTop">0 ₽</span>
   </div>
   <!-- 24.10: шкала готовности заказа (клиент) — см. updateCartReadiness() -->
@@ -7055,7 +7076,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-28-v135');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-28-v138');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
