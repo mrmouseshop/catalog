@@ -1168,8 +1168,7 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
   .cc3 .cc-thumb, .cc3 .cc-thumb img { width: 84px; height: 84px; }
   /* 07.10: флажки приподняты — «сидят» на верхней кромке фото и меньше закрывают снимок */
   /* 11.10: скидка на весь заказ — плашка по центру нижней кромки фото (как флажки сверху) */
-  .cc3 .cc-od { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); white-space: nowrap;
-    font-size: 0.5rem; line-height: 1.25; padding: 2px 5px; letter-spacing: 0; box-shadow: 0 1px 3px rgba(28,23,18,0.25); pointer-events: none; z-index: 1; }
+  .cc3 .cc-od { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); white-space: normal; width: max-content; max-width: 100%; text-align: center; text-wrap: balance; font-size: 0.5rem; line-height: 1.25; padding: 2px 5px; letter-spacing: 0; box-shadow: 0 1px 3px rgba(28,23,18,0.25); pointer-events: none; z-index: 1; }
   .cc3 .cc-flags { position: absolute; top: -6px; left: 4px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; pointer-events: none; }
   .cc3 .cc-flag { font-size: 0.56rem; line-height: 1.25; padding: 2px 6px; box-shadow: 0 1px 3px rgba(28,23,18,0.25); }
   /* 11.10: название без многоточия — показываем целиком (длинные пропорционально
@@ -2712,6 +2711,7 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
     gap: 10px;
   }
   .drawer-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 600; flex: 1; }
+  #cartPositionCount { display: block; font: 600 .75rem/1.2 var(--font-main); color: var(--wine); white-space: nowrap; }
   .drawer-header-total { font-size: 1rem; font-weight: 600; color: var(--wine); white-space: nowrap; }
   .drawer-close {
     background: var(--light-border);
@@ -6306,7 +6306,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
   <div class="drawer-handle"></div>
   <div class="drawer-header">
     <button class="drawer-close" onclick="toggleCart()" aria-label="Закрыть">✕</button>
-    <h2>Ваш заказ</h2>
+    <h2>Ваш заказ <span id="cartPositionCount" aria-live="polite">0 позиций</span></h2>
     <span class="drawer-header-total" id="totalSumTop">0 ₽</span>
   </div>
   <!-- 24.10: шкала готовности заказа (клиент) — см. updateCartReadiness() -->
@@ -6393,7 +6393,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
           </span>
         </label>
         <div class="field-note" id="nightExpressNote" style="display:none;">
-          Сейчас мы закрыты. Откроемся в <strong>10:00</strong>, начнём с вашего заказа и отправим его после предоплаты. Доставка ≈&nbsp;<strong>899&nbsp;₽</strong>. Цену уточним после оформления.
+          Сейчас мы закрыты. Откроемся в <strong>10:00</strong>, начнём с вашего заказа и отправим его после предоплаты. В пределах МКАД доставка стоит около <strong>899&nbsp;₽</strong>. Цену уточним после оформления.
         </div>
         <label class="same-as-before-highlight" for="cashCheck">
           <span class="sab-icon"><svg viewBox="1.778 1.778 124.444 124.444" aria-hidden="true"><g><polygon points="22,31.6 22,35.3 115.9,35.3 115.9,82.7 119.5,82.7 119.5,31.6 "/> <polygon points="15.3,42 109.2,42 109.2,89.4 112.8,89.4 112.8,38.4 15.3,38.4 "/> <path d="M23.9,45.4H8.5v15.4V81v15.4h15.4h66.7H106V81V60.8V45.4H90.6H23.9z M102,60.2v21.2c-5.3,1.4-9.4,5.6-10.9,11H23.3 c-1.4-5.4-5.6-9.5-10.9-11V60.2c5.3-1.4,9.4-5.6,10.9-11h67.8C92.4,54.6,96.6,58.8,102,60.2z"/> <circle cx="57.2" cy="70.9" r="18"/></g></svg></span>
@@ -6521,6 +6521,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
     <div class="sum2" id="cartSummary">
     <div class="sum2-row" id="cartSubtotalRow"><span id="cartSubtotalLabel">Товары</span><b id="cartSubtotalVal">0 ₽</b></div>
     <div class="discount-row" id="discountRow" style="display:none;"></div>
+    <div class="field-note" id="autoDiscountRules" hidden style="margin:3px 0 10px;line-height:1.4;color:#70583b"></div>
     <div class="discount-row" id="deliveryCostRow" style="display:none;"></div>
     <div class="field-note" id="deliveryCostDetailNote" style="margin-bottom:10px;"></div>
     <div class="discount-row" id="cdekSurchargeRow" style="display:none;"></div>
@@ -7054,7 +7055,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-22-v130');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-28-v135');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -9055,7 +9056,7 @@ function shelfFlags(p) {
 const SECTION_ICON = [
   [/акци/i, 'g-tag'], [/^🆕|new|новинк/i, 'g-new'], [/сыр/i, 'g-cheese'], [/хамон|нарезк/i, 'g-jamon'],
   [/фуэт|колбас/i, 'g-sausage'], [/фуа/i, 'g-terrine'], [/морепродукт/i, 'g-seafood'], [/бакале/i, 'g-jar'], [/подар|бокс/i, 'g-box'],
-  [/скидка на весь заказ/i, 'g-giftpct'], [/истекает/i, 'g-hourglass'],
+  [/скидка на (?:весь заказ|остальные товары)/i, 'g-giftpct'], [/истекает/i, 'g-hourglass'],
 ];
 function sectionIconSvg(name) {
   const hit = SECTION_ICON.find(([re]) => re.test(name || ''));
@@ -9109,7 +9110,7 @@ function renderShelves(passes) {
         ? `<img loading="lazy" decoding="async" src="${p.photo}" data-fallbacks="${p.photoList.slice(1).map(encodeURIComponent).join(',')}" onerror="handleImgError(this)" alt="">`
         : thumbPh();
       return `<button class="shelf-card" onclick="openShelfProduct('${cat}', ${p.id})">
-        <span class="shelf-thumb">${thumb}${shelfFlags(p)}${p.hasOrderDiscount ? `<span class="badge-orderdiscount shelf-od">🎁 −${p.orderDiscountPercent}% на заказ</span>` : ''}</span>
+        <span class="shelf-thumb">${thumb}${shelfFlags(p)}${p.hasOrderDiscount ? `<span class="badge-orderdiscount shelf-od">🎁 −${p.orderDiscountPercent}% на остальные товары</span>` : ''}</span>
         <span class="shelf-name">${esc(p.name)}</span>
         <span class="shelf-price">${oldPrice}${priceMain}</span>
       </button>`;
@@ -10229,7 +10230,7 @@ function renderProducts() {
     if (orderDiscountItems.length) {
       orderDiscountItems.sort((a, b) => b.orderDiscountPercent - a.orderDiscountPercent);
       found += orderDiscountItems.length;
-      html += sectionTitleHtml('Скидка на весь заказ', orderDiscountItems.length, 'section-title-orderdiscount');
+      html += sectionTitleHtml('Скидка на остальные товары', orderDiscountItems.length, 'section-title-orderdiscount');
       html += renderProductCards(orderDiscountItems);
     }
     for (const cat of cats) {
@@ -10564,7 +10565,7 @@ function renderClientCardD2(p, o) {
         <div class="cc-media">
           <div class="prod-thumb cc-thumb"${canInfo ? ` onclick="openProductInfo(${p.id})"` : ''}>${thumb}</div>
           ${flags ? `<div class="cc-flags">${flags}</div>` : ''}
-          ${p.hasOrderDiscount ? `<span class="badge-orderdiscount cc-od">🎁 −${p.orderDiscountPercent}% на заказ</span>` : ''}
+          ${p.hasOrderDiscount ? `<span class="badge-orderdiscount cc-od">🎁 −${p.orderDiscountPercent}% на остальные товары</span>` : ''}
         </div>
         <div class="cc-info">
           ${managerCopyBtn ? '<div class="cc-manager-heading">' : ''}
@@ -11078,7 +11079,7 @@ function renderProductCards(items) {
                 ${p.isExpiringSoon ? `<span class="badge-expiring">⏰ ${p.daysLeft} дн.</span>` : ''}
                 ${(p.inStock && p.isLowStock) ? '<span class="badge-lowstock">мало</span>' : ''}
                 ${p.isReserved ? '<span class="badge-reserved">бронь</span>' : ''}
-                ${p.hasOrderDiscount ? `<span class="badge-orderdiscount">🎁 −${p.orderDiscountPercent}% на заказ</span>` : ''}
+                ${p.hasOrderDiscount ? `<span class="badge-orderdiscount">🎁 −${p.orderDiscountPercent}% на остальные товары</span>` : ''}
               ` : ''}
                 ${p.bestBefore ? `<span class="prod-specs prod-specs-expiry"><svg class="st-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 4 4 5 4 9s-4 5-4 9M16 3c0 4-4 5-4 9s4 5 4 9"/></svg>Годен до ${esc(shortBestBefore(p.bestBefore))}</span>` : ''}
                 ${(p.isReserved && hasStockInfo(p)) ? `<span class="prod-specs prod-specs-stock"><svg class="st-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Своб: ${formatStockAmount(p, 'slash')}</span>` : ''}
@@ -11601,7 +11602,12 @@ async function setExactQty(id, rawValue, inputEl) {
 function replaceEditedPiece(item, idx, pieces) {
   if (isManagerMode() && pieces.length === 1) {
     if (pieces[0].weight === item.pieces[idx].weight) return;
+    // Уточнение веса того же куска сохраняет отметку «Собрано».
+    const wasPacked = item.packedContents && item.packedContents === packingContents(item);
     pieces[0].verifiedWeight = pieces[0].weight;
+    item.pieces[idx] = pieces[0];
+    if (wasPacked) item.packedContents = packingContents(item);
+    return;
   }
   item.pieces.splice(idx, 1, ...pieces);
 }
@@ -12188,6 +12194,11 @@ function updateCartCount() {
   syncSeafoodDelivery();
   if (typeof qoUpdateCartLine === 'function') qoUpdateCartLine();   // 01.11
   document.getElementById('cartCount').textContent = cart.length;
+  const positionCount = document.getElementById('cartPositionCount');
+  if (positionCount) {
+    const label = positionsWord(cart.length);
+    if (positionCount.textContent !== label) positionCount.textContent = label;
+  }
   document.querySelector('header .cart-btn')?.classList.toggle('cart-has-items', cart.length > 0);
   const sumEl = document.getElementById('cartHeaderSum');
   saveCartToStorage();
@@ -13110,7 +13121,8 @@ function computeCartTotals() {
   cart.forEach(item => {
     const linePrice = cartItemNetPrice(item);
     subtotal += linePrice;
-    // позиция с ручной скидкой менеджера — вне промокода/авто-скидки (как SALE)
+    // Скидка не уменьшает стоимость самих товаров, дающих активный процент.
+    if (isAutoDiscount && !item.preorder && item.product.orderDiscountPercent === percent) return;
     if (!item.product.isSale && !item.product.isTechnical && !cartItemDiscountAmount(item) && !(isManagerMode() && item.discount?.type === 'rate')) discountable += linePrice;
   });
 
@@ -13323,6 +13335,7 @@ function renderCartInner() {
     // на экране всё ещё показана, пока не добавишь что-то ещё).
     const discountRowEmpty = document.getElementById('discountRow');
     if (discountRowEmpty) discountRowEmpty.style.display = 'none';
+    document.getElementById('autoDiscountRules').hidden = true;
     if (isManagerMode()) setManagerCoupon(0);
     renderManagerCouponRow(0);
     // Та же логика — пустая корзина сбрасывает и выбор подарка (см.
@@ -13697,13 +13710,23 @@ function renderCartInner() {
   if (discount > 0) {
     discountRow.style.display = 'flex';
     discountRow.innerHTML = isAutoDiscount
-      ? `<span>🎁 Скидка за «${esc(autoDiscountLabel)}» (−${percent}%)</span><span>−${discount} ₽</span>`
+      ? `<span>🎁 Скидка ${percent}% на остальные товары</span><span>−${discount} ₽</span>`
       : `<span>Скидка по промокоду (−${percent}%)</span><span>−${discount} ₽</span>`;
   } else {
     discountRow.style.display = 'none';
   }
 
-  // Пока в корзине лежит товар с автоматической скидкой на весь заказ — поле
+  const autoRules = document.getElementById('autoDiscountRules');
+  autoRules.hidden = !isAutoDiscount;
+  const exclusions = isAutoDiscount && cart.filter(item => !item.preorder && item.product.orderDiscountPercent === percent).length > 1
+    ? 'товары, которые дают эту скидку' : 'сам товар «' + autoDiscountLabel + '»';
+  autoRules.textContent = isAutoDiscount
+    ? (discount ? '' : 'Скидка ' + percent + '% действует на остальные товары. ') +
+      'Скидка не распространяется на ' + exclusions + ', товары с пометкой SALE и технические позиции (упаковка, аккумулятор холода и т. п.).'
+    : '';
+  const promoRules = document.getElementById('promoRulesNote');
+  if (promoRules) promoRules.hidden = isAutoDiscount || !percent;
+  // Пока действует автоматическая скидка, поле
   // промокода блокируем (скидки не суммируются, см. computeCartTotals)
   const promoInputEl = document.getElementById('promoInput');
   const promoBlockNote = document.getElementById('promoBlockNote');
@@ -13715,7 +13738,7 @@ function renderCartInner() {
     if (promoBlockNote) {
       promoBlockNote.style.display = isAutoDiscount ? 'block' : 'none';
       promoBlockNote.textContent = isAutoDiscount
-        ? `Промокод недоступен: в заказе есть «${autoDiscountLabel}» — за него уже действует скидка ${percent}% на весь заказ.`
+        ? `Промокод нельзя совместить со скидкой ${percent}% на остальные товары.`
         : '';
     }
   }
@@ -14466,6 +14489,7 @@ function onDeliveryDateInput() {
 // (см. renderCart) в том же стиле, что и комиссия за отправку СДЭК.
 function computeDeliveryCost() {
   if (deliveryMethod !== 'courier') return { cost: 0, label: '', note: '' };
+  const estimate = 'Цена ориентировочная для доставки в пределах МКАД';
   const express = document.getElementById('expressCheck')?.checked;
   const nightExpress = document.getElementById('nightExpressCheck')?.checked;
   if (express) {
@@ -14473,7 +14497,7 @@ function computeDeliveryCost() {
     // та же правка, что раньше сделали для "Экспресс с утра" ниже) — раньше
     // здесь была фиксированная "Доплата 799₽" без оговорок, хотя сумма и
     // тогда была ориентировочной (см. "перерасчёт после оформления доставки").
-    return { cost: 899, label: 'Срочная доставка', note: 'Точную стоимость сможем сказать после оформления доставки — курьера отправим после предоплаты.' };
+    return { cost: 899, label: 'Срочная доставка', note: estimate + '. Курьера отправим после предоплаты.' };
   }
   if (nightExpress) {
     // Формулировка обновлена по просьбе пользователя (status-2026-09-18):
@@ -14481,12 +14505,12 @@ function computeDeliveryCost() {
     // сумма, что и у обычной срочной доставки днём — на деле у экспресса с
     // утра та же ориентировочная стоимость ~899₽ (обе теперь совпадают), и
     // точную сумму всё равно можно назвать только после оформления доставки.
-    return { cost: 899, label: 'Экспресс с утра', note: 'Соберём и отправим в приоритете, как только откроемся. Точную стоимость сможем сказать после оформления доставки — курьера отправим после предоплаты.' };
+    return { cost: 899, label: 'Экспресс с утра', note: estimate + '. С открытием соберём заказ в первую очередь и отправим после предоплаты.' };
   }
   if (deliveryDateType === 'today') {
-    return { cost: isDecemberMsk() ? 750 : 650, label: 'Доставка день в день', note: 'Произведём перерасчёт после оформления\u00a0доставки.' };
+    return { cost: isDecemberMsk() ? 750 : 650, label: 'Доставка день в день', note: estimate };
   }
-  return { cost: isDecemberMsk() ? 650 : 550, label: 'Доставка на выбранную дату', note: 'Произведём перерасчёт после оформления\u00a0доставки.' };
+  return { cost: isDecemberMsk() ? 650 : 550, label: 'Доставка на выбранную дату', note: estimate };
 }
 
 // Собирает текст заказа: состав + способ получения + контакты
@@ -14628,7 +14652,7 @@ function buildOrderText(channel) {
     // чтобы менеджер/клиент сразу видел в детализации, откуда взялась
     // скидка ниже в "Итого", а не только по итоговой строке "Промокод:".
     // Ставится в конце строки, после суммы — как и попросил пользователь.
-    const orderDiscountTag = p.hasOrderDiscount ? ` (−${p.orderDiscountPercent}% на заказ 🔥)` : '';
+    const orderDiscountTag = p.hasOrderDiscount && !item.preorder ? ` (−${p.orderDiscountPercent}% на остальные товары 🔥)` : '';
     // "1) " — по просьбе пользователя (раньше было "№1 ": строки вида
     // "1. ", "2. " и т.д. некоторые мессенджеры при вставке текста сами
     // превращают в СВОЙ нумерованный список, а при копировании обратно
@@ -14727,7 +14751,7 @@ function buildOrderText(channel) {
     // задвоение. Слово "Промокод" здесь оставлено по просьбе пользователя —
     // от повторного цикла защищает сама parseAndFillDelivery (см. ниже).
     lines.push(isAutoDiscount
-      ? `Промокод: (−${percent}%) за акционную позицию в заказе = −${discount}₽`
+      ? `Промокод: (−${percent}%) на остальные товары без пометки SALE, кроме технических позиций = −${discount}₽`
       : `Промокод: ${promoRaw} (−${percent}%) = −${discount}₽`);
   }
   if (managerCoupon) lines.push('Купон: ' + formatManagerCoupon(managerCoupon));
@@ -16353,7 +16377,10 @@ async function quickOrderAddWeight(id) {
   // подсказки в корзине (см. quickAddSuggested). Раньше пустое поле просто
   // блокировало добавление тостом "Введите вес в граммах" — по просьбе
   // пользователя это заменено на удобный дефолт, без лишнего шага.
-  const rawWeight = input?.value.trim() ? parseFloat(input.value) : managerDefaultWeight(p);
+  const entered = input?.value.trim();
+  const defaultWeight = Number(managerDefaultWeight(p));
+  const rawWeight = entered ? Number(entered) : defaultWeight;
+  const actualWeight = isManagerMode() && !!entered && rawWeight !== defaultWeight;
 
   const check = checkReservationLimit(p, true, rawWeight);
   if (check.blocked) {
@@ -16363,8 +16390,12 @@ async function quickOrderAddWeight(id) {
     return;
   }
 
-  const result = await resolveWeight(rawWeight, p);
+  const result = await resolveWeight(rawWeight, p, undefined, actualWeight);
   if (!result) return;
+  // Подтверждаем только новый кусок с фактическим весом из быстрого заказа.
+  if (actualWeight && result.pieces.length === 1 && result.pieces[0].weight === rawWeight) {
+    result.pieces[0].verifiedWeight = rawWeight;
+  }
   const existing = cart.find(c => c.product.id === id);
   if (existing) existing.pieces.push(...result.pieces);
   else cart.push({ product: p, pieces: [...result.pieces], expanded: false });
@@ -17807,7 +17838,7 @@ async function runVerifyOrder() {
   // позиции, сама по себе никогда не бывает самостоятельным товаром —
   // всегда безопасно приклеить её к предыдущей строке.
   // Скидка на заказ после цены не задаёт количество товара.
-  const rawLinesSplit = text.replace(/(₽)[ \t]*\(\s*[−–-]\s*\d+(?:[.,]\d+)?\s*%\s+на\s+заказ\s*(?:🔥\uFE0F?)?\s*\)/gi, '$1').split('\n').map(l => stripVerifyOrderHeading(l.trim())).filter(Boolean);
+  const rawLinesSplit = text.replace(/(₽)[ \t]*\(\s*[−–-]\s*\d+(?:[.,]\d+)?\s*%\s+на\s+(?:заказ|остальные\s+товары)\s*(?:🔥\uFE0F?)?\s*\)/gi, '$1').split('\n').map(l => stripVerifyOrderHeading(l.trim())).filter(Boolean);
   const rawLines = [];
   for (const line of rawLinesSplit) {
     if (rawLines.length && /^\(/.test(line) && !/^\d+\./.test(line)) {
@@ -18788,7 +18819,7 @@ function renderProductInfoBuy(p) {
       const pct = p.oldPrice > p.price && p.price > 0 ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
       chips.push('<span>' + (pct ? '−' + pct + '%' : 'SALE') + '</span>');
     }
-    if (p.hasOrderDiscount) chips.push('<span>🎁 −' + esc(String(p.orderDiscountPercent)) + '% на заказ</span>');
+    if (p.hasOrderDiscount) chips.push('<span>🎁 −' + esc(String(p.orderDiscountPercent)) + '% на остальные товары</span>');
     if (p.isExpiringSoon) chips.push('<span>⏳ ' + esc(String(p.daysLeft)) + ' дн.</span>');
     if (p.isLowStock) chips.push('<span>Мало</span>');
     if (p.isReserved) chips.push('<span>Бронь</span>');
