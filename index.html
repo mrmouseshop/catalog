@@ -3211,6 +3211,15 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  #deliverySection .cash-unavailable {
+    background:#f2efe9; border-color:#e4dfd6; box-shadow:none; cursor:not-allowed;
+  }
+  .cash-unavailable .sab-title {color:#706a61}
+  .cash-unavailable .sab-icon, .cash-unavailable .toggle-switch {filter:grayscale(1);opacity:.55}
+  .cash-unavailable .toggle-switch, .cash-unavailable input {cursor:not-allowed}
+  .cash-unavailable #cashExpressNote {
+    white-space:normal; color:#686158; margin-top:3px; font-size:max(.66rem,12px);
+  }
   /* Сам тумблер: нативный чекбокс спрятан (opacity:0, но остаётся кликабельным
      и доступным для скринридеров/клавиатуры — не display:none), а видимую
      "дорожку" с кружком рисует соседний span через :checked + селектор. */
@@ -3331,6 +3340,15 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
   .pickup-plan label { font-size: .76rem; }
   .pickup-plan input.field-input { display: block; min-width: 0; width: 100%; margin-top: 4px; height: 42px; padding: 6px; box-sizing: border-box; }
   .pickup-plan #pickupError { color: var(--wine); }
+  #deliverySection .closed-day-note:not([hidden]) {
+    display:flex; align-items:flex-start; gap:9px; margin:4px 0 12px;
+    padding:10px 12px; border-radius:12px; background:#f6edef;
+    color:var(--wine); font-size:max(.76rem,13px); font-weight:500; line-height:1.42;
+  }
+  #deliverySection .closed-day-note:not([hidden])::before {
+    content:""; flex:0 0 16px; height:16px; margin-top:1px;
+    background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236B2737' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='8.5'/%3E%3Cpath d='M10 9v5M10 6v.2'/%3E%3C/svg%3E");
+  }
   .pickup-info-box {
     background: #fff;
     border: 1.5px solid var(--light-border);
@@ -4562,26 +4580,6 @@ html:is(.h3-nov4,.h3-masl,.h3-cheese,.h3-oldny,.h3-bday) .holiday-slide.holiday-
   #holidaySchedule aside,.winter-note {background:#f5ebd9;color:#634829;border-radius:12px;padding:11px 14px;font:500 13px/1.45 Montserrat,Arial,sans-serif}
   #holidaySchedule button {width:100%;margin:16px 0 0;border-radius:13px;font:600 15px Montserrat,Arial,sans-serif;min-height:46px}
   .winter-note {margin:8px 0 12px}
-  button.date-field-wrap {text-align:left;color:var(--dark);font:inherit}
-  #pickupDateButton {display:block;margin:0;min-height:42px;padding-right:28px;font-size:.76rem}
-  #orderCalendar {margin:auto;width:min(94vw,390px);max-width:none;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:22px;padding:0;background:#fffcf7;color:#241b18;box-shadow:0 12px 48px #20130e40;font:500 14px Montserrat,Arial,sans-serif}
-  #orderCalendar::backdrop {background:#24181188;backdrop-filter:blur(3px)}
-  #orderCalendar button {border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;border-radius:12px;min-width:0;touch-action:manipulation}
-  #orderCalendar .cal-head {display:flex;align-items:center;justify-content:space-between;padding:15px 14px;background:linear-gradient(120deg,#56192a,#802f43);border-bottom:2px solid #c9a452;color:white;text-align:center}
-  #orderCalendar .cal-head button {width:40px;height:40px;background:#ffffff14;font:26px/1 Arial}
-  #orderCalendar .cal-head button:disabled {opacity:.3;cursor:default}
-  #orderCalendar h2 {font:600 25px/1.1 'Cormorant Garamond',Georgia,serif;margin:4px 0 0;color:inherit}
-  #calPurpose {color:#f9dfab;font-size:12px;letter-spacing:.5px}
-  .cal-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 14px;text-align:center}
-  .cal-grid span {line-height:28px;color:#796b60;font-size:12px;font-weight:600}
-  #orderCalendar .cal-grid button {height:42px;font-size:15px;font-weight:600}
-  #orderCalendar .cal-grid button:disabled {color:#999693;background:#f3f1ee;opacity:1;cursor:default}
-  #orderCalendar .cal-grid button.today {box-shadow:inset 0 0 0 1.5px #caa54b}
-  #orderCalendar .cal-grid button:enabled:hover {background:#f2e6df}
-  #orderCalendar .cal-grid button[aria-pressed=true]:enabled {background:#70263b;color:white}
-  #orderCalendar .cal-foot {display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e8dfd3;padding:6px 15px}
-  #orderCalendar .cal-foot button {color:#70263b;font-weight:600;padding:12px 8px}
-  #calNote {margin:0 14px 14px;font-size:13px}
   #winterNotice[hidden] {display:none!important}
   .om2 #managerHomeScreenHint { text-align: left; margin: -6px 0 14px; }
   .confirm-overlay.install-only-mode .om2-tiles { display: none; }
@@ -6386,16 +6384,6 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
   <span class="site-footer-note">Копирование материалов сайта без разрешения запрещено</span>
 </footer>
 
-<dialog id="orderCalendar" aria-labelledby="calPurpose calMonth">
-  <div class="cal-head">
-    <button type="button" id="calPrev" aria-label="Предыдущий месяц">‹</button>
-    <div><div id="calPurpose"></div><h2 id="calMonth" aria-live="polite"></h2></div>
-    <button type="button" id="calNext" aria-label="Следующий месяц">›</button>
-  </div>
-  <div class="cal-grid" id="calDays"></div>
-  <p id="calNote" class="winter-note" hidden></p>
-  <div class="cal-foot"><button type="button" id="calClear">Очистить</button><button type="button" onclick="this.closest('dialog').close()">Закрыть</button></div>
-</dialog>
 <dialog id="holidaySchedule" class="confirm-box offline-modal-box om2" aria-labelledby="scheduleTitle">
   <div class="winter-head"><img class="logo-img" src="logo-text.png" width="600" height="111" alt="Mr.Mouse" draggable="false"><h2 id="scheduleTitle">Новогодний график</h2></div>
   <section>
@@ -6493,16 +6481,17 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
           <button class="method-btn active" id="dateTypeBtn-today" onclick="setDeliveryDateType('today')">Сегодня</button>
           <button class="method-btn" id="dateTypeBtn-other" onclick="setDeliveryDateType('other')">Другой день</button>
         </div>
-        <input type="hidden" id="deliveryDateInput" oninput="onDeliveryDateInput()">
-        <button type="button" class="date-field-wrap" id="dateFieldWrap" style="display:none" aria-haspopup="dialog" onclick="openOrderCalendar(false)">
+        <div class="date-field-wrap" id="dateFieldWrap" style="display:none;">
+          <input class="field-input" type="date" id="deliveryDateInput" aria-label="Дата доставки" aria-describedby="deliveryDateError" oninput="onDeliveryDateInput()">
           <span class="date-placeholder" id="datePlaceholder">Выбрать дату</span>
-        </button>
+        </div>
 
         <div class="field-row">
           <div style="flex:1">
             <select class="field-select" id="timeSelect" onchange="renderCart()"></select>
           </div>
         </div>
+        <p class="closed-day-note" id="deliveryDateError" role="status" hidden></p>
         <div class="field-note" id="cashSlotNote" role="status" hidden>При оплате наличными выберите более поздний интервал. Сначала соберём заказ и рассчитаем точную сумму для курьера.</div>
         <div class="field-note" id="earlySlotNote" style="display:none">Ближайшая доставка — <strong>11:00–15:00</strong>. К 10:00 мы не успеем передать заказ курьеру.</div>
         <label class="same-as-before-highlight" id="expressRow" for="expressCheck">
@@ -6590,7 +6579,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
           <legend>Дата и примерное время самовывоза</legend>
           <p>Подскажите, когда планируете приехать, чтобы мы успели собрать ваш заказ.</p>
           <div class="pickup-inputs">
-            <label>Дата<input type="hidden" id="pickupDate"><button type="button" class="date-field-wrap" id="pickupDateButton" aria-haspopup="dialog" aria-describedby="pickupError" onclick="openOrderCalendar(true)">Выбрать дату</button></label>
+            <label>Дата<input class="field-input" type="date" id="pickupDate" aria-describedby="pickupError"></label>
             <label>Время (МСК)<input class="field-input" type="time" id="pickupTime" min="10:00" max="21:00" aria-describedby="pickupError"></label>
           </div>
           <p id="pickupError" role="status" hidden></p>
@@ -7204,7 +7193,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-29-v145');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-29-v146');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -8582,7 +8571,7 @@ async function loadCatalog() {
     catalogFullyLoaded = true;
     renderProducts();
     writeCatalogCache(allRawRecords);
-    maybeShowOfflinePrompt();
+    showCatalogWelcome();
   } catch (err) {
     if (forceRefresh) throw err;
     const cached = readCatalogCache();
@@ -8599,7 +8588,7 @@ async function loadCatalog() {
     lastStockRefreshOk = false;
     showCatalogSnapshotStatus('Не удалось обновить каталог. Показаны сохранённые данные.');
     renderProducts();
-    maybeShowOfflinePrompt();
+    showCatalogWelcome();
   } finally {
     clearTimeout(slowLoadTimer);
   }
@@ -8805,15 +8794,18 @@ function showHolidaySchedule() {
     try { localStorage.setItem(key, '1'); } catch {}
   }, { once: true });
   dialog.showModal();
+  dialog.scrollTop = 0;
   scheduleShown = true;
   return true;
 }
 
+function showCatalogWelcome() {
+  if (window.__PC_MODE) return;
+  if (scheduleShown) showOfflineMiniBar();
+  else maybeShowOfflinePrompt();
+}
+
 function maybeShowOfflinePrompt() {
-  if (showHolidaySchedule()) {
-    showOfflineMiniBar();
-    return;
-  }
   try {
     const last = localStorage.getItem(OFFLINE_PROMPT_KEY);
     if (last && Date.now() - parseInt(last, 10) < OFFLINE_PROMPT_TTL_MS) {
@@ -14443,76 +14435,6 @@ function winterPickup() {
   return !isManagerMode() && deliveryMethod === 'pickup' &&
     (document.getElementById('pickupDate').value || localISODate(mskNow())) === WINTER_PICKUP;
 }
-function orderDayDisabled(day, pickup, now) {
-  const today = localISODate(now);
-  if (day < today || (pickup ? pickupClosed(day) : winterClosed(day))) return true;
-  if (day !== today) return false;
-  if (pickup && !isManagerMode() && day === WINTER_PICKUP) return now.getHours() >= 16;
-  if (pickup) return now.getHours() >= 21;
-  return !isManagerMode() && day === '2026-12-29' && now.getHours() >= 21;
-}
-
-function openOrderCalendar(pickup) {
-  const byId = id => document.getElementById(id);
-  const dialog = byId('orderCalendar');
-  const field = byId(pickup ? 'pickupDate' : 'deliveryDateInput');
-  const today = localISODate(mskNow());
-  const month = new Date((field.value >= today ? field.value : today).slice(0,7) + '-01T12:00');
-  const grid = byId('calDays');
-  byId('calPurpose').textContent = pickup ? 'Дата самовывоза' : 'Дата доставки';
-  function choose(day) {
-    if (day && orderDayDisabled(day, pickup, mskNow())) { draw(); return; }
-    dialog.close();
-    field.value = day;
-    if (pickup && !day) byId('pickupTime').value = '';
-    field.dispatchEvent(new Event('input', { bubbles:true }));
-  }
-  function draw() {
-    const now = mskNow();
-    const key = localISODate(month).slice(0,7);
-    const title = month.toLocaleDateString('ru-RU',{month:'long'});
-    byId('calMonth').textContent = title[0].toUpperCase()+title.slice(1)+' '+month.getFullYear();
-    byId('calPrev').disabled = key <= localISODate(now).slice(0,7);
-    const note = byId('calNote');
-    note.hidden = isManagerMode() || (key !== '2026-12' && key !== '2027-01');
-    note.textContent = pickup
-      ? (key === '2026-12' ? '30 декабря — до 16:00 по предоплате. ' : '') + 'С 31 декабря по 4 января самовывоза нет.'
-      : 'С 30 декабря по 4 января доставка недоступна.';
-    grid.replaceChildren();
-    for (const name of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']) {
-      const label = document.createElement('span');
-      label.textContent = name;
-      grid.append(label);
-    }
-    const date = new Date(month);
-    while (date.getMonth() === month.getMonth()) {
-      const day = localISODate(date);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = date.getDate();
-      if (date.getDate() === 1) button.style.gridColumnStart = (date.getDay()+6)%7+1;
-      button.disabled = orderDayDisabled(day,pickup,now);
-      button.setAttribute('aria-label',date.toLocaleDateString('ru-RU',{dateStyle:'full'}));
-      button.setAttribute('aria-pressed',String(day === field.value));
-      if (day === localISODate(now)) { button.className = 'today'; button.setAttribute('aria-current','date'); }
-      button.onclick = () => choose(day);
-      grid.append(button);
-      date.setDate(date.getDate()+1);
-    }
-  }
-  byId('calPrev').onclick = () => { month.setMonth(month.getMonth()-1); draw(); };
-  byId('calNext').onclick = () => { month.setMonth(month.getMonth()+1); draw(); };
-  byId('calClear').onclick = () => choose('');
-  dialog.onclick = e => {
-    const r = dialog.getBoundingClientRect();
-    if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
-  };
-  draw();
-  dialog.showModal();
-  (grid.querySelector('[aria-pressed=true]:enabled') || grid.querySelector('button:enabled') || byId('calNext')).focus({preventScroll:true});
-  dialog.scrollTop = 0;
-}
-
 function syncWinterCalendar() {
   if (isManagerMode()) return;
   const today = localISODate(mskNow());
@@ -14533,12 +14455,14 @@ function syncWinterCalendar() {
     setDeliveryDateType('other');
     return;
   }
-  if (courier && (winterClosed(input.value) || (lastEvening && input.value === today))) {
-    input.value = '';
-    document.getElementById('datePlaceholder').textContent = 'Выбрать дату';
-    document.getElementById('timeSelect').value = '';
-    showToast('Доставка недоступна с 30 декабря по 4 января включительно.');
-  }
+  input.min = noCourierToday ? WINTER_RESUME : today;
+  const blocked = courier && deliveryDateType === 'other' && winterCourierBlocked();
+  const error = document.getElementById('deliveryDateError');
+  error.textContent = blocked ? 'С 30 декабря по 4 января включительно доставка недоступна.' : '';
+  error.hidden = !blocked;
+  input.setCustomValidity(error.textContent);
+  document.getElementById('timeSelect').disabled = !courier || blocked ||
+    document.getElementById('expressCheck').checked || document.getElementById('nightExpressCheck').checked;
 }
 function pickupPlanError() {
   const date = document.getElementById('pickupDate');
@@ -14560,13 +14484,19 @@ function pickupPlanError() {
 
 function updatePickupPlan() {
   const date = document.getElementById('pickupDate');
-  document.getElementById('pickupDateButton').textContent = date.value ? date.value.split('-').reverse().join('.') : 'Выбрать дату';
-  document.getElementById('pickupTime').max = winterPickup() ? '16:00' : '21:00';
+  const now = mskNow(), today = localISODate(now);
+  const cutoff = !isManagerMode() && today === WINTER_PICKUP && now.getHours() >= 16;
+  date.min = cutoff || pickupClosed(today) ? WINTER_RESUME : today;
+  const time = document.getElementById('pickupTime');
+  time.max = winterPickup() ? '16:00' : '21:00';
+  time.disabled = pickupClosed(date.value) || (cutoff && date.value === today);
+  date.setCustomValidity(time.disabled ? 'Самовывоз в этот день недоступен.' : '');
   document.getElementById('pickupHours').textContent = winterPickup()
     ? '30 декабря · 10:00–16:00 мск. Только по предоплате. Можно прислать своего курьера.'
     : 'Часы выдачи · 10:00–21:00';
   syncCashDateRestriction();
   const error = document.getElementById('pickupError');
+  error.classList.toggle('closed-day-note', pickupClosed() || pickupClosed(date.value));
   error.textContent = pickupPlanError();
   error.hidden = !error.textContent;
   updateCartReadiness();
@@ -14652,7 +14582,7 @@ function refreshTimeSlots() {
   // (сам <select> задизейблен) — предупреждение про недоступный слот
   // 10:00–14:00 в этом случае бессмысленно, прячем его совсем.
   const expressActiveForNote = !!(expressCheck?.checked || nightExpressCheckForNote?.checked);
-  const showEarlyNote = blockEarlySlot && !expressActiveForNote;
+  const showEarlyNote = blockEarlySlot && !expressActiveForNote && !winterCourierBlocked();
   if (earlySlotNote) {
     earlySlotNote.style.display = showEarlyNote ? 'block' : 'none';
   }
@@ -14910,10 +14840,16 @@ function syncCashDateRestriction() {
   const cash = document.getElementById('cashCheck');
   if (!cash) return;
   const allowed = cashDeliveryDateAllowed();
-  if (winterPickup()) cash.checked = false;
+  const unavailable = deliveryMethod === 'courier' && winterCourierBlocked();
+  cash.closest('label').classList.toggle('cash-unavailable', unavailable);
+  const caption = document.getElementById('cashExpressNote');
+  caption.textContent = unavailable ? 'В этот день нет доставки' : 'При обычной доставке';
+  caption.style.display = unavailable || deliveryDateType === 'today' ? '' : 'none';
+  if (winterPickup() || unavailable) cash.checked = false;
+  if (unavailable) document.getElementById('cashExpressWarning').style.display = 'none';
   const note = document.getElementById('cashDateWarning');
-  if (note) note.style.display = allowed ? 'none' : 'block';
-  cash.disabled = winterPickup() || !allowed || deliveryMethod === 'cdek' ||
+  if (note) note.style.display = allowed || unavailable ? 'none' : 'block';
+  cash.disabled = unavailable || winterPickup() || !allowed || deliveryMethod === 'cdek' ||
     !!document.getElementById('expressCheck')?.checked ||
     !!document.getElementById('nightExpressCheck')?.checked;
   if (!allowed && cash.checked) {
@@ -16188,7 +16124,6 @@ function showInfoNotice(msg, okLabel = 'Понятно') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   const top = () => { for (let i = stack.length - 1; i >= 0; i--) if (stack[i].classList.contains('open')) return stack[i]; return null; };
   document.addEventListener('keydown', e => {
-    if (document.getElementById('orderCalendar').open) return;
     if (e.key === 'Escape' && !e.defaultPrevented) {
       const t = top();
       if (t && t.id === 'cartDrawer') { if (typeof toggleCart === 'function') toggleCart(); e.preventDefault(); return; }
@@ -37374,6 +37309,7 @@ function retryLoadCatalog() {
 }
 
 startCatalogLoad();
+showHolidaySchedule();
 
 // Service Worker делает сайт по-настоящему надёжным офлайн для тех, кто
 // добавил его на "Экран Домой". Регистрируем только для живого сайта —
