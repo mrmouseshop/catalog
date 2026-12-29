@@ -2730,8 +2730,31 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
   }
   body.manager-mode .cart-client-title { display: none; }
   body.manager-mode #cartPositionCount {
-    font: inherit;
+    font: 700 1rem/1.2 var(--font-main);
+    color: #fff; background: var(--wine); padding: 8px 13px; border-radius: 10px;
     font-variant-numeric: tabular-nums;
+  }
+  body.manager-mode #cartDrawer .drawer-header { flex-wrap:wrap; gap:8px; padding-block:10px; }
+  body.manager-mode #cartDrawer .drawer-header h2 { flex:0 0 auto; }
+  .manager-summary { display:none; }
+  body.manager-mode .manager-summary:not([hidden]) {
+    display:flex; flex:1 1 400px; gap:6px; flex-wrap:wrap; align-items:center;
+    font:600 13px/1.3 var(--font-main); font-variant-numeric:tabular-nums;
+  }
+  .manager-summary span { padding:7px 10px; border-radius:9px; background:#ebe5db; color:#51493f; }
+  .manager-summary .summary-many { background:#f9df99; color:#583409; }
+  .manager-summary .summary-packed { background:#dfeddf; color:#195a39; }
+  .manager-summary .summary-method { background:#e2e8f4; color:#253e66; }
+  body.manager-mode #totalSumTop { margin-left:auto; }
+  @media(max-width:899px) {
+    body.manager-mode #cartDrawer .drawer-header h2 { flex:1; }
+    body.manager-mode #cartDrawer .manager-summary { order:5; flex-basis:100%; gap:4px; font-size:12px; }
+    .manager-summary span { padding:5px 7px; }
+    body.manager-mode #cartPositionCount { font-size:15px; padding:7px 10px; }
+  }
+  @media(max-width:380px) {
+    body.manager-mode #cartDrawer .drawer-header { gap:4px; padding-inline:8px; }
+    body.manager-mode #cartPositionCount { font-size:13px; padding:6px; }
   }
   body.manager-mode:not(.pc-mode) #cartDrawer .drawer-header h2 {
     font-size: clamp(1.05rem, 5vw, 1.3rem); column-gap: 7px;
@@ -4524,6 +4547,42 @@ html:is(.h3-nov4,.h3-masl,.h3-cheese,.h3-oldny,.h3-bday) .holiday-slide.holiday-
   .om2-tile-t b { font-size: .74rem; font-weight: 700; color: var(--dark); }
   .om2-tile-t small { font-size: .62rem; color: var(--text-2, #6E665D); margin: 0; display: block; }
   .om2 .om2-ok { width: 100%; margin: 0; }
+  #holidaySchedule { margin:auto; padding:0; width:min(92vw,404px); max-width:none; max-height:90vh; max-height:90dvh; overflow:auto; overscroll-behavior:contain; border:0; border-radius:24px; color:#30231f; background:#fffaf3; font: 400 14px/1.48 Montserrat,Arial,sans-serif; }
+  #holidaySchedule::backdrop {background:rgba(27,17,14,.62);backdrop-filter:blur(4px)}
+  #holidaySchedule .winter-head {position:relative;overflow:hidden;padding:24px 12px 26px;background:radial-gradient(ellipse at top,#89394a,#541829);color:#fff8e9;border-bottom:2px solid #d5af60}
+  #holidaySchedule .winter-head:before,#holidaySchedule .winter-head:after {content:"✧";position:absolute;color:#e3c386;font:30px Georgia;top:9px;left:20px;transform:rotate(-12deg)}
+  #holidaySchedule .winter-head:after {left:auto;right:20px;transform:rotate(12deg)}
+  #holidaySchedule .logo-img {margin:0 auto 13px}
+  #holidaySchedule h2 {margin:9px auto 0;font:600 clamp(26px,7vw,32px)/1.06 "Cormorant Garamond",Georgia,serif;color:inherit}
+  #holidaySchedule section {padding:0 6% 20px;text-align:left}
+  #holidaySchedule article {padding:18px 0}
+  #holidaySchedule article+article {border-top:1px solid #e6d7bf}
+  #holidaySchedule h3 {margin:0 0 6px;font:700 16px/1.35 Montserrat,Arial,sans-serif;color:#70263b}
+  #holidaySchedule p {font:inherit;margin:0;color:inherit;text-wrap:pretty}
+  #holidaySchedule aside,.winter-note {background:#f5ebd9;color:#634829;border-radius:12px;padding:11px 14px;font:500 13px/1.45 Montserrat,Arial,sans-serif}
+  #holidaySchedule button {width:100%;margin:16px 0 0;border-radius:13px;font:600 15px Montserrat,Arial,sans-serif;min-height:46px}
+  .winter-note {margin:8px 0 12px}
+  button.date-field-wrap {text-align:left;color:var(--dark);font:inherit}
+  #pickupDateButton {display:block;margin:0;min-height:42px;padding-right:28px;font-size:.76rem}
+  #orderCalendar {margin:auto;width:min(94vw,390px);max-width:none;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:22px;padding:0;background:#fffcf7;color:#241b18;box-shadow:0 12px 48px #20130e40;font:500 14px Montserrat,Arial,sans-serif}
+  #orderCalendar::backdrop {background:#24181188;backdrop-filter:blur(3px)}
+  #orderCalendar button {border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;border-radius:12px;min-width:0;touch-action:manipulation}
+  #orderCalendar .cal-head {display:flex;align-items:center;justify-content:space-between;padding:15px 14px;background:linear-gradient(120deg,#56192a,#802f43);border-bottom:2px solid #c9a452;color:white;text-align:center}
+  #orderCalendar .cal-head button {width:40px;height:40px;background:#ffffff14;font:26px/1 Arial}
+  #orderCalendar .cal-head button:disabled {opacity:.3;cursor:default}
+  #orderCalendar h2 {font:600 25px/1.1 'Cormorant Garamond',Georgia,serif;margin:4px 0 0;color:inherit}
+  #calPurpose {color:#f9dfab;font-size:12px;letter-spacing:.5px}
+  .cal-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 14px;text-align:center}
+  .cal-grid span {line-height:28px;color:#796b60;font-size:12px;font-weight:600}
+  #orderCalendar .cal-grid button {height:42px;font-size:15px;font-weight:600}
+  #orderCalendar .cal-grid button:disabled {color:#999693;background:#f3f1ee;opacity:1;cursor:default}
+  #orderCalendar .cal-grid button.today {box-shadow:inset 0 0 0 1.5px #caa54b}
+  #orderCalendar .cal-grid button:enabled:hover {background:#f2e6df}
+  #orderCalendar .cal-grid button[aria-pressed=true]:enabled {background:#70263b;color:white}
+  #orderCalendar .cal-foot {display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e8dfd3;padding:6px 15px}
+  #orderCalendar .cal-foot button {color:#70263b;font-weight:600;padding:12px 8px}
+  #calNote {margin:0 14px 14px;font-size:13px}
+  #winterNotice[hidden] {display:none!important}
   .om2 #managerHomeScreenHint { text-align: left; margin: -6px 0 14px; }
   .confirm-overlay.install-only-mode .om2-tiles { display: none; }
   .confirm-overlay.install-only-mode .om2 .om2-ok { margin-top: 2px; }
@@ -5550,6 +5609,29 @@ html:is(.h3-feb23, .h3-may9, .h3-nov4) { --festival-radius: 3px; }
 .cart-count-badge{display:inline-block;vertical-align:middle;border-radius:20px;padding:2px 7px;background:#f4d994;color:#483419;font:700 12px/1.5 sans-serif;white-space:nowrap}
 .cart-price-editor{margin:4px 0 10px;padding:10px 12px;border:1px solid #d5c6b5;border-radius:12px;background:#fbf6ef;color:var(--dark);text-align:left}
 .cart-price-editor .item-disc-types{flex-wrap:wrap}
+.price-fields{display:grid;grid-template-columns:1fr 1.15fr;gap:12px;font-size:12px}
+.price-fields label{min-width:0;display:grid;gap:4px}
+.price-fields input{min-width:0;box-sizing:border-box}
+.price-off,.price-order{display:flex;align-items:center;gap:5px}
+.price-off select{border:1px solid var(--light-border);border-radius:8px;background:white;color:var(--wine);font:600 16px var(--font-main);height:100%}
+.price-order{font-size:13px;font-weight:500;cursor:pointer;margin:10px 0;gap:8px}
+.price-order input{accent-color:var(--wine);width:18px;height:18px;margin:0}
+.cart-price-editor{max-width:560px;box-sizing:border-box}
+.cart-price-editor .item-disc-preview{font-size:13px}
+#cartBody .replace-item{display:flex;align-items:center;justify-content:center;gap:4px;color:var(--wine);background:#fffaf4}
+.replace-item::before{content:'⇄';font-size:15px;line-height:1}
+#managerAbsent{margin:12px 0;padding:12px;border:1px solid #e8ceb8;border-radius:12px;background:#fff6e9;color:#70263b;font:600 13px/1.35 var(--font-main)}
+#managerAbsent .absent-row{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #eadccc;color:var(--dark);font-weight:500}
+#managerAbsent .absent-row span{flex:1;overflow-wrap:anywhere}
+#managerAbsent button,#cartBody .mark-absent{color:var(--wine);font-family:var(--font-main);cursor:pointer}
+#managerAbsent button{background:white;border:1px solid #e0caba;border-radius:8px;padding:7px;font-size:12px}
+#managerAbsent .absent-copy{background:var(--wine);color:white;margin-top:10px}
+#quickOrderModal.replacing .qo-foot{display:none}
+#quickOrderModal .replace-choice{width:100%;margin:0;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--light-border);font:inherit;cursor:pointer}
+#quickOrderModal .replace-choice:hover{background:#f7efdf}
+.replace-amount{font-size:12px;font-weight:600;color:var(--wine);white-space:nowrap}
+#replacementNote{font-size:12px;line-height:1.35;color:var(--wine);padding:6px 0;overflow-wrap:anywhere}
+
 .cart-price-editor button{font-family:inherit;cursor:pointer}
 .cart-price-editor .item-disc-type,.price-actions button{font-size:12px;padding:7px 10px}
 .price-entry,.price-actions{display:flex;align-items:center;gap:8px;font-size:13px}
@@ -6304,6 +6386,27 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
   <span class="site-footer-note">Копирование материалов сайта без разрешения запрещено</span>
 </footer>
 
+<dialog id="orderCalendar" aria-labelledby="calPurpose calMonth">
+  <div class="cal-head">
+    <button type="button" id="calPrev" aria-label="Предыдущий месяц">‹</button>
+    <div><div id="calPurpose"></div><h2 id="calMonth" aria-live="polite"></h2></div>
+    <button type="button" id="calNext" aria-label="Следующий месяц">›</button>
+  </div>
+  <div class="cal-grid" id="calDays"></div>
+  <p id="calNote" class="winter-note" hidden></p>
+  <div class="cal-foot"><button type="button" id="calClear">Очистить</button><button type="button" onclick="this.closest('dialog').close()">Закрыть</button></div>
+</dialog>
+<dialog id="holidaySchedule" class="confirm-box offline-modal-box om2" aria-labelledby="scheduleTitle">
+  <div class="winter-head"><img class="logo-img" src="logo-text.png" width="600" height="111" alt="Mr.Mouse" draggable="false"><h2 id="scheduleTitle">Новогодний график</h2></div>
+  <section>
+    <article><h3>30 декабря · 10:00–16:00 мск</h3>
+      <p>Выдаём только предоплаченные заказы. Заберите заказ сами или пришлите своего курьера. В корзине выберите «Самовывоз».</p></article>
+    <article><h3>31 декабря — 4 января включительно</h3>
+      <p>Мы не работаем. Самовывоз, доставка курьером и отправка СДЭК возобновятся 5&nbsp;января.</p></article>
+    <aside>Перед поездкой или вызовом своего курьера дождитесь сообщения о готовности заказа.</aside>
+    <form method="dialog"><button class="confirm-btn confirm-yes" autofocus>Понятно, спасибо</button></form>
+  </section>
+</dialog>
 <div class="confirm-overlay" id="offlineDownloadModal" onclick="if (event.target === this) dismissOfflinePrompt();">
   <div class="confirm-box offline-modal-box om2" role="dialog" aria-modal="true" aria-label="Сохраните магазин на телефон">
     <!-- 25.10: окно переработано — иконка-приложение, шаги с картинками под устройство (iPhone / Android / встроенный браузер), PDF и «Как заказать» — плитками -->
@@ -6340,6 +6443,11 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
   <div class="drawer-header">
     <button class="drawer-close" onclick="toggleCart()" aria-label="Закрыть">✕</button>
     <h2><span class="cart-client-title">Ваш заказ</span> <span id="cartPositionCount" aria-live="polite">0 позиций</span></h2>
+    <div class="manager-summary" id="managerSummary" hidden>
+      <span id="summaryMany" title="Количество позиций с двумя и более штуками или кусками"></span>
+      <span id="summaryPacked" class="summary-packed"></span>
+      <span id="summaryMethod"></span>
+    </div>
     <span class="drawer-header-total" id="totalSumTop">0 ₽</span>
   </div>
   <!-- 24.10: шкала готовности заказа (клиент) — см. updateCartReadiness() -->
@@ -6360,6 +6468,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
     <!-- 02.11 (вариант A): разделы-карточки с номерами шагов -->
     <div class="sec2-h" id="secGoods"><i data-n="1"></i>Товары</div>
     <div id="cartBody"></div>
+    <section id="managerAbsent" aria-label="Нет в наличии" hidden></section>
 
     <div class="sec2-h" id="secDelivery"><i data-n="2"></i>Способ получения</div>
     <div class="delivery-section" id="deliverySection">
@@ -6368,6 +6477,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
         <button class="method-btn" id="methodBtn-pickup" onclick="setDeliveryMethod('pickup')">Самовывоз</button>
         <button class="method-btn" id="methodBtn-cdek" onclick="chooseCdekDelivery()">СДЭК</button>
       </div>
+      <div id="winterNotice" class="winter-note" role="status" hidden></div>
       <p class="field-note" id="seafoodCdekNote" role="status" hidden></p>
       <!-- 13.11: декабрьское уведомление об очереди — см. updateDecQueueNote() -->
       <div class="dec-queue-note" id="decQueueNote" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12L12.00 2.50M12.00 5.80L14.13 4.31M12.00 5.80L9.87 4.31M12 12L20.23 7.25M17.37 8.90L19.73 10.00M17.37 8.90L17.60 6.31M12 12L20.23 16.75M17.37 15.10L17.60 17.69M17.37 15.10L19.73 14.00M12 12L12.00 21.50M12.00 18.20L9.87 19.69M12.00 18.20L14.13 19.69M12 12L3.77 16.75M6.63 15.10L4.27 14.00M6.63 15.10L6.40 17.69M12 12L3.77 7.25M6.63 8.90L6.40 6.31M6.63 8.90L4.27 10.00"/></svg><div><b>Декабрь — самый жаркий месяц</b>Заказов очень много, собираем их строго в порядке очереди. Сроки сборки и доставки могут быть дольше обычного&nbsp;— спасибо за понимание!</div></div>
@@ -6383,10 +6493,10 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
           <button class="method-btn active" id="dateTypeBtn-today" onclick="setDeliveryDateType('today')">Сегодня</button>
           <button class="method-btn" id="dateTypeBtn-other" onclick="setDeliveryDateType('other')">Другой день</button>
         </div>
-        <div class="date-field-wrap" id="dateFieldWrap" style="display:none;">
-          <input class="field-input" type="date" id="deliveryDateInput" oninput="onDeliveryDateInput()">
+        <input type="hidden" id="deliveryDateInput" oninput="onDeliveryDateInput()">
+        <button type="button" class="date-field-wrap" id="dateFieldWrap" style="display:none" aria-haspopup="dialog" onclick="openOrderCalendar(false)">
           <span class="date-placeholder" id="datePlaceholder">Выбрать дату</span>
-        </div>
+        </button>
 
         <div class="field-row">
           <div style="flex:1">
@@ -6471,7 +6581,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
         <div class="pickup-info-box">
           <p class="pickup-info-line"><a href="https://yandex.ru/maps/?text=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D0%9C%D0%B0%D1%80%D1%8C%D0%B8%D0%BD%D0%BE%2C%20%D1%83%D0%BB.%20%D0%94%D0%BE%D0%BD%D0%B5%D1%86%D0%BA%D0%B0%D1%8F%2C%20%D0%B4%2019" target="_blank" rel="noopener" class="pickup-info-link">Донецкая 19</a>, под 3, ждём Вас :)</p>
           <p class="pickup-info-line">Номер для связи<br><a href="tel:+79800200095" class="pickup-info-link">+7 980 020-00-95</a></p>
-          <p class="pickup-info-line">Ежедневно 10:00 – 21:00</p>
+          <p class="pickup-info-line" id="pickupHours">Ежедневно 10:00 – 21:00</p>
           <p class="pickup-info-note">*(просьба сообщить за 5 минут)</p>
           <hr class="pickup-info-divider">
           <p class="pickup-info-warning">❗️Выдача производится у подъезда #3❗️</p>
@@ -6480,7 +6590,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
           <legend>Дата и примерное время самовывоза</legend>
           <p>Подскажите, когда планируете приехать, чтобы мы успели собрать ваш заказ.</p>
           <div class="pickup-inputs">
-            <label>Дата<input class="field-input" type="date" id="pickupDate" aria-describedby="pickupError"></label>
+            <label>Дата<input type="hidden" id="pickupDate"><button type="button" class="date-field-wrap" id="pickupDateButton" aria-haspopup="dialog" aria-describedby="pickupError" onclick="openOrderCalendar(true)">Выбрать дату</button></label>
             <label>Время (МСК)<input class="field-input" type="time" id="pickupTime" min="10:00" max="21:00" aria-describedby="pickupError"></label>
           </div>
           <p id="pickupError" role="status" hidden></p>
@@ -6836,12 +6946,17 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
     <div class="item-disc-types" role="group" aria-label="Как изменить цену">
       <button id="itemDiscTypeRate" class="item-disc-type" onclick="setItemDiscType('rate')"></button>
       <button id="itemDiscTypePrice" class="item-disc-type" onclick="setItemDiscType('price')">За позицию</button>
-      <button id="itemDiscTypePct" class="item-disc-type" onclick="setItemDiscType('pct')">−%</button>
-      <button id="itemDiscTypeRub" class="item-disc-type" onclick="setItemDiscType('rub')">−₽</button>
     </div>
-    <label class="price-entry"><span id="itemDiscLabel"></span>
-      <input id="itemDiscValue" class="field-input" inputmode="decimal" autocomplete="off" oninput="updateItemDiscPreview()">
-    </label>
+    <div class="price-fields">
+      <label><span id="itemDiscLabel"></span>
+        <input id="itemDiscValue" class="field-input" inputmode="decimal" autocomplete="off" oninput="updateItemDiscPreview()">
+      </label>
+      <label>Скидка на товар
+        <span class="price-off"><input id="itemOff" class="field-input" inputmode="decimal" placeholder="0" oninput="updateItemDiscPreview()">
+        <select id="itemOffType" aria-label="Единица скидки" onchange="updateItemDiscPreview()"><option value="pct">%</option><option value="rub">₽</option></select></span>
+      </label>
+    </div>
+    <label class="price-order"><input type="checkbox" id="itemOrder" onchange="updateItemDiscPreview()">Учитывать скидку заказа</label>
     <div id="itemDiscPreview" class="item-disc-preview" aria-live="polite"></div>
     <details><summary>Причина изменения</summary><label class="item-disc-label" for="itemDiscReason">Комментарий для клиента (по желанию)</label>
       <input id="itemDiscReason" class="field-input" maxlength="120"></details>
@@ -6901,6 +7016,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
           oninput="renderQuickOrderResults()" onfocus="moveCaretToEnd(this)">
         <button type="button" class="qo-search-clear" id="quickOrderClear" onclick="qoClearSearch()" aria-label="Очистить поиск" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
       </div>
+      <div id="replacementNote" hidden></div>
       <div id="quickOrderCount" class="qo-count"></div>
       <div class="qo-results-wrap">
         <div id="quickOrderResults" class="quick-order-results" onscroll="qoUpdateMore()"></div>
@@ -7088,7 +7204,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-28-v139');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-29-v145');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -7695,6 +7811,7 @@ function rebuildCatalogCategories() {
 }
 let activeCategory = "Все";
 let cart = []; // {product, qty, weight}
+let absentItems = [];
 
 // 15.10: предзаказ — настоящая позиция корзины {product, qty, preorder:true}
 // (раньше жил строкой в комментарии, и при отправке кнопкой Telegram терялся).
@@ -8577,24 +8694,21 @@ function refreshStockLevels() {
       lastStockRefreshOk = true;
 
       // Сверка корзины
-      // 31.10: у менеджера снятые с продажи позиции остаются в корзине своими позициями
-      const keptAsCustom = [];
-      if (isManagerMode()) cart.forEach(it => { if (it.product.inStock === false && convertGoneToCustom(it)) keptAsCustom.push(it.product.name); });
       const removed = cart.filter(it => it.product.inStock === false);
+      if (isManagerMode()) absentItems.push(...removed);
       const repriced = cart.filter(it => it.product.inStock !== false && cartPriceBefore.has(it.product.recId)
         && cartPriceBefore.get(it.product.recId) !== cartItemPriceSignature(it));
       if (removed.length) cart = cart.filter(it => it.product.inStock !== false);
       // 15.10: предзаказ на товар, который уже появился в наличии, — снимаем, чтобы не путать с обычной позицией
       const restocked = cart.filter(it => it.preorder && !isPreorderProduct(it.product));
       if (restocked.length) cart = cart.filter(it => !(it.preorder && !isPreorderProduct(it.product)));
-      if (removed.length || repriced.length || restocked.length || keptAsCustom.length) {
+      if (removed.length || repriced.length || restocked.length) {
         const parts = [];
-        if (keptAsCustom.length) parts.push('Сняты с продажи — оставлены в корзине как свои позиции (цена и вес/количество прежние): ' + keptAsCustom.map(n => '«' + n + '»').join(', ') + '.');
         if (restocked.length) parts.push('Появились в наличии (предзаказ снят — добавьте их в корзину как обычно): ' + restocked.map(it => '«' + it.product.name + '»').join(', ') + '.');
         if (removed.length) parts.push('Закончились и убраны из корзины: ' + removed.map(it => '«' + it.product.name + '»').join(', ') + '.');
         if (repriced.length) parts.push('Обновились цены: ' + repriced.map(it => '«' + it.product.name + '»').join(', ') + ' — сумма пересчитана.');
         pendingCartStockNotice = parts.join(' ');
-        showToast(removed.length ? '⚠️ Часть товаров закончилась — корзина обновлена' : keptAsCustom.length ? 'Позиция снята с продажи — оставлена как своя' : (restocked.length ? 'Товар появился в наличии — проверьте корзину' : 'Цены обновлены — корзина пересчитана'));
+        showToast(removed.length ? '⚠️ Часть товаров закончилась — корзина обновлена' : (restocked.length ? 'Товар появился в наличии — проверьте корзину' : 'Цены обновлены — корзина пересчитана'));
         updateCartCount();
       }
 
@@ -8603,7 +8717,7 @@ function refreshStockLevels() {
         renderProducts();
         if (detailChanged) openProductInfo(detailId);
       }
-      if (!giftsWereVerified || promoChanged || removed.length || repriced.length || restocked.length || keptAsCustom.length || catalogChanged) {
+      if (!giftsWereVerified || promoChanged || removed.length || repriced.length || restocked.length || catalogChanged) {
         if (document.getElementById('cartDrawer')?.classList.contains('open')) renderCart();
       }
       refreshed = true;
@@ -8677,7 +8791,29 @@ function scheduleStockRefresh() {
 const OFFLINE_PROMPT_KEY = 'mrmouse_offline_prompt_time';
 const OFFLINE_PROMPT_TTL_MS = 1000 * 60 * 60 * 24; // 24 часа
 
+let scheduleShown = false;
+function showHolidaySchedule() {
+  if (isManagerMode() || /[?&]manager\b/.test(location.search)) return false;
+  const now = nyNowMs();
+  if (now < Date.parse('2026-12-11T00:00:00+03:00') || now >= Date.parse('2027-01-05T00:00:00+03:00')) return false;
+  if (scheduleShown) return true;
+  const key = 'mm_holiday_schedule_2026_v2';
+  const dialog = document.getElementById('holidaySchedule');
+  if (!dialog?.showModal) return false;
+  try { if (localStorage.getItem(key)) return false; } catch {}
+  dialog.addEventListener('close', () => {
+    try { localStorage.setItem(key, '1'); } catch {}
+  }, { once: true });
+  dialog.showModal();
+  scheduleShown = true;
+  return true;
+}
+
 function maybeShowOfflinePrompt() {
+  if (showHolidaySchedule()) {
+    showOfflineMiniBar();
+    return;
+  }
   try {
     const last = localStorage.getItem(OFFLINE_PROMPT_KEY);
     if (last && Date.now() - parseInt(last, 10) < OFFLINE_PROMPT_TTL_MS) {
@@ -11437,17 +11573,33 @@ function addLastPiece(id) {
   showToast('Добавлено: ' + p.name);
 }
 
+// Ручной вес менеджера одинаково обрабатывается в каталоге и быстром заказе.
+function managerEnteredWeight(input, p) {
+  const value = input.value.trim();
+  const standard = Number(managerDefaultWeight(p));
+  const weight = value ? Number(value) : standard;
+  const actual = !!value && weight !== standard && input.dataset.viaPortions !== 'true';
+  return {weight, actual};
+}
+async function resolveAddedWeight(rawWeight, p, actual, explicitPieces) {
+  const result = await resolveWeight(rawWeight, p, explicitPieces, actual);
+  if (actual && result?.pieces.length === 1 && result.pieces[0].weight === rawWeight) {
+    result.pieces[0].verifiedWeight = rawWeight;
+  }
+  return result;
+}
 async function addWeighted(id) {
   const p = findProductById(id);
   const input = document.getElementById('w'+id);
   // Пустое поле + просто нажатие «+» — добавляем минимальный вес товара
-  const rawWeight = input.value ? parseFloat(input.value) : (isManagerMode() ? managerDefaultWeight(p) : (p.minWeightGrams || MIN_WEIGHT));
+  const entry = isManagerMode() ? managerEnteredWeight(input, p) : null;
+  const rawWeight = entry ? entry.weight : input.value ? parseFloat(input.value) : (p.minWeightGrams || MIN_WEIGHT);
 
   // Сверяем лимит с уже округлённым (как это сделает resolveWeight ниже)
   // весом, а не с сырым rawWeight — иначе округление вверх до ближайших 5г
   // могло дать превышение остатка на пару граммов уже после того, как эта
   // проверка его пропустила (см. roundWeightForLimitCheck).
-  const check = checkReservationLimit(p, true, roundWeightForLimitCheck(rawWeight, p));
+  const check = checkReservationLimit(p, true, entry?.actual ? Math.round(rawWeight) : roundWeightForLimitCheck(rawWeight, p));
   if (check.blocked) {
     if (check.reason === 'reserved') { openReservationModal(id, () => addWeighted(id)); return; }
     if (check.reason === 'stockLimit') { showToast(stockLimitToastText(p, true, check.available)); return; }
@@ -11466,7 +11618,7 @@ async function addWeighted(id) {
     }
   }
 
-  const result = await resolveWeight(rawWeight, p, explicitPieces);
+  const result = await resolveAddedWeight(rawWeight, p, entry?.actual, explicitPieces);
   if (!result) return;
 
   // Каждое добавление — отдельный «кусок» (или несколько, если разделили)
@@ -11625,6 +11777,62 @@ async function cartQtyMinus(id) {
   changeQty(id, -1);
 }
 
+function absentLabel(item) {
+  const qty = item.pieces?.length ? item.pieces.map(p=>p.weight+' г').join(' + ') :
+    item.exactGrams ? item.exactGrams+' г' : item.qty+' шт.';
+  return item.product.name.replace(/\s+/g,' ').trim()+' — '+qty;
+}
+function absentText() {
+  return ['Нет в наличии:', ...absentItems.map(item=>'• '+absentLabel(item))].join('\n');
+}
+function replacementName(name) {
+  return String(name).replace(/\s+/g,' ').trim();
+}
+function replacedNames(item) {
+  const current = replacementName(item.product.name);
+  return (item.originalNames || []).filter(name=>name !== current);
+}
+function renderAbsentItems() {
+  const box = document.getElementById('managerAbsent');
+  if (!box || !isManagerMode()) return;
+  box.hidden = !absentItems.length;
+  if (box.hidden) { box.replaceChildren(); return; }
+  box.innerHTML = 'Нет в наличии · '+absentItems.length+' · не входит в итог' +
+    absentItems.map((item,i)=>`<div class="absent-row"><span>${esc(absentLabel(item))}</span>
+      <button onclick="restoreAbsent(${i})">Вернуть</button>
+      <button aria-label="Убрать из списка отсутствующих" onclick="discardAbsent(${i})">✕</button></div>`).join('') +
+    (!cart.length ? '<button class="absent-copy" onclick="copyAbsentList()">Скопировать список</button>' : '');
+}
+async function copyAbsentList() {
+  try { await copyTextToClipboard(absentText()); showToast('Список скопирован'); }
+  catch { showToast('Не удалось скопировать список'); }
+}
+function markAbsent(index) {
+  const item = cart[index];
+  if (!isManagerMode() || !item) return;
+  const move = () => {
+    const at = cart.indexOf(item);
+    if (at < 0) return;
+    cart.splice(at,1);
+    absentItems.push(item);
+    renderCart(); renderProducts();
+    showToast('В конце детализации — «Нет в наличии»');
+  };
+  if (!flushCartEdits(move)) move();
+}
+function restoreAbsent(i) {
+  const item = absentItems[i];
+  if (!isManagerMode() || !item) return;
+  if (item.product.inStock === false && !convertGoneToCustom(item)) return;
+  absentItems.splice(i,1);
+  cart.push(item);
+  renderCart(); renderProducts();
+}
+function discardAbsent(i) {
+  if (!isManagerMode()) return;
+  absentItems.splice(i,1);
+  renderCart();
+}
 function removeFromCart(id) {
   cart = cart.filter(c=>c.product.id!==id);
   updateCartCount();
@@ -12048,9 +12256,12 @@ function cartIdbGet() {
 function saveCartToStorage() {
   if (!cartRestoreDone || (preserveStoredCart && !cart.length)) return;
   try {
-    const light = cart.map(item => ({
+    const rows = isManagerMode() ? cart.concat(absentItems) : cart;
+    const light = rows.map((item,index) => ({
+      absent: index >= cart.length || undefined,
       productId: item.product.recId,
       packedContents: item.packedContents,
+      originalNames: isManagerMode() ? item.originalNames : undefined,
       qty: item.qty,
       pieces: item.pieces,
       expanded: item.expanded,
@@ -12088,6 +12299,7 @@ async function restoreCartFromStorage() {
       return;
     }
     const restored = [];
+    const restoredAbsent = [];
     const goneOnRestore = [];
     const convertedOnRestore = [];
     let skippedCorrupted = 0;
@@ -12099,15 +12311,19 @@ async function restoreCartFromStorage() {
       // каждой загрузке каталога и может отличаться от раза к разу — искать
       // по нему после перезагрузки страницы было ошибкой (корзина "терялась")
       let product = item.custom ? null : products.find(p => String(p.recId) === String(item.productId));
+      if (item.absent && !isManagerMode()) continue;
+      const target = isManagerMode() && (item.absent || (!item.preorder && product?.inStock === false)) ? restoredAbsent : restored;
       const restoredDisc = isManagerMode() ? sanitizeItemDiscount(item.discount) : null;   // 26.10
       const packedContents = isManagerMode() ? item.packedContents : undefined;
+      const originalNames = isManagerMode() && Array.isArray(item.originalNames)
+        ? item.originalNames.filter(n=>typeof n === 'string').map(replacementName).filter(Boolean) : undefined;
       // 31.10: своя позиция менеджера / снятая с продажи (у менеджера) — как своя позиция
       if (item.custom) {
         if (!isManagerMode()) { skippedNotFound++; continue; }
         product = makeCustomProduct(item.custom);
       } else if ((!product || product.inStock === false) && isManagerMode() && item.snap && !item.preorder) {
         product = makeCustomProduct(item.snap);
-        convertedOnRestore.push(product.name);
+        if (target === restored) convertedOnRestore.push(product.name);
       }
       // Товар мог пропасть из наличия/каталога с прошлого раза — молча
       // пропускаем именно его, остальную корзину это не портит
@@ -12123,7 +12339,7 @@ async function restoreCartFromStorage() {
       if (item.preorder) {
         const pq = Number(item.qty);
         if (!Number.isFinite(pq) || pq <= 0) { skippedCorrupted++; continue; }
-        restored.push(Object.assign({ product, qty: pq, preorder: true, packedContents }, restoredDisc ? { discount: restoredDisc } : {}));
+        target.push(Object.assign({ product, qty: pq, preorder: true, packedContents }, restoredDisc ? { discount: restoredDisc } : {}));
         continue;
       }
       // Строгая проверка данных перед восстановлением — если qty/pieces
@@ -12134,11 +12350,11 @@ async function restoreCartFromStorage() {
           ? item.pieces.filter(pc => pc && Number.isFinite(pc.weight) && pc.weight > 0 && (pc.note == null || typeof pc.note === 'string'))
           : [];
         if (!pieces.length) { skippedCorrupted++; continue; }
-        restored.push(Object.assign({ product, pieces, packedContents, expanded: !!item.expanded }, restoredDisc ? { discount: restoredDisc } : {}));
+        target.push(Object.assign({ product, pieces, packedContents, originalNames, expanded: !!item.expanded }, restoredDisc ? { discount: restoredDisc } : {}));
       } else {
         const qty = Number(item.qty);
         if (!Number.isFinite(qty) || qty <= 0) { skippedCorrupted++; continue; }
-        restored.push(Object.assign({ product, qty, packedContents }, item.exactGrams > 0 && product.priceMode === 'approxPiece' ? { exactGrams: Number(item.exactGrams) } : {}, restoredDisc ? { discount: restoredDisc } : {}));
+        target.push(Object.assign({ product, qty, packedContents, originalNames }, item.exactGrams > 0 && product.priceMode === 'approxPiece' ? { exactGrams: Number(item.exactGrams) } : {}, restoredDisc ? { discount: restoredDisc } : {}));
       }
     }
     console.log(`[Корзина] Сохранено позиций: ${light.length}, восстановлено: ${restored.length}, не найдено в каталоге: ${skippedNotFound}, повреждено: ${skippedCorrupted}.`);
@@ -12152,7 +12368,8 @@ async function restoreCartFromStorage() {
     if (convertedOnRestore.length) {
       pendingCartStockNotice = (pendingCartStockNotice ? pendingCartStockNotice + ' ' : '') + 'Сняты с продажи — оставлены в корзине как свои позиции: ' + convertedOnRestore.map(n => '«' + n + '»').join(', ') + '.';
     }
-    if (restored.length) {
+    if (restored.length || restoredAbsent.length) {
+      absentItems = restoredAbsent;
       cart = restored;
       cartRestoreDone = true; // восстановленное (без снятых товаров) сразу записываем обратно
       updateCartCount();
@@ -12228,18 +12445,21 @@ function syncSeafoodDelivery() {
   if (syncingSeafoodDelivery) return;
   syncingSeafoodDelivery = true;
   try {
-    const blocked = cartHasSeafood();
+    const holiday = winterClosed(localISODate(mskNow()));
+    const seafood = cartHasSeafood();
+    const blocked = seafood || holiday;
+    const message = seafood ? SEAFOOD_CDEK_NOTE : 'СДЭК доступен с 5 января.';
     const button = document.getElementById('methodBtn-cdek');
-    if (button) { button.disabled = blocked; button.title = blocked ? SEAFOOD_CDEK_NOTE : ''; button.setAttribute('aria-describedby', 'seafoodCdekNote'); }
+    if (button) { button.disabled = blocked; button.title = blocked ? message : ''; button.setAttribute('aria-describedby', 'seafoodCdekNote'); }
     const note = document.getElementById('seafoodCdekNote');
-    if (note) { note.hidden = !blocked; note.textContent = blocked ? SEAFOOD_CDEK_NOTE : ''; }
+    if (note) { note.hidden = !seafood; note.textContent = blocked ? message : ''; }
     const fee = document.getElementById('managerCdekFeeCheck');
-    if (blocked && fee?.checked) { fee.checked = false; showToast(SEAFOOD_CDEK_NOTE); }
+    if (blocked && fee?.checked) { fee.checked = false; showToast(message); }
     if (blocked && deliveryMethod === 'cdek') {
       document.getElementById('cdekNoticeModal')?.classList.remove('open');
       cdekNoticeAccepted = false;
       setDeliveryMethod(null);
-      showToast(SEAFOOD_CDEK_NOTE);
+      showToast(message);
     }
   } finally { syncingSeafoodDelivery = false; }
 }
@@ -12273,6 +12493,7 @@ function markPacked(index, checked) {
       if (!field || Number(field.value) !== Number(entered)) return;
     }
     item.packedContents = checked ? packingContents(item) : undefined;
+    updateManagerSummary();
     saveCartToStorage();
   }
   if (!flushCartEdits(() => {
@@ -12281,7 +12502,38 @@ function markPacked(index, checked) {
   })) applyPacking();
 }
 
+function updateManagerSummary() {
+  const bar = document.getElementById('managerSummary');
+  if (!bar || !isManagerMode()) return;
+  bar.hidden = !cart.length;
+  if (bar.hidden) return;
+  const many = cart.filter(item => (item.pieces?.length || item.qty || 0) > 1).length;
+  const packed = cart.filter(item => item.packedContents).length;
+  const multi = document.getElementById('summaryMany');
+  multi.textContent = 'По 2 и более: ' + many + ' поз.';
+  multi.classList.toggle('summary-many', many > 0);
+  document.getElementById('summaryPacked').textContent = 'Собрано ' + packed + '/' + cart.length;
+  const text = document.getElementById('managerClientRawText').value;
+  const method = managerShippingMethod(text);
+  const slot = text.split('\n').map(line=>parseManagerDeliverySlot(line.trim().replace(/^сегодня\s+/i,''))).find(Boolean);
+  const pickup = /^самовывоз:\s*(\d{2}\.\d{2})(?:\.\d{4})?,?\s*(?:примерно в\s*)?(\d{1,2}:\d{2})/im.exec(text);
+  const cost = Number(document.getElementById('managerDeliveryCost').value);
+  const cdek = document.getElementById('managerCdekFeeCheck').checked;
+  let label = '';
+  if (cdek || method === 'cdek') label = 'СДЭК';
+  else if (method === 'pickup' || pickup) label = 'СВЗ' + (pickup ? ' · ' + pickup[1] + ' ' + pickup[2] : '');
+  else if (method === 'courier' || cost > 0 || slot || /^Срочная доставка/im.test(text)) {
+    label = 'Курьер' + (slot ? ' · ' + slot.date + ' ' + slot.time.replace(/:00/g, '') : /^Срочная доставка/im.test(text) ? ' · срочно' : '');
+  }
+  const shipping = document.getElementById('summaryMethod');
+  shipping.textContent = label || 'Получение не указано';
+  shipping.classList.toggle('summary-method', !!label);
+}
+
 function updateCartCount() {
+  if (isManagerMode() && absentItems.length) {
+    absentItems = absentItems.filter(a=>!cart.some(item=>item.product.id===a.product.id));
+  }
   for (const item of cart) {
     if (item.packedContents && item.packedContents !== packingContents(item)) delete item.packedContents;
   }
@@ -12289,6 +12541,7 @@ function updateCartCount() {
   if (typeof qoUpdateCartLine === 'function') qoUpdateCartLine();   // 01.11
   document.getElementById('cartCount').textContent = cart.length;
   const positionCount = document.getElementById('cartPositionCount');
+  updateManagerSummary();
   if (positionCount) {
     const label = positionsWord(cart.length);
     if (positionCount.textContent !== label) positionCount.textContent = label;
@@ -12365,6 +12618,7 @@ function clearCommentInput() {
 // кнопки означают одно и то же намерение ("начинаем новый заказ с чистого
 // листа") — значит, должны стирать одно и то же.
 function resetCartAndOrderFields() {
+  absentItems = [];
   cart = [];
   document.getElementById('pickupDate').value = '';
   document.getElementById('pickupTime').value = '';
@@ -12397,7 +12651,7 @@ function resetCartAndOrderFields() {
 // Полностью очищает корзину — спрашивает подтверждение, это необратимое
 // действие, а корзина может быть уже прилично собрана
 async function clearCart() {
-  if (!cart.length) return;
+  if (!cart.length && !absentItems.length) return;
   const ok = await askConfirm('Очистить всю корзину? Это действие нельзя отменить.', 'Очистить', 'Отмена');
   if (!ok) return;
   resetCartAndOrderFields();
@@ -12445,6 +12699,7 @@ function syncManagerCdekFeeAllowed() {
   if (box.checked && !managerCdekFeeAllowed()) {
     box.checked = false;
     showToast(`Комиссия СДЭК снята: сумма заказа от ${MANAGER_CDEK_FEE_THRESHOLD}₽`);
+    updateManagerSummary();
   }
   updateManagerCdekToggleUI();
 }
@@ -12779,16 +13034,23 @@ function cleanGoneName(name) {
   return String(name || '').replace(/\s*\(снят[аоы]? с продажи\)\s*$/i, '').replace(/^\[товар №\d+ — снят с продажи\]$/, '').replace(/\s*\[SALE\]\s*$/i, '').trim();
 }
 
-// 26.10: скидка менеджера на конкретную позицию — item.discount = { type: 'pct'|'rub', value, reason }.
-// Работает ТОЛЬКО в менеджерском режиме (клиентской версии/тексту от клиента скидку на позицию не выставить).
-// 31.10: type 'price' — менеджер вписал точную цену позиции (value = итог строки, ₽).
+
 function sanitizeItemDiscount(d) {
   if (!d) return null;
-  const type = ['rub', 'price', 'rate'].includes(d.type) ? d.type : 'pct';
+  const type = d.type;
   const v = Number(d.value);
-  if (!Number.isFinite(v) || (type === 'price' || type === 'rate' ? v < 0 : v <= 0)) return null;
-  return { type, value: type === 'price' || type === 'rate' ? Math.round(v) : v, reason: String(d.reason || '').trim().slice(0, 120) };
+  const price = type === 'price' || type === 'rate';
+  if (!['rub','pct','price','rate','catalog'].includes(type) || !Number.isFinite(v) || v < 0) return null;
+  if (!price && type !== 'catalog' && !v) return null;
+  const result = { type, value: price ? Math.round(v) : v, reason: String(d.reason || '').trim().slice(0,120) };
+  if (d.includeOrder === false) result.includeOrder = false;
+  if (price && ['rub','pct'].includes(d.extra?.type)) {
+    const extra = sanitizeItemDiscount({type:d.extra.type, value:d.extra.value});
+    if (extra) result.extra = extra;
+  }
+  return result;
 }
+
 function setCartItemRate(id, raw) {
   if (!isManagerMode()) return;
   const item = cart.find(entry => entry.product.id === id);
@@ -12800,10 +13062,13 @@ function setCartItemRate(id, raw) {
     renderCart();
     return;
   }
+  const {off} = itemPricing(item);
+  const includeOrder = item.discount?.includeOrder !== false;
   if (text === '' || amount === (item.product.weighted ? item.product.price : item.product.unitPrice)) {
-    if (item.discount?.type === 'rate') delete item.discount;
+    if (item.discount?.type === 'rate') item.discount = off ? {...off,includeOrder} :
+      includeOrder ? null : {type:'catalog',value:0,includeOrder};
   } else {
-    item.discount = { type: 'rate', value: amount, reason: item.discount?.type === 'rate' ? item.discount.reason : '' };
+    item.discount = sanitizeItemDiscount({type:'rate',value:amount,extra:off,includeOrder,reason:item.discount?.reason});
   }
   updateCartCount();
   renderCart();
@@ -12813,30 +13078,38 @@ function cartItemTotalAtRate(item, rate) {
   const grams = (item.pieces || []).reduce((sum, piece) => sum + (Number(piece.weight) || 0), 0);
   return Math.round(rate * grams / (item.product.priceBaseGrams || 100));
 }
-function cartItemDiscountAmount(item) {
-  const d = item && item.discount;
-  if (!d || !isManagerMode()) return 0;
-  const v = Number(d.value);
-  if (!Number.isFinite(v) || (d.type === 'price' || d.type === 'rate' ? v < 0 : v <= 0)) return 0;
+
+function itemPricing(item) {
   const gross = cartItemLinePrice(item);
-  if (d.type === 'price') return gross - Math.round(v);
-  if (d.type === 'rate') return item.preorder ? 0 : gross - cartItemTotalAtRate(item, v);
-  const amt = d.type === 'rub' ? Math.round(v) : Math.round(gross * Math.min(100, v) / 100);
-  return Math.max(0, Math.min(gross, amt));
+  const d = isManagerMode() ? item.discount : null;
+  const base = d?.type === 'price' ? d.value :
+    d?.type === 'rate' && !item.preorder ? cartItemTotalAtRate(item, d.value) : gross;
+  const off = d?.type === 'pct' || d?.type === 'rub' ? d : d?.extra;
+  const reduction = off ? Math.min(base, Math.round(off.type === 'rub' ? off.value : base * off.value / 100)) : 0;
+  return {gross, base, off, reduction, net: base - reduction};
 }
-function cartItemNetPrice(item) { return cartItemLinePrice(item) - cartItemDiscountAmount(item); }
-// «Скидка −10% (−200 ₽): причина → 1800 ₽» — строка под позицией в тексте заказа
+function cartItemDiscountAmount(item) {
+  const {gross, net} = itemPricing(item);
+  return gross - net;
+}
+function cartItemNetPrice(item) { return itemPricing(item).net; }
 function itemDiscountLine(item) {
+  if (!isManagerMode() || !item.discount) return '';
   const d = item.discount;
-  if (isManagerMode() && !item.preorder && d?.type === 'rate') {
+  const {base, off, reduction, net} = itemPricing(item);
+  const lines = [];
+  if (d.type === 'rate') {
     const unit = !item.product.weighted ? 'шт' : item.product.priceBaseGrams === 1000 ? 'кг' : '100гр';
-    return `    ${item.product.weighted ? 'Цена за вес' : 'Цена за штуку'}: ${d.value} ₽/${unit}${d.reason ? ' — ' + d.reason : ''}`;
+    lines.push((item.product.weighted ? 'Цена за вес' : 'Цена за штуку') + ': ' + d.value + ' ₽/' + unit);
   }
-  const amt = cartItemDiscountAmount(item);
-  if (!amt) return '';
-  if (d.type === 'price') return `    Цена позиции: ${cartItemNetPrice(item)} ₽${d.reason ? ' — ' + d.reason : ''}`;
-  const head = d.type === 'pct' ? `Скидка −${+d.value}% (−${amt} ₽)` : `Скидка −${amt} ₽`;
-  return `    ${head}${d.reason ? ': ' + d.reason : ''} → ${cartItemNetPrice(item)} ₽`;
+  if (d.type === 'price') lines.push('Цена позиции: ' + base + ' ₽');
+  if (lines.length && d.reason) lines[0] += ' — ' + d.reason;
+  if (off && reduction) {
+    const head = off.type === 'pct' ? 'Скидка −' + off.value + '% (−' + reduction + ' ₽)' : 'Скидка −' + reduction + ' ₽';
+    lines.push(head + (off.reason ? ': ' + off.reason : '') + ' → ' + net + ' ₽');
+  }
+  if (d.includeOrder === false) lines.push('Без скидки заказа');
+  return lines.map(line=>'    ' + line).join('\n');
 }
 
 // Считает подытог, скидку по промокоду (не действует на товары с isSale) и итог.
@@ -13217,7 +13490,7 @@ function computeCartTotals() {
     subtotal += linePrice;
     // Скидка не уменьшает стоимость самих товаров, дающих активный процент.
     if (isAutoDiscount && !item.preorder && item.product.orderDiscountPercent === percent) return;
-    if (!item.product.isSale && !item.product.isTechnical && !cartItemDiscountAmount(item) && !(isManagerMode() && item.discount?.type === 'rate')) discountable += linePrice;
+    if (!item.product.isSale && !item.product.isTechnical && (!isManagerMode() || item.discount?.includeOrder !== false)) discountable += linePrice;
   });
 
   const discount = percent ? Math.round(discountable * percent / 100) : 0;
@@ -13400,11 +13673,12 @@ function renderCartInner() {
   const body = document.getElementById('cartBody');
   const cartInputState = captureCartInputState(body);
   updateCartCount();
+  renderAbsentItems();
   const customItemBtn = document.getElementById('customItemBtn');
   if (customItemBtn) customItemBtn.style.display = isManagerMode() ? 'block' : 'none';   // 31.10
 
   if (!cart.length) {
-    document.getElementById('clearCartBtn').style.display = 'none';
+    document.getElementById('clearCartBtn').style.display = absentItems.length ? 'block' : 'none';
     const supplementBtnEmpty = document.getElementById('supplementCartBtn');
     if (supplementBtnEmpty) supplementBtnEmpty.style.display = 'none';
     body.innerHTML = (pendingCartStockNotice ? `<div class="cart-stock-notice">⚠️ ${esc(pendingCartStockNotice)}</div>` : '')
@@ -13696,9 +13970,12 @@ function renderCartInner() {
     const count = p.weighted && !item.preorder ? item.pieces?.length : item.qty;
     const countBadge = isManagerMode() && count > 1 ? ` <span class="cart-count-badge">${count} ${p.weighted && !item.preorder ? ruPlural(count, "кусок", "куска", "кусков") : "шт"}</span>` : "";
     const itemDiscAmt = cartItemDiscountAmount(item);
-    if (itemDiscAmt && item.discount.type !== 'rate') {
-      const dd = item.discount;
-      detailText += ` · ${dd.type === 'price' ? 'цена ' + (linePrice - itemDiscAmt) + ' ₽' : 'скидка ' + (dd.type === 'rub' ? '−' + itemDiscAmt + ' ₽' : '−' + dd.value + '%')}${dd.reason ? ' (' + dd.reason + ')' : ''}`;
+    if (isManagerMode() && item.discount) {
+      const {base,off,reduction} = itemPricing(item);
+      if (item.discount.type === 'price') detailText = (p.weighted ? item.pieces.reduce((s,c)=>s+c.weight,0)+' г' : item.qty+' шт') + ' · цена ' + base + ' ₽';
+      if (off) detailText += ' · скидка −' + (off.type === 'pct' ? off.value + '%' : reduction + ' ₽');
+      if (item.discount.includeOrder === false) detailText += ' · без скидки заказа';
+      if (item.discount.reason) detailText += ' (' + item.discount.reason + ')';
     }
     html += `
       <div class="cart-item${isLastInStock ? ' cart-item-laststock' : ''}">
@@ -13709,6 +13986,7 @@ function renderCartInner() {
           ${isManagerMode() ? '</div>' : ''}
           ${(isManagerMode() && p.priceMode === 'weight' && p.bestBefore) ? `<span class="cart-exp${(p.daysLeft !== null && p.daysLeft !== undefined && p.daysLeft < 31) ? ' soon' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 4 4 5 4 9s-4 5-4 9M16 3c0 4-4 5-4 9s4 5 4 9"/></svg>Годен до ${esc(shortBestBefore(p.bestBefore))}</span>` : ''}
           <div class="cart-item-detail">${esc(detailText)}</div>
+          ${isManagerMode() && replacedNames(item).length ? `<div class="cart-item-detail" style="color:var(--wine);font-weight:600">Вместо: ${esc(replacedNames(item).join('; '))}</div>` : ''}
           ${isLastInStock ? `<div class="cart-item-detail" style="color:#a91409;font-weight:600;">⚠️ Это последняя позиция из остатка (${lastInStockLimit}${stockUnit(p)}) — уберите товар из каталога</div>` : ''}
           ${extraHtml}
         </div>
@@ -13716,6 +13994,8 @@ function renderCartInner() {
           <button class="cart-item-remove" onclick="removeFromCart(${p.id})">✕</button>
           ${itemDiscAmt ? `<span class="cart-item-price"><s class="cart-item-old">${linePrice}₽</s> ${linePrice - itemDiscAmt}₽</span>` : `<span class="cart-item-price">${linePrice ? linePrice+'₽' : (item.preorder ? 'предзаказ' : p.isCustom && p.price === 0 ? '🎁 0 ₽' : '—')}</span>`}
           ${isManagerMode() && !item.preorder && linePrice != null ? `<button class="cart-item-disc${itemDiscAmt ? ' on' : ''}" onclick="openItemDiscount(${cart.indexOf(item)}, this)">Изменить цену</button>` : ''}
+          ${isManagerMode() ? `<button class="cart-item-disc replace-item" onclick="startReplacement(${cart.indexOf(item)})">Заменить</button>` : ''}
+          ${isManagerMode() ? `<button class="cart-item-disc mark-absent" onclick="markAbsent(${cart.indexOf(item)})">Нет в наличии</button>` : ''}
           ${isManagerMode() && p.isCustom ? `<button class="cart-item-disc" onclick="openCustomItem(${cart.indexOf(item)})">✎ правка</button>` : ''}
         </div>
       </div>
@@ -13950,6 +14230,8 @@ async function chooseCdekDelivery() {
   setDeliveryMethod('cdek');
 }
 function setDeliveryMethod(method) {
+  if (method === 'pickup' && pickupClosed()) { showToast('Самовывоз возобновится 5 января.'); return; }
+  if (method === 'cdek' && winterClosed(localISODate(mskNow()))) { showToast('СДЭК доступен с 5 января.'); return; }
   if (method === 'cdek' && cartHasSeafood()) { showToast(SEAFOOD_CDEK_NOTE); return; }
   const previousMethod = deliveryMethod;
   deliveryMethod = method;
@@ -14142,15 +14424,134 @@ function localISODate(d) {
   return `${y}-${m}-${day}`;
 }
 
+// Календарь клиента, сезон 2026/27. Даты в формате ISO по Москве.
+const WINTER_PICKUP = '2026-12-30', WINTER_RESUME = '2027-01-05';
+function winterClosed(day) {
+  return !isManagerMode() && day >= WINTER_PICKUP && day < WINTER_RESUME;
+}
+function winterCourierBlocked() {
+  const now = mskNow();
+  if (deliveryDateType === 'other' && !isSelectedDeliveryToday()) return winterClosed(document.getElementById('deliveryDateInput').value);
+  if (winterClosed(localISODate(now))) return true;
+  if (now.getHours() >= 21) now.setDate(now.getDate()+1);
+  return winterClosed(localISODate(now));
+}
+function pickupClosed(day = localISODate(mskNow())) {
+  return winterClosed(day) && day !== WINTER_PICKUP;
+}
+function winterPickup() {
+  return !isManagerMode() && deliveryMethod === 'pickup' &&
+    (document.getElementById('pickupDate').value || localISODate(mskNow())) === WINTER_PICKUP;
+}
+function orderDayDisabled(day, pickup, now) {
+  const today = localISODate(now);
+  if (day < today || (pickup ? pickupClosed(day) : winterClosed(day))) return true;
+  if (day !== today) return false;
+  if (pickup && !isManagerMode() && day === WINTER_PICKUP) return now.getHours() >= 16;
+  if (pickup) return now.getHours() >= 21;
+  return !isManagerMode() && day === '2026-12-29' && now.getHours() >= 21;
+}
+
+function openOrderCalendar(pickup) {
+  const byId = id => document.getElementById(id);
+  const dialog = byId('orderCalendar');
+  const field = byId(pickup ? 'pickupDate' : 'deliveryDateInput');
+  const today = localISODate(mskNow());
+  const month = new Date((field.value >= today ? field.value : today).slice(0,7) + '-01T12:00');
+  const grid = byId('calDays');
+  byId('calPurpose').textContent = pickup ? 'Дата самовывоза' : 'Дата доставки';
+  function choose(day) {
+    if (day && orderDayDisabled(day, pickup, mskNow())) { draw(); return; }
+    dialog.close();
+    field.value = day;
+    if (pickup && !day) byId('pickupTime').value = '';
+    field.dispatchEvent(new Event('input', { bubbles:true }));
+  }
+  function draw() {
+    const now = mskNow();
+    const key = localISODate(month).slice(0,7);
+    const title = month.toLocaleDateString('ru-RU',{month:'long'});
+    byId('calMonth').textContent = title[0].toUpperCase()+title.slice(1)+' '+month.getFullYear();
+    byId('calPrev').disabled = key <= localISODate(now).slice(0,7);
+    const note = byId('calNote');
+    note.hidden = isManagerMode() || (key !== '2026-12' && key !== '2027-01');
+    note.textContent = pickup
+      ? (key === '2026-12' ? '30 декабря — до 16:00 по предоплате. ' : '') + 'С 31 декабря по 4 января самовывоза нет.'
+      : 'С 30 декабря по 4 января доставка недоступна.';
+    grid.replaceChildren();
+    for (const name of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']) {
+      const label = document.createElement('span');
+      label.textContent = name;
+      grid.append(label);
+    }
+    const date = new Date(month);
+    while (date.getMonth() === month.getMonth()) {
+      const day = localISODate(date);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = date.getDate();
+      if (date.getDate() === 1) button.style.gridColumnStart = (date.getDay()+6)%7+1;
+      button.disabled = orderDayDisabled(day,pickup,now);
+      button.setAttribute('aria-label',date.toLocaleDateString('ru-RU',{dateStyle:'full'}));
+      button.setAttribute('aria-pressed',String(day === field.value));
+      if (day === localISODate(now)) { button.className = 'today'; button.setAttribute('aria-current','date'); }
+      button.onclick = () => choose(day);
+      grid.append(button);
+      date.setDate(date.getDate()+1);
+    }
+  }
+  byId('calPrev').onclick = () => { month.setMonth(month.getMonth()-1); draw(); };
+  byId('calNext').onclick = () => { month.setMonth(month.getMonth()+1); draw(); };
+  byId('calClear').onclick = () => choose('');
+  dialog.onclick = e => {
+    const r = dialog.getBoundingClientRect();
+    if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+  };
+  draw();
+  dialog.showModal();
+  (grid.querySelector('[aria-pressed=true]:enabled') || grid.querySelector('button:enabled') || byId('calNext')).focus({preventScroll:true});
+  dialog.scrollTop = 0;
+}
+
+function syncWinterCalendar() {
+  if (isManagerMode()) return;
+  const today = localISODate(mskNow());
+  const closed = winterClosed(today);
+  const lastEvening = today === '2026-12-29' && mskNow().getHours() >= 21;
+  const noCourierToday = closed || lastEvening;
+  const input = document.getElementById('deliveryDateInput');
+  const notice = document.getElementById('winterNotice');
+  notice.hidden = !noCourierToday;
+  const pickupBlocked = pickupClosed(today);
+  document.getElementById('methodBtn-pickup').disabled = pickupBlocked;
+  if (pickupBlocked && deliveryMethod === 'pickup') setDeliveryMethod(null);
+  notice.textContent = pickupBlocked ? 'До 4 января включительно мы не работаем. Самовывоз и доставка возобновятся 5 января.' : closed ? (today === WINTER_PICKUP ? (mskNow().getHours() >= 16 ? 'Выдача на сегодня завершена. ' : 'Сегодня до 16:00 — самовывоз или ваш курьер по предоплате. ') : '') +
+    'СДЭК и доставка магазина доступны с 5 января.' : lastEvening ? 'Ближайшая дата доставки курьером — 5 января.' : '';
+  const courier = deliveryMethod === 'courier';
+  document.getElementById('dateTypeBtn-today').disabled = !courier || noCourierToday;
+  if (courier && noCourierToday && deliveryDateType === 'today') {
+    setDeliveryDateType('other');
+    return;
+  }
+  if (courier && (winterClosed(input.value) || (lastEvening && input.value === today))) {
+    input.value = '';
+    document.getElementById('datePlaceholder').textContent = 'Выбрать дату';
+    document.getElementById('timeSelect').value = '';
+    showToast('Доставка недоступна с 30 декабря по 4 января включительно.');
+  }
+}
 function pickupPlanError() {
   const date = document.getElementById('pickupDate');
   const time = document.getElementById('pickupTime');
+  if (pickupClosed() || pickupClosed(date.value)) return 'С 31 декабря по 4 января включительно самовывоз недоступен.';
   if (date.validity.badInput || time.validity.badInput) return 'Укажите дату и время полностью.';
-  if (!date.value && !time.value) return '';
+  if (!date.value && !time.value) return winterPickup() ? 'Укажите дату и время самовывоза.' : '';
   if (!date.value) return 'Выберите дату самовывоза.';
   const now = mskNow(), today = localISODate(now);
+  if (winterPickup() && date.value === today && now.getHours() >= 16) return 'Выдача на сегодня завершена. Выберите другой день.';
   if (date.value < today) return 'Выберите сегодняшнюю или будущую дату.';
   if (!time.value) return 'Укажите примерное время самовывоза.';
+  if (winterPickup() && time.value > '16:00') return '30 декабря выдаём заказы до 16:00 по Москве.';
   if (time.value < '10:00' || time.value > '21:00') return 'Забрать заказ можно с 10:00 до 21:00 по Москве.';
   const [h,m] = time.value.split(':').map(Number);
   if (date.value === today && h*60+m < now.getHours()*60+now.getMinutes()) return 'Это время уже прошло. Выберите более позднее время или другой день.';
@@ -14158,7 +14559,13 @@ function pickupPlanError() {
 }
 
 function updatePickupPlan() {
-  document.getElementById('pickupDate').min = localISODate(mskNow());
+  const date = document.getElementById('pickupDate');
+  document.getElementById('pickupDateButton').textContent = date.value ? date.value.split('-').reverse().join('.') : 'Выбрать дату';
+  document.getElementById('pickupTime').max = winterPickup() ? '16:00' : '21:00';
+  document.getElementById('pickupHours').textContent = winterPickup()
+    ? '30 декабря · 10:00–16:00 мск. Только по предоплате. Можно прислать своего курьера.'
+    : 'Часы выдачи · 10:00–21:00';
+  syncCashDateRestriction();
   const error = document.getElementById('pickupError');
   error.textContent = pickupPlanError();
   error.hidden = !error.textContent;
@@ -14180,6 +14587,7 @@ function isSelectedDeliveryToday() {
     document.getElementById('deliveryDateInput')?.value === localISODate(mskNow()));
 }
 function isDeliverySlotBlockedBySchedule(start) {
+  if (winterCourierBlocked()) return true;
   const today = isSelectedDeliveryToday();
   return (today && isSlotPastForToday(start)) ||
     (start === EARLY_SLOT_START_HOUR && isEarlySlotBlockedNow() && (today || isNextCalendarDaySelected()));
@@ -14202,6 +14610,8 @@ function initTimeSelect() {
   // в минуту, а не только по явным действиям покупателя.
   setInterval(() => {
     refreshTimeSlots();
+    syncSeafoodDelivery();
+    if (deliveryMethod === 'pickup') updatePickupPlan();
     if (deliveryMethod === 'courier' && document.getElementById('cartDrawer')?.classList.contains('open')) {
       updateCartReadiness();
     }
@@ -14216,7 +14626,8 @@ function initTimeSelect() {
 function refreshTimeSlots() {
   const sel = document.getElementById('timeSelect');
   if (!sel) return;
-  const isToday = isSelectedDeliveryToday();
+  syncWinterCalendar();
+  const isToday = isSelectedDeliveryToday() && !winterCourierBlocked();
   const slots = buildTimeSlots();
   const prevValue = sel.value;
   const blockEarlySlot = isEarlySlotBlockedNow() && (isToday || isNextCalendarDaySelected());
@@ -14499,9 +14910,10 @@ function syncCashDateRestriction() {
   const cash = document.getElementById('cashCheck');
   if (!cash) return;
   const allowed = cashDeliveryDateAllowed();
+  if (winterPickup()) cash.checked = false;
   const note = document.getElementById('cashDateWarning');
   if (note) note.style.display = allowed ? 'none' : 'block';
-  cash.disabled = !allowed || deliveryMethod === 'cdek' ||
+  cash.disabled = winterPickup() || !allowed || deliveryMethod === 'cdek' ||
     !!document.getElementById('expressCheck')?.checked ||
     !!document.getElementById('nightExpressCheck')?.checked;
   if (!allowed && cash.checked) {
@@ -14740,7 +15152,7 @@ function buildOrderText(channel) {
       lineNum++;
       return;
     }
-    const p = item.product;
+    const p = managerMode && item.discount?.type === 'rate' ? {...item.product, price:item.discount.value, unitPrice:item.discount.value} : item.product;
     const saleTag = p.isSale ? ' [SALE]' : '';
     // Приписка у самой строки товара, который даёт скидку на ВЕСЬ заказ —
     // чтобы менеджер/клиент сразу видел в детализации, откуда взялась
@@ -14907,6 +15319,9 @@ function buildOrderText(channel) {
         lines.push(`+акк холода ${iceQty}шт`);
       }
     }
+    const swaps = cart.flatMap(item=>replacedNames(item).map(name=>'• '+name+' → '+replacementName(item.product.name)));
+    if (swaps.length) lines.push('', 'Замены:\n'+swaps.join('\n'));
+    if (absentItems.length) lines.push('', absentText());
     return joinOrderLines(lines);
   }
 
@@ -14947,6 +15362,7 @@ function buildOrderText(channel) {
     lines.push('Способ получения: самовывоз (Марьино, ул. Донецкая, д 19)');
     const pickupDay = document.getElementById('pickupDate').value;
     const pickupTime = document.getElementById('pickupTime').value;
+    if (winterPickup()) lines.push('Оплата: предоплата');
     if (pickupDay && pickupTime) lines.push('Самовывоз: ' + pickupDay.split('-').reverse().join('.') + ', примерно в ' + pickupTime + ' (МСК)');
     if (cash) lines.push('Оплата: наличными');
   } else if (deliveryMethod === 'cdek') {
@@ -14985,6 +15401,7 @@ function isCompleteOrderPhone(phone) {
 }
 function getOrderMissing() {
   const miss = [];
+  if (holidayOrderError()) miss.push('доступный способ и дату получения');
   if (!deliveryMethod) { miss.push('способ получения'); return miss; }
   const val = id => (document.getElementById(id)?.value || '').trim();
   const sameAsBefore = !!document.getElementById('sameAsBeforeCheck')?.checked;
@@ -15238,7 +15655,17 @@ document.addEventListener('DOMContentLoaded', () => {
   d.addEventListener('click', () => setTimeout(updateCartReadiness, 0));
 });
 
+function holidayOrderError() {
+  if (deliveryMethod === 'pickup' && (pickupClosed() || pickupClosed(document.getElementById('pickupDate').value))) return 'С 31 декабря по 4 января включительно самовывоз недоступен.';
+  if (deliveryMethod === 'cdek' && winterClosed(localISODate(mskNow()))) return 'СДЭК доступен с 5 января.';
+  if (deliveryMethod === 'courier' && (winterCourierBlocked() ||
+    (winterClosed(localISODate(mskNow())) && (document.getElementById('expressCheck').checked || document.getElementById('nightExpressCheck').checked)))) return 'С 30 декабря по 4 января доставка недоступна.';
+  if (winterPickup() && document.getElementById('cashCheck').checked) return '30 декабря нужна предоплата.';
+  return '';
+}
 function validateOrderFields() {
+  const holidayError = holidayOrderError();
+  if (holidayError) { showToast(holidayError); return false; }
   if (!cart.length) { showToast('Корзина пуста'); return false; }
   if (cartHasSeafood() && (deliveryMethod === 'cdek' || document.getElementById('managerCdekFeeCheck')?.checked)) { showToast(SEAFOOD_CDEK_NOTE); return false; }
   if (isManagerMode()) return true; // упрощённые поля, ничего обязательного проверять не нужно
@@ -15761,6 +16188,7 @@ function showInfoNotice(msg, okLabel = 'Понятно') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   const top = () => { for (let i = stack.length - 1; i >= 0; i--) if (stack[i].classList.contains('open')) return stack[i]; return null; };
   document.addEventListener('keydown', e => {
+    if (document.getElementById('orderCalendar').open) return;
     if (e.key === 'Escape' && !e.defaultPrevented) {
       const t = top();
       if (t && t.id === 'cartDrawer') { if (typeof toggleCart === 'function') toggleCart(); e.preventDefault(); return; }
@@ -15868,9 +16296,9 @@ function sendOrder(channel, opts) {
   // status-2026-09-30 (f): последняя страховка — товар, снятый с продажи,
   // не должен уйти в заказ, даже если сверка каталога сработала прямо в
   // момент нажатия (кнопки на время проверки и так заблокированы).
-  if (isManagerMode()) cart.forEach(it => { if (it.product.inStock === false) convertGoneToCustom(it); });   // 31.10
   const gone = cart.filter(it => it.product.inStock === false);
   if (gone.length) {
+    if (isManagerMode()) absentItems.push(...gone);
     cart = cart.filter(it => it.product.inStock !== false);
     pendingCartStockNotice = 'Закончились и убраны из корзины: ' + gone.map(it => '«' + it.product.name + '»').join(', ') + '. Проверьте заказ и отправьте ещё раз.';
     updateCartCount();
@@ -16045,6 +16473,60 @@ if (window.visualViewport) {
 // клиента "Быстрый заказ" открывается ТОЛЬКО через "Дополнить" из уже
 // собранной корзины (см. #supplementCartBtn), сбрасывать там нечего и
 // незачем — по просьбе пользователя (status-2026-09-23) эту кнопку заменили.
+let replacementItem = null;
+function startReplacement(index) {
+  const item = cart[index];
+  if (!isManagerMode() || !item) return;
+  const start = () => {
+    if (!cart.includes(item)) return;
+    closeItemDiscount();
+    replacementItem = item;
+    document.getElementById('quickOrderModal').classList.add('replacing');
+    document.getElementById('qoTitle').lastChild.textContent = 'Заменить товар';
+    const note = document.getElementById('replacementNote');
+    note.textContent = 'Вместо: ' + item.product.name;
+    note.hidden = false;
+    openQuickOrderPanel();
+  };
+  if (!flushCartEdits(start)) start();
+}
+function replacementLine(source,p) {
+  if (!p.weighted) return {product:p,qty:source.qty || 1};
+  const pieces = source.pieces?.length ? source.pieces.map(pc=>({weight:pc.weight,note:pc.note || ''})) :
+    [{weight:managerDefaultWeight(p),note:''}];
+  return {product:p,pieces,expanded:pieces.length>1};
+}
+function chooseReplacement(id) {
+  const source = replacementItem;
+  const index = cart.indexOf(source);
+  const p = findProductById(id);
+  if (!isManagerMode() || index < 0 || !p?.inStock || source.product.id === id) return;
+  const next = replacementLine(source,p);
+  const existing = cart.find(c=>c.product.id===id);
+  if (existing && (existing.preorder || existing.discount || existing.exactGrams)) {
+    showToast('Уже в корзине с особыми условиями. Выберите другой товар'); return;
+  }
+  const amount = p.weighted ? next.pieces.reduce((n,c)=>n+c.weight,0) : next.qty;
+  const check = checkReservationLimit(p,!!p.weighted,amount);
+  if (check.blocked) {
+    if (check.reason === 'reserved') openReservationModal(id,()=>{if (replacementItem===source) chooseReplacement(id)});
+    else showToast('Недостаточно товара для замены');
+    return;
+  }
+  if (existing) {
+    if (p.weighted) next.pieces.push(...existing.pieces);
+    else next.qty += existing.qty;
+  }
+  // При повторной замене показываем клиенту только исходный и итоговый товары.
+  const origins = item=>item.originalNames?.length ? item.originalNames : [replacementName(item.product.name)];
+  next.originalNames = [...new Set([...origins(source), ...(existing ? origins(existing) : [])])];
+  cart[index] = next;
+  if (existing) cart.splice(cart.indexOf(existing),1);
+  updateCartCount();
+  closeQuickOrder();
+  renderProducts();
+  showToast('Заменено: ' + p.name);
+}
 function updateQuickOrderFooterButtons() {
   const resetBtn = document.getElementById('quickOrderResetBtn');
   const backBtn = document.getElementById('quickOrderBackBtn');
@@ -16056,7 +16538,7 @@ async function openQuickOrder() {
   // Быстрый заказ обычно означает "начинаем новый заказ с чистого листа" —
   // спрашиваем сразу, а не даём менеджеру случайно намешать новые позиции
   // к тому, что могло остаться в корзине с прошлого раза
-  if (cart.length) {
+  if (cart.length || absentItems.length) {
     const wipe = await askConfirm('В корзине уже что-то есть. Очистить её перед началом быстрого заказа?', 'Очистить', 'Оставить как есть');
     if (wipe) {
       resetCartAndOrderFields();
@@ -16094,6 +16576,10 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener('scroll', qoSyncViewport);
 }
 function closeQuickOrder() {
+  replacementItem = null;
+  document.getElementById('quickOrderModal').classList.remove('replacing');
+  document.getElementById('qoTitle').lastChild.textContent = 'Быстрый заказ';
+  document.getElementById('replacementNote').hidden = true;
   const modal = document.getElementById('quickOrderModal');
   if (modal.contains(document.activeElement)) document.activeElement.blur();
   modal.classList.remove('open');
@@ -16116,6 +16602,7 @@ function closeQuickOrder() {
 // забыть при быстром наборе по телефону) — иначе эта позиция просто
 // молча потеряется вместо того, чтобы попасть в корзину
 async function finishQuickOrder() {
+  if (replacementItem) return;
   const pendingInputs = [...document.querySelectorAll('#quickOrderResults .quick-order-input')]
     .filter(inp => inp.value && parseFloat(inp.value) > 0);
   for (const inp of pendingInputs) {
@@ -16157,72 +16644,72 @@ function openItemDiscount(idx, button) {
   button.closest('.cart-item').after(panel);
   itemDiscIdx = idx;
   const d = item.discount;
-  itemDiscType = d ? d.type : 'rate';
-  document.getElementById('itemDiscValue').value = d ? d.value : (item.product.weighted ? item.product.price : item.product.unitPrice);
-  document.getElementById('itemDiscReason').value = d ? d.reason : '';
-  document.getElementById('itemDiscClearBtn').style.display = d ? '' : 'none';
+  const {off,base} = itemPricing(item);
+  itemDiscType = d?.type === 'price' ? 'price' : 'rate';
+  const unit = item.product.weighted ? item.product.priceBaseGrams === 1000 ? 'За кг' : 'За 100 г' : 'За штуку';
+  document.getElementById('itemDiscTypeRate').textContent = unit;
+  panel.querySelector('#itemDiscValue').value = itemDiscType === 'price' ? base : d?.type === 'rate' ? d.value : item.product.weighted ? item.product.price : item.product.unitPrice;
+  panel.querySelector('#itemOff').value = off?.value ?? '';
+  panel.querySelector('#itemOffType').value = off?.type || 'pct';
+  panel.querySelector('#itemDiscReason').value = d?.reason || '';
   panel.querySelector('details').open = !!d?.reason;
+  panel.querySelector('#itemDiscClearBtn').hidden = !d;
+  const order = panel.querySelector('#itemOrder');
+  const p = item.product;
+  order.disabled = !!(p.isSale || p.isTechnical || (p.orderDiscountPercent > 0 && p.orderDiscountPercent === getActiveOrderDiscount()?.percent));
+  order.checked = !order.disabled && d?.includeOrder !== false;
+  if (order.disabled) order.parentElement.lastChild.textContent = 'Скидка заказа не действует на этот товар';
   setItemDiscType(itemDiscType);
+  panel.scrollIntoView({block:'nearest'});
 }
 function closeItemDiscount() { document.querySelector('.cart-price-editor')?.remove(); itemDiscIdx = -1; }
 function setItemDiscType(t) {
-  const prev = itemDiscType;
   const item = cart[itemDiscIdx];
-  const rateBtn = document.getElementById('itemDiscTypeRate');
-  const weighted = !!item?.product.weighted;
-  const rateAllowed = !!item && !item.preorder;
-  const catalogRate = weighted ? item.product.price : item?.product.unitPrice;
-  rateBtn.hidden = !rateAllowed;
-  rateBtn.textContent = !weighted ? 'За штуку' : item?.product.priceBaseGrams === 1000 ? 'За кг' : 'За 100 г';
-  itemDiscType = t === 'rate' ? (rateAllowed ? 'rate' : 'price') : (['rub', 'price'].includes(t) ? t : 'pct');
-  document.getElementById('itemDiscLabel').textContent = {rate: 'Цена ' + rateBtn.textContent.toLowerCase() + ', ₽', price: 'Цена позиции, ₽', pct: 'Скидка, %', rub: 'Скидка, ₽'}[itemDiscType];
-  rateBtn.classList.toggle('on', itemDiscType === 'rate');
-  document.getElementById('itemDiscTypePct').classList.toggle('on', itemDiscType === 'pct');
-  document.getElementById('itemDiscTypeRub').classList.toggle('on', itemDiscType === 'rub');
-  document.getElementById('itemDiscTypePrice').classList.toggle('on', itemDiscType === 'price');
-  const inp = document.getElementById('itemDiscValue');
-  const gross = item ? cartItemLinePrice(item) : 0;
-  // при смене вида — пересчитываем уже введённое число в новый вид, чтобы итог не «прыгал»
-  if (item && prev !== itemDiscType && (prev === 'rate' || itemDiscType === 'rate')) {
-    inp.value = itemDiscType === 'rate' ? catalogRate : itemDiscType === 'price' ? cartItemNetPrice(item) : '';
-  } else if (item && prev !== itemDiscType && inp.value.trim()) {
-    const v = readItemDiscValue();
-    if (Number.isFinite(v)) {
-      const amt = prev === 'price' ? gross - Math.round(v) : prev === 'rub' ? Math.round(v) : Math.round(gross * Math.min(100, v) / 100);
-      const a = Math.max(0, Math.min(gross, amt));
-      inp.value = itemDiscType === 'price' ? String(gross - a) : itemDiscType === 'rub' ? String(a) : (gross ? String(Math.round(a / gross * 1000) / 10) : '');
-    }
+  const field = document.getElementById('itemDiscValue');
+  if (t !== itemDiscType) {
+    const v = Number(field.value.replace(',','.'));
+    const units = item.product.weighted ? item.pieces.reduce((n,p)=>n+p.weight,0)/(item.product.priceBaseGrams||100) : item.qty;
+    if (field.value.trim() && Number.isFinite(v) && units > 0) field.value = Math.round(t === 'rate' ? v / units : v * units);
   }
-  inp.placeholder = itemDiscType === 'rate' ? String(catalogRate) : itemDiscType === 'pct' ? '10' : (itemDiscType === 'price' ? String(gross || 1500) : '200');
+  itemDiscType = t;
+  document.getElementById('itemDiscTypeRate').classList.toggle('on',t === 'rate');
+  document.getElementById('itemDiscTypePrice').classList.toggle('on',t === 'price');
+  document.getElementById('itemDiscLabel').textContent = t === 'rate' ? 'Цена, ₽' : 'Сумма, ₽';
   updateItemDiscPreview();
 }
-function readItemDiscValue() { return parseFloat(String(document.getElementById('itemDiscValue').value).replace(/\s/g, '').replace(',', '.')); }
+function priceDraft(item) {
+  const number = id => {
+    const text = document.getElementById(id).value.trim().replace(/\s/g,'').replace(',','.');
+    return /^\d+(?:\.\d+)?$/.test(text) ? Number(text) : NaN;
+  };
+  const value = number('itemDiscValue');
+  const amount = document.getElementById('itemOff').value.trim() ? number('itemOff') : 0;
+  const type = document.getElementById('itemOffType').value;
+  if (!Number.isSafeInteger(value)) return {error:'Введите цену в целых рублях'};
+  if (!Number.isFinite(amount) || (type === 'pct' ? amount > 100 : !Number.isSafeInteger(amount))) return {error:type === 'pct' ? 'Скидка от 0 до 100%' : 'Введите скидку в целых рублях'};
+  const order = document.getElementById('itemOrder');
+  const includeOrder = order.disabled ? item.discount?.includeOrder !== false : order.checked;
+  const reason = document.getElementById('itemDiscReason').value;
+  const rate = item.product.weighted ? item.product.price : item.product.unitPrice;
+  const manual = itemDiscType === 'price' || value !== rate;
+  const extra = amount ? {type,value:amount} : null;
+  const discount = sanitizeItemDiscount(manual ? {type:itemDiscType,value,extra,reason,includeOrder} :
+    extra ? {...extra,reason,includeOrder} : includeOrder ? null : {type:'catalog',value:0,includeOrder});
+  const result = itemPricing({...item,discount});
+  if (type === 'rub' && amount > result.base) return {error:'Скидка больше стоимости позиции'};
+  return {...result,discount};
+}
 function updateItemDiscPreview() {
-  const item = cart[itemDiscIdx], el = document.getElementById('itemDiscPreview'); if (!item) return;
-  const v = readItemDiscValue(), gross = cartItemLinePrice(item);
-  if (itemDiscType === 'rate') {
-    el.textContent = v >= 0 ? 'К оплате за позицию: ' + cartItemTotalAtRate(item, Math.round(v)) + ' ₽' : 'Введите цену за вес';
-    return;
-  }
-  if (itemDiscType === 'price') {
-    if (!(v >= 0)) { el.textContent = `Сейчас ${gross} ₽ — впишите новую цену позиции`; return; }
-    const p = Math.round(v);
-    el.textContent = 'К оплате за позицию: ' + p + ' ₽';
-    return;
-  }
-  if (!(v > 0)) { el.textContent = ''; return; }
-  const amt = Math.max(0, Math.min(gross, itemDiscType === 'rub' ? Math.round(v) : Math.round(gross * Math.min(100, v) / 100)));
-  el.textContent = `Скидка −${amt} ₽ → к оплате ${gross - amt} ₽`;
+  const d = priceDraft(cart[itemDiscIdx]);
+  document.getElementById('itemDiscPreview').textContent = d.error || 'За позицию: ' +
+    (d.reduction ? d.base + ' − ' + d.reduction + ' = ' : '') + d.net + ' ₽' +
+    (document.getElementById('itemOrder').checked && computeCartTotals().percent ? ' до скидки заказа' : '');
 }
 function applyItemDiscount() {
-  const item = cart[itemDiscIdx]; if (!item) return;
-  const v = readItemDiscValue();
-  if (itemDiscType === 'rate' && item.preorder) return;
-  if (itemDiscType === 'price' || itemDiscType === 'rate') {
-    if (!Number.isSafeInteger(Math.round(v)) || v < 0) { showToast('Впишите корректную цену позиции'); return; }
-  } else if (!(v > 0)) { showToast('Введите размер скидки'); return; }
-  if (itemDiscType === 'pct' && v > 100) { showToast('Скидка не может быть больше 100%'); return; }
-  item.discount = sanitizeItemDiscount({ type: itemDiscType, value: v, reason: document.getElementById('itemDiscReason').value });
+  const item = cart[itemDiscIdx]; if (!item || !isManagerMode()) return;
+  const draft = priceDraft(item);
+  if (draft.error) return showToast(draft.error);
+  item.discount = draft.discount;
   closeItemDiscount();
   updateCartCount(); renderCart();
 }
@@ -16389,19 +16876,36 @@ function renderQuickOrderResults() {
     matches = products.filter(p => p.inStock && fuzzyIncludes(normalizeSearch(p.name), searchVars));
   }
   if (/^\d+$/.test(search)) matches.sort((a, b) => agingSearchRank(b.name, search) - agingSearchRank(a.name, search));
+  if (replacementItem) matches = matches.filter(p=>p.id !== replacementItem.product.id);
   const qoTotal = matches.length;
   matches = matches.slice(0, 15);
 
   if (!matches.length) {
     const qoRaw = document.getElementById('quickOrderSearch').value.trim();
     el.innerHTML = '<div class="qo-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/><path d="M8.5 8.5l5 5M13.5 8.5l-5 5"/></svg><b>Ничего не найдено</b><span>Попробуйте часть названия или другое слово</span></div>'
-      + (isManagerMode() ? `<button type="button" class="qo-custom-add" onclick="openCustomItem(-1, document.getElementById('quickOrderSearch').value.trim())">✎ Добавить «${esc(qoRaw)}» своей позицией</button>` : '');
+      + (isManagerMode() && !replacementItem ? `<button type="button" class="qo-custom-add" onclick="openCustomItem(-1, document.getElementById('quickOrderSearch').value.trim())">✎ Добавить «${esc(qoRaw)}» своей позицией</button>` : '');
     qoSetCount('');
     qoUpdateMore();
     return;
   }
   qoSetCount(qoTotal > matches.length ? `Найдено: ${qoTotal}, показаны первые ${matches.length}` : `Найдено: ${qoTotal}`);
 
+  if (replacementItem) {
+    el.innerHTML = matches.map(p=>{
+      const next = replacementLine(replacementItem,p);
+      const amount = p.weighted ? next.pieces.reduce((n,c)=>n+c.weight,0) + ' г' : next.qty + ' шт';
+      const merge = cart.some(c=>c.product.id===p.id);
+      const label = p.weighted ? p.price + ' ₽/' + (p.priceBaseGrams===1000?'кг':'100 г') : p.unitPrice + ' ₽/шт';
+      const existing = cart.find(c=>c.product.id===p.id);
+      const unavailable = existing && (existing.preorder || existing.discount || existing.exactGrams);
+      if (unavailable) return '<div class="quick-order-row">'+qoThumb(p)+'<span class="quick-order-name">'+esc(p.name)+' · уже в корзине с особыми условиями</span></div>';
+      return '<button type="button" class="quick-order-row replace-choice" onclick="chooseReplacement('+p.id+')">'+qoThumb(p)+
+        '<span class="quick-order-name">'+esc(p.name)+'<span style="display:block">'+esc(label)+(merge?' · объединить с товаром в корзине':'')+'</span></span>'+
+        '<span class="replace-amount">'+esc(amount)+'<br>'+cartItemLinePrice(next)+' ₽ →</span></button>';
+    }).join('');
+    qoUpdateMore();
+    return;
+  }
   el.innerHTML = matches.map(p => {
     const priceBaseLabel = p.priceBaseGrams === 1000 ? 'кг' : '100гр';
     const priceText = p.priceMode === 'weight'
@@ -16471,10 +16975,8 @@ async function quickOrderAddWeight(id) {
   // подсказки в корзине (см. quickAddSuggested). Раньше пустое поле просто
   // блокировало добавление тостом "Введите вес в граммах" — по просьбе
   // пользователя это заменено на удобный дефолт, без лишнего шага.
-  const entered = input?.value.trim();
-  const defaultWeight = Number(managerDefaultWeight(p));
-  const rawWeight = entered ? Number(entered) : defaultWeight;
-  const actualWeight = isManagerMode() && !!entered && rawWeight !== defaultWeight;
+  if (!input) return;
+  const {weight:rawWeight, actual} = managerEnteredWeight(input, p);
 
   const check = checkReservationLimit(p, true, rawWeight);
   if (check.blocked) {
@@ -16484,12 +16986,8 @@ async function quickOrderAddWeight(id) {
     return;
   }
 
-  const result = await resolveWeight(rawWeight, p, undefined, actualWeight);
+  const result = await resolveAddedWeight(rawWeight, p, isManagerMode() && actual);
   if (!result) return;
-  // Подтверждаем только новый кусок с фактическим весом из быстрого заказа.
-  if (actualWeight && result.pieces.length === 1 && result.pieces[0].weight === rawWeight) {
-    result.pieces[0].verifiedWeight = rawWeight;
-  }
   const existing = cart.find(c => c.product.id === id);
   if (existing) existing.pieces.push(...result.pieces);
   else cart.push({ product: p, pieces: [...result.pieces], expanded: false });
@@ -16668,6 +17166,16 @@ function findProductByName(name) {
 // которыми покупатель пользовался бы сам. Адрес — textarea, может занимать
 // несколько строк (например, "Домофон 17" отдельной строкой без подписи) —
 // поэтому берём всё до следующей ИЗВЕСТНОЙ подписи, а не только одну строку.
+function managerShippingMethod(text) {
+  const line = /^\s*Способ получения:[ \t]*(.+)$/im.exec(text)?.[1]?.trim() || '';
+  if (/^(свз|самовывоз)/i.test(line)) return 'pickup';
+  if (/^курьер/i.test(line)) return 'courier';
+  if (/^(сдэк|cdek)/i.test(line)) return 'cdek';
+  if (/^\s*(свз|самовывоз)\s*$/im.test(text)) return 'pickup';
+  if (/^\s*(сдэк|cdek)\s*$|Комиссия магазина[^\n]*СДЭК|пункт отправления СДЭК|Пункт выдачи\/адрес:|Услуги ТК СДЭК/im.test(text)) return 'cdek';
+  if (/^\s*курьер(ом)?\s*$/im.test(text)) return 'courier';
+  return null;
+}
 function parseManagerDeliverySlot(line) {
   const match = /^(?:(?:доставка|курьером?)[ \t:–—-]+)?(\d{1,2})\.(\d{1,2})(?:\.(\d{4}|\d{2}))?[\s,]+(?:с\s+)?(\d{1,2})(?::(\d{2}))?\s*(?:до|[-–—])\s*(\d{1,2})(?::(\d{2}))?\s*(?:ч\.?|час(?:а|ов)?)?$/iu.exec(line.trim());
   if (!match) return null;
@@ -17905,6 +18413,17 @@ function isVerifyContactLine(line) {
   return building.test(line) || (street.test(line) && /\d/.test(line));
 }
 
+// При копировании и OCR могут пропасть скобки веса и знаки рубля.
+function normalizeVerifyWeightLine(line) {
+  const m = /^(.+?)\s+\(?\s*(\d+(?:[.,]\d+)?)\s*(кг|гр?)?\s*\)?\s*[*×xх]\s*(\d+(?:[.,]\d+)?)\s*[₽рp]?\s*\/\s*(100\s*гр?|кг)\s*=\s*(\d+(?:[.,]\d+)?)\s*[₽рp]?\s*$/i.exec(line);
+  if (!m) return line;
+  const [, name, weight, unit, price, base, total] = m;
+  const decimal = value => value.replace(',', '.');
+  const kg = decimal(weight) / (/^г/i.test(unit || '') ? 1000 : 1);
+  return name + ' (' + kg + ') * ' + decimal(price) + '₽/' +
+    (base.startsWith('100') ? '100гр' : 'кг') + ' = ' + decimal(total) + '₽';
+}
+
 async function runVerifyOrder() {
   const autoReplace = verifyAutoReplaceOnce; verifyAutoReplaceOnce = false;
   const rawOrder = document.getElementById('verifyOrderInput').value;
@@ -17915,7 +18434,9 @@ async function runVerifyOrder() {
     showToast(joined.error);
     return;
   }
-  const text = joined.text;
+  const withoutAbsent = joined.text.replace(/(?:^|\n)Нет в наличии:[ \t]*\r?\n(?:• [^\n]+(?:\n|$))+\s*$/u,'');
+  const swapBlock = /(?:^|\n)Замены:[ \t]*\r?\n(?:• [^\n]+ → [^\n]+(?:\n|$))+\s*$/u.exec(withoutAbsent);
+  const text = swapBlock ? withoutAbsent.slice(0,swapBlock.index) : withoutAbsent;
   if (!text.trim()) { resultsEl.innerHTML = '<div class="verify-line vo-note">Вставьте текст заказа или скриншот</div>'; return; }
   verifyLastRunText = rawOrder;
 
@@ -17954,7 +18475,14 @@ async function runVerifyOrder() {
   const goneAsCustom = (p, name, claimedPrice, catalogPrice) => isManagerMode() && cleanGoneName(name) && (!p || p.inStock === false
     || /снят[аоы]? с продажи/i.test(name)
     || (normalizeSearch(p.name) !== normalizeSearch(cleanGoneName(name)) && Number.isFinite(claimedPrice) && Math.abs(claimedPrice - catalogPrice) >= 0.01));
-  const customNote = (p) => (p && p.inStock !== false ? 'точного товара нет в каталоге' : p ? 'снят с продажи' : 'нет в каталоге') + ' — добавлено своей позицией по цене из текста';
+  const unavailableProducts = new Set();
+  function customNote(p, name, cp) {
+    if (p?.inStock === false || /снят[аоы]? с продажи/i.test(name)) {
+      unavailableProducts.add(cp);
+      return 'Нет в наличии — исключено из итога';
+    }
+    return 'Точного совпадения нет — добавлено своей позицией по цене из текста';
+  }
   // Строка подарка ("N) Товар — 🎁 подарок за заказ от M₽, бесплатно",
   // печатается buildOrderText'ом — см. GIFT_LINE_RE ниже) — не настоящая
   // купленная позиция, в rebuiltCart её класть нельзя (иначе она превращалась
@@ -18200,6 +18728,14 @@ async function runVerifyOrder() {
     if (/^\+акк холода \d+шт$/i.test(rawLine)) continue;
     let m;
 
+    if (rawLine === 'Без скидки заказа') {
+      const last = rebuiltCart[rebuiltCart.length - 1];
+      if (last && isManagerMode()) {
+        last.discount ||= {type:'catalog', value:0};
+        last.discount.includeOrder = false;
+      }
+      continue;
+    }
     if ((m = /^Цена за (?:вес|штуку):\s*(\d+)\s*₽\/(кг|100гр|шт)(?:\s+—\s+(.*))?$/i.exec(rawLine))) {
       const last = rebuiltCart[rebuiltCart.length - 1];
       const unit = m[2].toLowerCase();
@@ -18227,7 +18763,7 @@ async function runVerifyOrder() {
       if (last && isManagerMode()) {
         const v = parseFloat(m[1].replace(',', '.'));
         const dsc = sanitizeItemDiscount({ type: m[2] === '₽' ? 'rub' : 'pct', value: v, reason: m[3] || '' });
-        if (dsc) { last.discount = dsc; results.push({ num: '•', name: last.product.name, status: 'ok', text: 'скидка менеджера применена' }); }
+        if (dsc) { if (['rate','price'].includes(last.discount?.type)) last.discount.extra = dsc; else last.discount = dsc; results.push({ num: '•', name: last.product.name, status: 'ok', text: 'скидка менеджера применена' }); }
       } else if (last) {
         results.push({ num: '•', name: last.product.name, status: 'bad', text: 'скидка на позицию в клиентской версии не применяется' });
       }
@@ -18345,18 +18881,20 @@ async function runVerifyOrder() {
       rebuiltCart.push({ product: p, qty, preorder: true });
       continue;
     }
-    if ((m = reWeight.exec(rawLine))) {
+    if ((m = reWeight.exec(normalizeVerifyWeightLine(rawLine)))) {
       // Метка базы цены (100гр/кг) из ПРИСЛАННОГО текста намеренно не
       // используется в расчёте — берём только для парсинга формата строки.
       // Настоящая база — p.priceBaseGrams из каталога (см. reApproxFull
       // ниже, тот же принцип): иначе клиент мог бы подделать саму метку.
       const [, numRaw, name, , kgStr, priceStr, baseStr, claimedSumStr] = m;
       const num = numRaw || '•';
-      const p = findProductStrict(name, parseFloat(priceStr), 'price');
+      let p = findProductStrict(name, parseFloat(priceStr), 'price');
+      // Совпадения марки и цены недостаточно при разном виде молока.
+      if (p && /коров/i.test(name) && /козий|козья|козье|овечий/i.test(p.name) && !/коров/i.test(p.name)) p = null;
       if (goneAsCustom(p, name, parseFloat(priceStr), p && p.price)) {
         const cp = makeCustomProduct({ name: cleanGoneName(name), mode: 'weight', price: parseFloat(priceStr), base: baseStr === 'кг' ? 1000 : 100 });
         const cGrams = Math.round(parseFloat(kgStr) * 1000);
-        const resultEntry = { num, name: cp.name, status: 'guess', text: customNote(p) + ` — ${cGrams}гр × ${cp.price}₽/${baseStr} = ${Math.round(cp.price * cGrams / cp.priceBaseGrams)}₽` };
+        const resultEntry = { num, name: cp.name, status: 'guess', text: customNote(p,name,cp) + ` — ${cGrams}гр × ${cp.price}₽/${baseStr} = ${Math.round(cp.price * cGrams / cp.priceBaseGrams)}₽` };
         results.push(resultEntry);
         const cartEntry = { product: cp, pieces: [{ weight: cGrams, note: '' }], expanded: false };
         rebuiltCart.push(cartEntry);
@@ -18391,7 +18929,7 @@ async function runVerifyOrder() {
         const cTotal = Math.round(parseFloat(kgStr) * 1000);
         const per = Math.round(cTotal / cQty);
         rebuiltCart.push({ product: cp, pieces: cQty > 1 ? Array.from({ length: cQty }, () => ({ weight: per, note: '' })) : [{ weight: cTotal, note: '' }], expanded: false });
-        results.push({ num, name: cp.name, status: 'guess', text: customNote(p) + ` — ${cTotal}гр × ${cp.price}₽/${baseStrA}` });
+        results.push({ num, name: cp.name, status: 'guess', text: customNote(p,name,cp) + ` — ${cTotal}гр × ${cp.price}₽/${baseStrA}` });
         continue;
       }
       if (!p) { results.push({ num, name, status: 'unknown', text: 'Товар не найден в текущем каталоге' }); continue; }
@@ -18437,7 +18975,7 @@ async function runVerifyOrder() {
         const cp = makeCustomProduct({ name: cleanGoneName(name), mode: 'piece', price: parseFloat(priceStr) });
         const cQty = parseInt(qtyStr, 10) || 1;
         rebuiltCart.push({ product: cp, qty: cQty });
-        results.push({ num, name: cp.name, status: 'guess', text: customNote(p) + ` — ${cQty} шт × ${cp.unitPrice}₽` });
+        results.push({ num, name: cp.name, status: 'guess', text: customNote(p,name,cp) + ` — ${cQty} шт × ${cp.unitPrice}₽` });
         continue;
       }
       if (!p) { results.push({ num, name, status: 'unknown', text: 'Товар не найден в текущем каталоге' }); continue; }
@@ -18460,7 +18998,7 @@ async function runVerifyOrder() {
       if (goneAsCustom(p, name, parseFloat(priceStr), p && p.unitPrice)) {
         const cp = makeCustomProduct({ name: cleanGoneName(name), mode: 'piece', price: parseFloat(priceStr) });
         rebuiltCart.push({ product: cp, qty: 1 });
-        results.push({ num, name: cp.name, status: 'guess', text: customNote(p) + ` — ${cp.unitPrice}₽` });
+        results.push({ num, name: cp.name, status: 'guess', text: customNote(p,name,cp) + ` — ${cp.unitPrice}₽` });
         continue;
       }
       if (!p) { results.push({ num, name, status: 'unknown', text: 'Товар не найден в текущем каталоге' }); continue; }
@@ -18594,6 +19132,14 @@ async function runVerifyOrder() {
 
   let rebuildNote = '';
   if (rebuiltCart.length) {
+    const unavailable = rebuiltCart.filter(item=>unavailableProducts.has(item.product));
+    if (isManagerMode() && swapBlock) {
+      for (const [,from,to] of swapBlock[0].matchAll(/^• (.+?) → (.+)$/gm)) {
+        const row = rebuiltCart.find(item=>replacementName(item.product.name) === replacementName(to));
+        if (row) row.originalNames = [...new Set([...(row.originalNames || []),replacementName(from)])];
+      }
+    }
+    for (const item of unavailable) rebuiltCart.splice(rebuiltCart.indexOf(item),1);
     let action = 'replace';
     if (verifyMergeMode && verifyCartSnapshot) {
       // режим выбран при открытии окна — разбор накладываем на корзину «как была при открытии»
@@ -18619,6 +19165,7 @@ async function runVerifyOrder() {
       // функцию — дубликаты внутри самого rebuiltCart сливаются точно так
       // же, как и с уже лежащими в корзине товарами. См. status-2026-09-20.
       cart = [];
+      absentItems = unavailable;
       mergeIntoCart(rebuiltCart);
       if (pendingGiftProductId) selectedGiftId = pendingGiftProductId;
       updateCartCount();
@@ -18637,6 +19184,7 @@ async function runVerifyOrder() {
       const rawTextNote = isManagerMode() ? ' Текст клиента сохранён в поле «Текст клиента» ниже — проверьте его перед отправкой.' : '';
       rebuildNote = `<div class="verify-line vo-note"><b>🛒 Корзина собрана заново из текста: ${rebuiltCart.length} поз.</b>${esc(deliveryFilledNote)}${rawTextNote}</div>`;
     } else if (action === 'append') {
+      absentItems.push(...unavailable);
       mergeIntoCart(rebuiltCart);
       if (pendingGiftProductId) selectedGiftId = pendingGiftProductId;
       updateCartCount();
