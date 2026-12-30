@@ -891,7 +891,21 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
   .vo-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font: 600 0.62rem var(--font-main); letter-spacing: .08em; text-transform: uppercase; color: var(--gray); margin-bottom: 6px; }
   .vo-link { border: none; background: none; color: var(--wine); font: 500 0.66rem var(--font-main); text-transform: none; letter-spacing: 0; cursor: pointer; padding: 0; }
   .vo-in .field-textarea.vo-text { height: 150px; min-height: 110px; margin: 0 0 10px; resize: vertical; font-size: 0.78rem; line-height: 1.45; flex: none; }
-  .vo-in .confirm-btn.vo-run { width: 100%; margin: 2px 0 0; padding: 12px; font-size: 0.82rem; flex: none; }
+  .vo-actions { display:flex; gap:8px; padding:12px 16px 0 18px; flex:none; }
+  .vo-actions .confirm-btn { flex:1; min-width:0; margin:0; padding:11px 5px; font-size:14px; }
+  .vo-actions .vo-paste { background:#fff; color:var(--wine); border:1px solid var(--wine); }
+  .vo-mode[hidden] { display:none; }
+  .vo-scroll { overscroll-behavior:contain; }
+  #verifyOrderModal.vo-short .vo-foot { display:none; }
+  #verifyOrderModal.vo-short .vo-head { padding-block:5px; }
+  #verifyOrderModal.vo-short .vo-mode { padding-block:5px; gap:4px; }
+  #verifyOrderModal.vo-short .vo-scroll { padding-top:6px; }
+  #verifyOrderModal.vo-short .vo-box { max-height:100%; }
+  #verifyOrderModal.vo-tiny .vo-mode-txt { display:none; }
+  @media (max-width:430px) { .vo-head .vo-title { font-size:clamp(17px,5vw,20px); } }
+  @media (pointer:coarse) {
+    #verifyOrderInput.field-textarea { font-size:16px; }
+  }
   .vo-out .verify-order-results { margin-top: 0; max-height: none; overflow: visible; flex: 1; }
   .verify-order-results:empty { display: grid; place-items: center; min-height: 120px; border: 1px dashed var(--light-border); border-radius: 12px; }
   .verify-order-results:empty::before { content: 'Здесь появится разбор: что нашлось в каталоге, что проверить и что не распознано'; font-size: 0.7rem; color: var(--gray); text-align: center; padding: 16px; max-width: 280px; line-height: 1.4; }
@@ -2744,6 +2758,7 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
   .manager-summary span { padding:7px 10px; border-radius:9px; background:#ebe5db; color:#51493f; }
   .manager-summary .summary-many { background:#f9df99; color:#583409; }
   .manager-summary .summary-packed { background:#dfeddf; color:#195a39; }
+  .manager-summary .summary-absent { background:#f7e2db; color:#872f26; }
   .manager-summary .summary-method { background:#e2e8f4; color:#253e66; }
   body.manager-mode #totalSumTop { margin-left:auto; }
   @media(max-width:899px) {
@@ -3334,12 +3349,48 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
      задизейбленных полей адреса/времени, которые здесь ни при чём. Адрес
      и телефон кликабельны (карты/звонок), остальное — просто текст. */
   .pickup-plan { border: 0; padding: 0; margin: 14px 0; min-width: 0; }
-  .pickup-plan legend { padding: 0; font-size: .88rem; font-weight: 600; }
+  .pickup-plan legend { padding: 0; margin-bottom:8px; font-size: max(.88rem,15px); font-weight: 600; }
   .pickup-plan p { margin: 4px 0 8px; font-size: .76rem; line-height: 1.4; color: var(--text-2); }
   .pickup-plan .pickup-inputs { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
-  .pickup-plan label { font-size: .76rem; }
-  .pickup-plan input.field-input { display: block; min-width: 0; width: 100%; margin-top: 4px; height: 42px; padding: 6px; box-sizing: border-box; }
-  .pickup-plan #pickupError { color: var(--wine); }
+  .pickup-plan label { display:block; min-width:0; font-size:max(.76rem,13px); }
+  /* Размер рамки задаёт ячейка сетки, независимо от ширины системного поля iOS. */
+  .pickup-control {
+    display:block; position:relative; overflow:hidden; min-width:0;
+    height:max(44px,2.4rem); margin:5px 0 6px; box-sizing:border-box;
+    border:1.5px solid var(--light-border); border-radius:8px; background:#fff;
+  }
+  .pickup-control:focus-within { border-color:var(--gold); }
+  .pickup-plan .pickup-control input.field-input {
+    position:absolute; inset:0; display:block; box-sizing:border-box;
+    width:100%; min-width:0; max-width:100%; height:100%; min-height:0;
+    margin:0; padding:0 8px; border:0; border-radius:0; font-size:max(.78rem,13px);
+    -webkit-appearance:none; appearance:none; text-align:left;
+  }
+  .pickup-control input::-webkit-date-and-time-value { text-align:left; margin:0; }
+  @supports (-webkit-touch-callout:none) {
+    .pickup-plan .pickup-control input.field-input { padding-right:28px; }
+    .pickup-control::after {
+      content:""; position:absolute; right:8px; top:50%; transform:translateY(-50%);
+      width:15px; height:15px; pointer-events:none; background:center/contain no-repeat;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236B2737' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='2' y='4' width='16' height='14' rx='2'/%3E%3Cpath d='M2 8h16M6 2v4M14 2v4'/%3E%3C/svg%3E");
+    }
+    .pickup-clock::after { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236B2737' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='8.5'/%3E%3Cpath d='M10 5v5l3 2'/%3E%3C/svg%3E"); }
+    .pickup-control:has(input:disabled)::after { opacity:.4; }
+  }
+  @media (max-width:359px) { .pickup-plan .pickup-inputs { grid-template-columns:1fr; } }
+  html.a11y-on .pickup-plan .pickup-inputs { grid-template-columns:1fr; }
+  .pickup-control.invalid { border-color:#ac3946; }
+  .pickup-control:focus-within { box-shadow:0 0 0 2px #c9a84c55; }
+  #deliverySection #pickupError:focus-visible { outline:2px solid #ac3946 !important; outline-offset:-2px !important; }
+  #deliverySection #pickupError:not([hidden]) {
+    display:flex; align-items:flex-start; gap:9px; padding:11px 12px;
+    background:#fbeceb; color:#852433; border-radius:11px;
+    font-size:max(14px,.82rem); font-weight:600; line-height:1.4;
+  }
+  #deliverySection #pickupError:not([hidden])::before {
+    content:"!"; flex:0 0 19px; text-align:center; font:bold 14px/19px Arial;
+    border-radius:50%; color:white; background:#a43240;
+  }
   #deliverySection .closed-day-note:not([hidden]) {
     display:flex; align-items:flex-start; gap:9px; margin:4px 0 12px;
     padding:10px 12px; border-radius:12px; background:#f6edef;
@@ -3363,9 +3414,12 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
   .pickup-info-line { margin: 0 0 8px; }
   .pickup-info-line:last-of-type { margin-bottom: 0; }
   .pickup-info-link { color: var(--wine); font-weight: 600; text-decoration: underline; text-decoration-color: rgba(107,39,55,0.35); text-underline-offset: 2px; }
-  .pickup-info-note { margin: 0 0 10px; font-size: 0.68rem; color: var(--gray); font-style: italic; }
-  .pickup-info-divider { border: none; border-top: 1px solid var(--light-border); margin: 0 0 10px; }
-  .pickup-info-warning { margin: 0; font-weight: 600; color: var(--wine); text-align: center; }
+  #pickupFields .pickup-info-box { font-size:max(.78rem,13px); padding:12px; }
+  .pickup-info-address { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin:0 0 6px; }
+  .pickup-info-address strong { white-space:nowrap; }
+  .pickup-info-note { margin:8px 0 0; padding-top:8px; border-top:1px solid var(--light-border); }
+  .pickup-info-note a { white-space:nowrap; }
+  body:not(.pc-mode):not(.manager-mode) #deliverySection:has(#methodBtn-pickup.active) { padding:16px; }
 
   .total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
   .discount-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--wine); margin-bottom: 6px; }
@@ -3668,6 +3722,7 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
     height: 100%;
     scroll-snap-align: start;
   }
+  .banner-slide.hours-slide { padding:0; border:0; background:#541829; cursor:pointer; }
   .banner-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .banner-dots {
     position: absolute;
@@ -6433,8 +6488,9 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
     <h2><span class="cart-client-title">Ваш заказ</span> <span id="cartPositionCount" aria-live="polite">0 позиций</span></h2>
     <div class="manager-summary" id="managerSummary" hidden>
       <span id="summaryMany" title="Количество позиций с двумя и более штуками или кусками"></span>
-      <span id="summaryPacked" class="summary-packed"></span>
+      <span id="summaryPacked"></span>
       <span id="summaryMethod"></span>
+      <span id="summaryAbsent" class="summary-absent" hidden></span>
     </div>
     <span class="drawer-header-total" id="totalSumTop">0 ₽</span>
   </div>
@@ -6568,21 +6624,17 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
 
       <div id="pickupFields" style="display:none">
         <div class="pickup-info-box">
-          <p class="pickup-info-line"><a href="https://yandex.ru/maps/?text=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D0%9C%D0%B0%D1%80%D1%8C%D0%B8%D0%BD%D0%BE%2C%20%D1%83%D0%BB.%20%D0%94%D0%BE%D0%BD%D0%B5%D1%86%D0%BA%D0%B0%D1%8F%2C%20%D0%B4%2019" target="_blank" rel="noopener" class="pickup-info-link">Донецкая 19</a>, под 3, ждём Вас :)</p>
-          <p class="pickup-info-line">Номер для связи<br><a href="tel:+79800200095" class="pickup-info-link">+7 980 020-00-95</a></p>
+          <p class="pickup-info-address"><a href="https://yandex.ru/maps/?text=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D0%9C%D0%B0%D1%80%D1%8C%D0%B8%D0%BD%D0%BE%2C%20%D1%83%D0%BB.%20%D0%94%D0%BE%D0%BD%D0%B5%D1%86%D0%BA%D0%B0%D1%8F%2C%20%D0%B4%2019" target="_blank" rel="noopener" class="pickup-info-link">ул. Донецкая, 19</a><strong>У подъезда № 3</strong></p>
           <p class="pickup-info-line" id="pickupHours">Ежедневно 10:00 – 21:00</p>
-          <p class="pickup-info-note">*(просьба сообщить за 5 минут)</p>
-          <hr class="pickup-info-divider">
-          <p class="pickup-info-warning">❗️Выдача производится у подъезда #3❗️</p>
+          <p class="pickup-info-note">Позвоните за 5 минут до приезда<br><a href="tel:+79800200095" class="pickup-info-link">+7 980 020-00-95</a></p>
         </div>
         <fieldset class="pickup-plan" id="pickupPlan" oninput="updatePickupPlan()">
-          <legend>Дата и примерное время самовывоза</legend>
-          <p>Подскажите, когда планируете приехать, чтобы мы успели собрать ваш заказ.</p>
+          <legend>Когда заберёте заказ?</legend>
           <div class="pickup-inputs">
-            <label>Дата<input class="field-input" type="date" id="pickupDate" aria-describedby="pickupError"></label>
-            <label>Время (МСК)<input class="field-input" type="time" id="pickupTime" min="10:00" max="21:00" aria-describedby="pickupError"></label>
+            <label>Дата<span class="pickup-control"><input class="field-input" type="date" id="pickupDate" aria-describedby="pickupError"></span></label>
+            <label>Время (МСК)<span class="pickup-control pickup-clock"><input class="field-input" type="time" id="pickupTime" min="10:00" max="21:00" aria-describedby="pickupError"></span></label>
           </div>
-          <p id="pickupError" role="status" hidden></p>
+          <p id="pickupError" role="alert" tabindex="-1" hidden></p>
         </fieldset>
       </div>
 
@@ -7037,6 +7089,10 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
         <button type="button" id="verifyModeAppend" onclick="setVerifyMergeMode('append')">Дополнить</button>
       </div>
     </div>
+    <div class="vo-actions" onmousedown="event.preventDefault()">
+      <button type="button" class="confirm-btn vo-paste" onclick="pasteVerifyText()">Вставить текст</button>
+      <button type="button" class="confirm-btn confirm-yes vo-run" onclick="runVerifyOrder()">Проверить</button>
+    </div>
     <div class="vo-scroll">
       <div class="vo-grid">
         <section class="vo-col vo-in">
@@ -7061,7 +7117,6 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
             <div class="ocr-thumbs" id="verifyOcrThumbs"></div>
             <div class="ocr-status" id="verifyOcrStatus" aria-live="polite"></div>
           </div>
-          <button class="confirm-btn confirm-yes vo-run" onclick="runVerifyOrder()">Проверить</button>
         </section>
         <section class="vo-col vo-out">
           <div class="vo-label"><span>Разбор</span><span class="vo-sum" id="verifySummary"></span></div>
@@ -7193,7 +7248,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-29-v146');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-30-v152');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -8749,7 +8804,7 @@ function setSendButtonsChecking(state) {
   else { note.textContent = ''; note.className = 'stock-check-note'; }
 }
 function ensureFreshStockForCart() {
-  if (!catalogFullyLoaded || window.OFFLINE_SNAPSHOT) return Promise.resolve(true);
+  if (isManagerMode() || !catalogFullyLoaded || window.OFFLINE_SNAPSHOT) return Promise.resolve(true);
   if (!stockRefreshPromise && lastStockRefreshOk && Date.now() - lastStockRefreshTime < CART_FRESHNESS_MS) { setSendButtonsChecking('ok'); return Promise.resolve(true); }
   setSendButtonsChecking('checking');
   return refreshStockLevels().then(ok => {
@@ -8781,15 +8836,18 @@ const OFFLINE_PROMPT_KEY = 'mrmouse_offline_prompt_time';
 const OFFLINE_PROMPT_TTL_MS = 1000 * 60 * 60 * 24; // 24 часа
 
 let scheduleShown = false;
-function showHolidaySchedule() {
+function holidayHoursActive(now) {
+  return now >= Date.parse('2026-12-11T00:00:00+03:00') && now < Date.parse('2027-01-05T00:00:00+03:00');
+}
+function showHolidaySchedule(manual = false) {
   if (isManagerMode() || /[?&]manager\b/.test(location.search)) return false;
   const now = nyNowMs();
-  if (now < Date.parse('2026-12-11T00:00:00+03:00') || now >= Date.parse('2027-01-05T00:00:00+03:00')) return false;
-  if (scheduleShown) return true;
+  if (!holidayHoursActive(now)) return false;
+  if (!manual && scheduleShown) return true;
   const key = 'mm_holiday_schedule_2026_v2';
   const dialog = document.getElementById('holidaySchedule');
   if (!dialog?.showModal) return false;
-  try { if (localStorage.getItem(key)) return false; } catch {}
+  try { if (!manual && localStorage.getItem(key)) return false; } catch {}
   dialog.addEventListener('close', () => {
     try { localStorage.setItem(key, '1'); } catch {}
   }, { once: true });
@@ -11769,20 +11827,23 @@ async function cartQtyMinus(id) {
   changeQty(id, -1);
 }
 
-function absentLabel(item) {
+function itemAmountLabel(item) {
   const qty = item.pieces?.length ? item.pieces.map(p=>p.weight+' г').join(' + ') :
     item.exactGrams ? item.exactGrams+' г' : item.qty+' шт.';
   return item.product.name.replace(/\s+/g,' ').trim()+' — '+qty;
 }
 function absentText() {
-  return ['Нет в наличии:', ...absentItems.map(item=>'• '+absentLabel(item))].join('\n');
+  return ['Нет в наличии:', ...absentItems.map(item=>'• '+itemAmountLabel(item))].join('\n');
 }
 function replacementName(name) {
   return String(name).replace(/\s+/g,' ').trim();
 }
+function replacementProductName(label) {
+  return replacementName(label).replace(/ — (?:\d+ шт\.|\d+ г(?: \+ \d+ г)*)$/u, '');
+}
 function replacedNames(item) {
   const current = replacementName(item.product.name);
-  return (item.originalNames || []).filter(name=>name !== current);
+  return (item.originalNames || []).filter(label=>replacementProductName(label) !== current);
 }
 function renderAbsentItems() {
   const box = document.getElementById('managerAbsent');
@@ -11790,7 +11851,7 @@ function renderAbsentItems() {
   box.hidden = !absentItems.length;
   if (box.hidden) { box.replaceChildren(); return; }
   box.innerHTML = 'Нет в наличии · '+absentItems.length+' · не входит в итог' +
-    absentItems.map((item,i)=>`<div class="absent-row"><span>${esc(absentLabel(item))}</span>
+    absentItems.map((item,i)=>`<div class="absent-row"><span>${esc(itemAmountLabel(item))}</span>
       <button onclick="restoreAbsent(${i})">Вернуть</button>
       <button aria-label="Убрать из списка отсутствующих" onclick="discardAbsent(${i})">✕</button></div>`).join('') +
     (!cart.length ? '<button class="absent-copy" onclick="copyAbsentList()">Скопировать список</button>' : '');
@@ -11807,8 +11868,9 @@ function markAbsent(index) {
     if (at < 0) return;
     cart.splice(at,1);
     absentItems.push(item);
-    renderCart(); renderProducts();
-    showToast('В конце детализации — «Нет в наличии»');
+    renderCart();
+    // Скрытые фильтром карточки получат актуальное состояние при показе.
+    updateSingleProductCard(item.product.id);
   };
   if (!flushCartEdits(move)) move();
 }
@@ -11818,7 +11880,8 @@ function restoreAbsent(i) {
   if (item.product.inStock === false && !convertGoneToCustom(item)) return;
   absentItems.splice(i,1);
   cart.push(item);
-  renderCart(); renderProducts();
+  renderCart();
+  updateSingleProductCard(item.product.id);
 }
 function discardAbsent(i) {
   if (!isManagerMode()) return;
@@ -11893,14 +11956,17 @@ async function setExactQty(id, rawValue, inputEl) {
 // Шаг +/- для конкретного куска уже в корзине (по индексу внутри pieces).
 // Если в результате перешагнули порог PARTS_THRESHOLD — кусок может
 // раздробиться на несколько (splice заменяет один элемент на N)
-function replaceEditedPiece(item, idx, pieces) {
+function replaceEditedPiece(item, idx, pieces, entered = false) {
   if (isManagerMode() && pieces.length === 1) {
-    if (pieces[0].weight === item.pieces[idx].weight) return;
+    if (pieces[0].weight === item.pieces[idx].weight) {
+      if (!entered) return;
+      pieces[0] = item.pieces[idx];
+    }
     // Уточнение веса того же куска сохраняет отметку «Собрано».
     const wasPacked = item.packedContents && item.packedContents === packingContents(item);
     pieces[0].verifiedWeight = pieces[0].weight;
     item.pieces[idx] = pieces[0];
-    if (wasPacked) item.packedContents = packingContents(item);
+    if (wasPacked || (entered && !item.pieces.some(needsWeightCheck))) item.packedContents = packingContents(item);
     return;
   }
   item.pieces.splice(idx, 1, ...pieces);
@@ -11955,7 +12021,7 @@ async function updateCartPieceWeight(id, idx, val) {
     }
   }
 
-  replaceEditedPiece(item, idx, result.pieces);
+  replaceEditedPiece(item, idx, result.pieces, true);
   renderCart();
   if (!updateSingleProductCard(id)) renderProducts();
 }
@@ -12494,17 +12560,47 @@ function markPacked(index, checked) {
   })) applyPacking();
 }
 
+function showPackingProgress(packed) {
+  const badge = document.getElementById('summaryPacked');
+  badge.textContent = 'Собрано ' + packed + '/' + cart.length;
+  badge.classList.toggle('summary-packed', cart.length > 0 && packed === cart.length);
+}
+
+// Пока открыта клавиатура, показываем результат без перерисовки поля.
+// После проверки остатка updateCartPieceWeight сохраняет отметку вместе с весом.
+function previewWeightPacking(field, id, idx) {
+  const item = cart.find(c => c.product.id === id && c.pieces);
+  const box = field.closest('.cart-item')?.querySelector('.packing-check input');
+  if (!item?.pieces[idx] || !box) return;
+  const weight = Number(field.value);
+  const delta = weight - item.pieces[idx].weight;
+  const valid = Number.isSafeInteger(weight) && weight > 0 &&
+    (delta <= 0 || !checkReservationLimit(item.product, true, delta).blocked);
+  box.checked = valid && (!!item.packedContents || item.pieces.every((p,i) => i === idx || !needsWeightCheck(p)));
+  showPackingProgress(cart.filter(c => c === item ? box.checked : c.packedContents).length);
+  // При повторном вводе исходного веса браузер не отправляет change.
+  field.onblur = () => {
+    if (field.value === field.defaultValue) deferCartChange(updateCartPieceWeight, id, idx, field.value);
+    field.onblur = null;
+  };
+}
+
 function updateManagerSummary() {
   const bar = document.getElementById('managerSummary');
   if (!bar || !isManagerMode()) return;
-  bar.hidden = !cart.length;
+  bar.hidden = !cart.length && !absentItems.length;
   if (bar.hidden) return;
   const many = cart.filter(item => (item.pieces?.length || item.qty || 0) > 1).length;
   const packed = cart.filter(item => item.packedContents).length;
   const multi = document.getElementById('summaryMany');
   multi.textContent = 'По 2 и более: ' + many + ' поз.';
   multi.classList.toggle('summary-many', many > 0);
-  document.getElementById('summaryPacked').textContent = 'Собрано ' + packed + '/' + cart.length;
+  showPackingProgress(packed);
+  const missing = document.getElementById('summaryAbsent');
+  const custom = cart.filter(item => item.product.isCustom).length;
+  const removed = absentItems.length;
+  missing.hidden = !removed && !custom;
+  missing.textContent = 'Нет в наличии: ' + (removed + custom) + ' · убрано ' + removed + ' · своих ' + custom;
   const text = document.getElementById('managerClientRawText').value;
   const method = managerShippingMethod(text);
   const slot = text.split('\n').map(line=>parseManagerDeliverySlot(line.trim().replace(/^сегодня\s+/i,''))).find(Boolean);
@@ -13674,7 +13770,7 @@ function renderCartInner() {
     const supplementBtnEmpty = document.getElementById('supplementCartBtn');
     if (supplementBtnEmpty) supplementBtnEmpty.style.display = 'none';
     body.innerHTML = (pendingCartStockNotice ? `<div class="cart-stock-notice">⚠️ ${esc(pendingCartStockNotice)}</div>` : '')
-      + `<div class="empty-cart"><span class="emoji">🧀</span>Корзина пуста</div>`;
+      + (isManagerMode() && absentItems.length ? '' : `<div class="empty-cart"><span class="emoji">🧀</span>Корзина пуста</div>`);
     document.getElementById('totalSum').textContent = '0 ₽';
     document.getElementById('totalSumTop').textContent = '0 ₽';
     updateCartSubtotalRow(0);
@@ -13843,6 +13939,7 @@ function renderCartInner() {
           <div style="margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},0,-1)">−</button>
             <input class="cart-weight-input${needsWeightCheck(piece) ? ' weight-pending' : ''}" type="text" inputmode="numeric" pattern="[0-9]*" data-fkey="w${p.id}_0" value="${piece.weight||''}" placeholder="${weightPlaceholder}"
+              ${isManagerMode() ? `oninput="previewWeightPacking(this, ${p.id}, 0)"` : ''}
               onchange="deferCartChange(updateCartPieceWeight, ${p.id}, 0, this.value)"${weightMinAttr} step="1" onfocus="moveCaretToEnd(this)">
             <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},0,1)">+</button>
             <span style="font-size:0.65rem;color:var(--gray)">гр</span>
@@ -13870,6 +13967,7 @@ function renderCartInner() {
             <div class="piece-weight-controls">
               <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},${idx},-1)">−</button>
               <input class="cart-weight-input${needsWeightCheck(pieces[idx]) ? ' weight-pending' : ''}" type="text" inputmode="numeric" pattern="[0-9]*" data-fkey="w${p.id}_${idx}" value="${weight}"
+                ${isManagerMode() ? `oninput="previewWeightPacking(this, ${p.id}, ${idx})"` : ''}
                 onchange="deferCartChange(updateCartPieceWeight, ${p.id}, ${idx}, this.value)"${weightMinAttr} step="1" onfocus="moveCaretToEnd(this)">
               <button class="wstep-btn" onclick="stepCartPieceWeight(${p.id},${idx},1)">+</button>
               <span style="font-size:0.62rem;color:var(--gray)">гр</span>
@@ -14475,8 +14573,9 @@ function pickupPlanError() {
   if (winterPickup() && date.value === today && now.getHours() >= 16) return 'Выдача на сегодня завершена. Выберите другой день.';
   if (date.value < today) return 'Выберите сегодняшнюю или будущую дату.';
   if (!time.value) return 'Укажите примерное время самовывоза.';
-  if (winterPickup() && time.value > '16:00') return '30 декабря выдаём заказы до 16:00 по Москве.';
-  if (time.value < '10:00' || time.value > '21:00') return 'Забрать заказ можно с 10:00 до 21:00 по Москве.';
+  if (time.value < '10:00' || time.value > (winterPickup() ? '16:00' : '21:00')) {
+    return winterPickup() ? '30 декабря самовывоз возможен с 10:00 до 16:00 мск.' : 'Выберите время с 10:00 до 21:00 мск.';
+  }
   const [h,m] = time.value.split(':').map(Number);
   if (date.value === today && h*60+m < now.getHours()*60+now.getMinutes()) return 'Это время уже прошло. Выберите более позднее время или другой день.';
   return '';
@@ -14496,9 +14595,15 @@ function updatePickupPlan() {
     : 'Часы выдачи · 10:00–21:00';
   syncCashDateRestriction();
   const error = document.getElementById('pickupError');
-  error.classList.toggle('closed-day-note', pickupClosed() || pickupClosed(date.value));
-  error.textContent = pickupPlanError();
-  error.hidden = !error.textContent;
+  const message = pickupPlanError();
+  if (error.textContent !== message) error.textContent = message;
+  error.hidden = !message;
+  const badDate = !!message && (!date.value || date.value < date.min || time.disabled || pickupClosed(today));
+  const badTime = !!message && !time.disabled && (!badDate || !time.value);
+  for (const [field, invalid] of [[date,badDate],[time,badTime]]) {
+    field.parentElement.classList.toggle('invalid', invalid);
+    field.setAttribute('aria-invalid', String(invalid));
+  }
   updateCartReadiness();
 }
 
@@ -15255,7 +15360,14 @@ function buildOrderText(channel) {
         lines.push(`+акк холода ${iceQty}шт`);
       }
     }
-    const swaps = cart.flatMap(item=>replacedNames(item).map(name=>'• '+name+' → '+replacementName(item.product.name)));
+    const swaps = [];
+    for (const item of cart) {
+      const from = replacedNames(item);
+      if (!from.length) continue;
+      // При объединении строк итоговый вес или количество показываем один раз.
+      const merged = from.length !== item.originalNames.length;
+      swaps.push('• '+from.join('  /  ')+' → '+itemAmountLabel(item)+(merged ? ' (всего в заказе)' : ''));
+    }
     if (swaps.length) lines.push('', 'Замены:\n'+swaps.join('\n'));
     if (absentItems.length) lines.push('', absentText());
     return joinOrderLines(lines);
@@ -15379,8 +15491,12 @@ function updateCartReadiness() {
   set('cartReadyFinal', ready ? 'now' : '');
   const hint = document.getElementById('cartReadyHint');
   if (hint) {
-    hint.textContent = ready ? 'Всё заполнено — отправьте заказ кнопкой внизу ↓'
-      : (missing[0] === 'способ получения' ? 'Осталось выбрать способ получения' : 'Осталось указать: ' + joinRu(missing));
+    const pickupIssue = deliveryMethod === 'pickup' && pickupPlanError();
+    const pickupHint = pickupIssue && (document.getElementById('pickupDate').getAttribute('aria-invalid') === 'true'
+      ? (document.getElementById('pickupTime').getAttribute('aria-invalid') === 'true' ? 'Укажите дату и время самовывоза' : 'Проверьте дату самовывоза')
+      : 'Проверьте время самовывоза');
+    hint.textContent = pickupHint || (ready ? 'Всё заполнено — отправьте заказ кнопкой внизу ↓'
+      : (missing[0] === 'способ получения' ? 'Осталось выбрать способ получения' : 'Осталось указать: ' + joinRu(missing)));
     hint.classList.toggle('ok', ready);
   }
   if (wasHidden !== box.hidden) syncCartDrawerHeight();
@@ -15600,6 +15716,13 @@ function holidayOrderError() {
   return '';
 }
 function validateOrderFields() {
+  if (cart.length && !isManagerMode() && deliveryMethod === 'pickup' && pickupPlanError()) {
+    updatePickupPlan();
+    const error = document.getElementById('pickupError');
+    error.focus({preventScroll:true});
+    error.scrollIntoView({block:'center', behavior:'instant'});
+    return false;
+  }
   const holidayError = holidayOrderError();
   if (holidayError) { showToast(holidayError); return false; }
   if (!cart.length) { showToast('Корзина пуста'); return false; }
@@ -15610,11 +15733,6 @@ function validateOrderFields() {
     return false;
   }
   if (!deliveryMethod) { showToast('Выберите способ получения'); return false; }
-  if (deliveryMethod === 'pickup' && pickupPlanError()) {
-    updatePickupPlan();
-    document.getElementById('pickupPlan').scrollIntoView({block:'center'});
-    return false;
-  }
   const sameAsBefore = document.getElementById('sameAsBeforeCheck').checked;
   const phone = document.getElementById('phoneInput').value.trim();
   // Для самовывоза телефон не обязателен (но поле остаётся доступным для заполнения);
@@ -16208,7 +16326,7 @@ function sendOrder(channel, opts) {
   }
   if (cart.length && !isManagerMode() && !deliveryMethod) { pickupCopyNoticePending = false; askNoDeliveryMethod(channel); return; }
   if (!validateOrderFields()) { pickupCopyNoticePending = false; return; }
-  if (!window.OFFLINE_SNAPSHOT && !opts?.acceptUnverified && (stockRefreshPromise || !lastStockRefreshOk ||
+  if (!isManagerMode() && !window.OFFLINE_SNAPSHOT && !opts?.acceptUnverified && (stockRefreshPromise || !lastStockRefreshOk ||
       Date.now() - lastStockRefreshTime >= CART_FRESHNESS_MS)) {
     if (sendStockCheckPending) return;
     sendStockCheckPending = true;
@@ -16453,7 +16571,7 @@ function chooseReplacement(id) {
     else next.qty += existing.qty;
   }
   // При повторной замене показываем клиенту только исходный и итоговый товары.
-  const origins = item=>item.originalNames?.length ? item.originalNames : [replacementName(item.product.name)];
+  const origins = item=>item.originalNames?.length ? item.originalNames : [itemAmountLabel(item)];
   next.originalNames = [...new Set([...origins(source), ...(existing ? origins(existing) : [])])];
   cart[index] = next;
   if (existing) cart.splice(cart.indexOf(existing),1);
@@ -16961,6 +17079,37 @@ function setVerifyMergeMode(mode) {
   document.getElementById('verifyModeReplace')?.classList.toggle('on', verifyMergeMode === 'replace');
   document.getElementById('verifyModeAppend')?.classList.toggle('on', verifyMergeMode === 'append');
 }
+function syncVerifyViewport() {
+  const modal = document.getElementById('verifyOrderModal');
+  if (!modal.classList.contains('open')) return;
+  const vv = window.visualViewport;
+  const height = vv?.height || window.innerHeight;
+  modal.style.top = (vv?.offsetTop || 0) + 'px';
+  modal.style.height = height + 'px';
+  modal.style.bottom = 'auto';
+  modal.classList.toggle('vo-short', height < 530 && document.activeElement?.id === 'verifyOrderInput');
+  modal.classList.toggle('vo-tiny', height < 310);
+}
+window.visualViewport?.addEventListener('resize', syncVerifyViewport);
+window.visualViewport?.addEventListener('scroll', syncVerifyViewport);
+async function pasteVerifyText() {
+  const input = document.getElementById('verifyOrderInput');
+  input.blur();
+  const before = input.value;
+  try {
+    const text = await navigator.clipboard.readText();
+    if (!input.closest('.open') || input.value !== before) return;
+    if (!text.trim()) { showToast('В буфере нет текста'); return; }
+    input.value = before ? before.trimEnd() + '\n' + text : text;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.closest('.vo-scroll').scrollTop = 0;
+    input.scrollTop = before ? input.scrollHeight : 0;
+  } catch {
+    if (!input.closest('.open')) return;
+    input.focus();
+    showToast('Нет доступа к буферу. Вставьте текст через меню поля.');
+  }
+}
 async function openVerifyOrder() {
   if (document.getElementById('verifyOrderModal').classList.contains('open')) return;
   const bar = document.getElementById('verifyModeBar');
@@ -16976,6 +17125,10 @@ async function openVerifyOrder() {
     setVerifyMergeMode('replace');
   }
   document.getElementById('verifyOrderModal').classList.add('open');
+  syncVerifyViewport();
+  document.querySelector('#verifyOrderModal .vo-scroll').scrollTop = 0;
+  const input = document.getElementById('verifyOrderInput');
+  input.onfocus = input.onblur = syncVerifyViewport;
   verifyLastRunText = null;
   document.getElementById('verifyOrderInput').value = '';
   document.getElementById('verifyOrderResults').innerHTML = '';
@@ -18360,6 +18513,7 @@ function normalizeVerifyWeightLine(line) {
 }
 
 async function runVerifyOrder() {
+  document.getElementById('verifyOrderInput').blur();
   const autoReplace = verifyAutoReplaceOnce; verifyAutoReplaceOnce = false;
   const rawOrder = document.getElementById('verifyOrderInput').value;
   const resultsEl = document.getElementById('verifyOrderResults');
@@ -19070,8 +19224,15 @@ async function runVerifyOrder() {
     const unavailable = rebuiltCart.filter(item=>unavailableProducts.has(item.product));
     if (isManagerMode() && swapBlock) {
       for (const [,from,to] of swapBlock[0].matchAll(/^• (.+?) → (.+)$/gm)) {
-        const row = rebuiltCart.find(item=>replacementName(item.product.name) === replacementName(to));
-        if (row) row.originalNames = [...new Set([...(row.originalNames || []),replacementName(from)])];
+        const merged = to.trim().endsWith(' (всего в заказе)');
+        const label = to.trim().replace(/ \(всего в заказе\)$/u,'');
+        const row = rebuiltCart.find(item=>replacementName(item.product.name) === label) ||
+          rebuiltCart.find(item=>replacementName(item.product.name) === replacementProductName(label));
+        if (row) {
+          const origins = from.split('  /  ').map(replacementName);
+          if (merged) origins.push(label);
+          row.originalNames = [...new Set([...(row.originalNames || []),...origins])];
+        }
       }
     }
     for (const item of unavailable) rebuiltCart.splice(rebuiltCart.indexOf(item),1);
@@ -36968,7 +37129,7 @@ function syncHolidayCalendar() {
  if (day !== lastCalendarDay) {
    lastCalendarDay = day;
    const next = catalogHoliday(now, location.search);
-   if (next?.key !== activeHoliday?.key || next?.date !== activeHoliday?.date || !!nyState(now) !== calendarNyOn) renderBannerCarousel();
+   if (hoursBannerOn !== holidayHoursActive(now) || next?.key !== activeHoliday?.key || next?.date !== activeHoliday?.date || !!nyState(now) !== calendarNyOn) renderBannerCarousel();
    syncDecemberTheme(now, calendarNyOn);
  }
  if (activeHoliday && (bannersVisible || day !== lastPaintedHolidayDay)) {
@@ -36982,8 +37143,9 @@ function syncHolidayCalendar() {
  holidayCalendarTimer = setTimeout(syncHolidayCalendar, ticking ? Math.min(1000, untilMidnight) : untilMidnight);
 }
 let lastPaintedHolidayDay;
-let calendarNyOn;
+let calendarNyOn, hoursBannerOn;
 function bannerSlideHtml(b, eager) {
+  if (b.hours) return '<button type="button" class="banner-slide hours-slide" aria-haspopup="dialog" aria-controls="holidaySchedule" '+(eager ? '' : 'tabindex="-1" aria-hidden="true" ')+'onclick="showHolidaySchedule(true)"><img src="holiday-hours-2026.svg" alt="Новогодний график. 30 декабря до 16:00 мск — самовывоз или ваш курьер по предоплате. С 31 декабря по 4 января выходные. Открыть подробности"></button>';
   if (b.holiday) return `<div class="banner-slide holiday-slide holiday-illustrated">
     <img class="holiday-art-image" src="holiday-art/${b.holiday}-storybook.jpg?v=2" alt=""
       loading="eager" onerror="this.hidden = true">
@@ -37003,7 +37165,7 @@ function bannerSlideHtml(b, eager) {
 // плюс можно пролистать руками (свайп через scroll-snap).
 function renderBannerCarousel() {
   if (isManagerMode()) return; // чисто клиентский маркетинг, менеджеру не нужен
-  // 12.11: в новогодний период первым слайдом идёт таймер (см. nyState выше)
+  // График работы идёт перед праздничным таймером.
   const now = nyNowMs();
   const nyOn = !!nyState(now);
   disposeCarousel();
@@ -37018,6 +37180,8 @@ function renderBannerCarousel() {
   const dotsEl = document.getElementById('bannerDots');
   if (!wrap || !track || !dotsEl) return;
   if (activeHoliday) banners.unshift({ holiday: activeHoliday.key });
+  hoursBannerOn = holidayHoursActive(now);
+  if (hoursBannerOn) banners.unshift({ hours:true });
   if (!banners.length) { wrap.style.display='none'; track.innerHTML=''; dotsEl.innerHTML=''; return; }
 
   wrap.style.display = 'block';
