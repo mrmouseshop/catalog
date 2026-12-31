@@ -3367,8 +3367,15 @@ if (!window.redirectingToPc && !window.OFFLINE_SNAPSHOT?.records && /^https?:$/.
     -webkit-appearance:none; appearance:none; text-align:left;
   }
   .pickup-control input::-webkit-date-and-time-value { text-align:left; margin:0; }
-  @supports (-webkit-touch-callout:none) {
-    .pickup-plan .pickup-control input.field-input { padding-right:28px; }
+  .pickup-value { display:none; }
+  @media (pointer:coarse) {
+    .pickup-plan .pickup-control input.field-input { opacity:0; font-size:16px; }
+    .pickup-control .pickup-value {
+      display:flex; align-items:center; position:absolute; inset:0; padding:0 28px 0 10px;
+      pointer-events:none; font:500 14px/1 var(--font-main); font-variant-numeric:tabular-nums;
+    }
+    .pickup-value.empty { color:#786f65; font-weight:400; }
+    .pickup-control input:disabled + .pickup-value { background:#f0ebe3; color:#786f65; }
     .pickup-control::after {
       content:""; position:absolute; right:8px; top:50%; transform:translateY(-50%);
       width:15px; height:15px; pointer-events:none; background:center/contain no-repeat;
@@ -4629,6 +4636,13 @@ html:is(.h3-nov4,.h3-masl,.h3-cheese,.h3-oldny,.h3-bday) .holiday-slide.holiday-
   #holidaySchedule section {padding:0 6% 20px;text-align:left}
   #holidaySchedule article {padding:18px 0}
   #holidaySchedule article+article {border-top:1px solid #e6d7bf}
+  #holidaySchedule .holiday-wish {display:none}
+  #holidaySchedule.on-break .before-break {display:none}
+  #holidaySchedule.on-break .holiday-wish {display:block}
+  #holidaySchedule.on-break section {text-align:center;text-wrap:balance}
+  #holidaySchedule.on-break p {text-wrap:balance}
+  #holidaySchedule.on-break .holiday-wish p {font-size:15px}
+  #holidaySchedule.on-break button {margin-top:0}
   #holidaySchedule h3 {margin:0 0 6px;font:700 16px/1.35 Montserrat,Arial,sans-serif;color:#70263b}
   #holidaySchedule p {font:inherit;margin:0;color:inherit;text-wrap:pretty}
   #holidaySchedule aside,.winter-note {background:#f5ebd9;color:#634829;border-radius:12px;padding:11px 14px;font:500 13px/1.45 Montserrat,Arial,sans-serif}
@@ -4641,9 +4655,11 @@ html:is(.h3-nov4,.h3-masl,.h3-cheese,.h3-oldny,.h3-bday) .holiday-slide.holiday-
     font:500 max(13px,.72rem)/1.44 var(--font-main); color:#534235; text-align:left;
   }
   .winter-dispatch strong { display:block; font-size:max(14px,.82rem); line-height:1.26; color:var(--wine); margin-bottom:4px; }
-  .winter-dispatch time { flex:none; width:46px; background:#fffdf9; border-radius:10px;
-    box-shadow:0 1px 4px #54221320; text-align:center; color:var(--wine); font:bold 24px/1.35 Georgia,serif; overflow:hidden; }
-  .winter-dispatch time span { display:block; font:700 10px/20px var(--font-main); letter-spacing:1px; color:white; background:var(--wine); }
+  .winter-dispatch time { flex:none; display:grid; grid-template-rows:20px 34px; width:46px; background:#fffdf9; border-radius:10px;
+    box-shadow:0 1px 4px #54221320; color:var(--wine); overflow:hidden; }
+  .winter-dispatch time > * { display:grid; place-items:center; }
+  .winter-dispatch time span { font:700 10px/1 var(--font-main); letter-spacing:1px; padding-left:1px; color:white; background:var(--wine); }
+  .winter-dispatch time b { font:700 21px/1 var(--font-main); font-variant-numeric:lining-nums; }
   .om2 #managerHomeScreenHint { text-align: left; margin: -6px 0 14px; }
   .confirm-overlay.install-only-mode .om2-tiles { display: none; }
   .confirm-overlay.install-only-mode .om2 .om2-ok { margin-top: 2px; }
@@ -6450,11 +6466,12 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
 <dialog id="holidaySchedule" class="confirm-box offline-modal-box om2" aria-labelledby="scheduleTitle">
   <div class="winter-head"><img class="logo-img" src="logo-text.png" width="600" height="111" alt="Mr.Mouse" draggable="false"><h2 id="scheduleTitle">Новогодний график</h2></div>
   <section>
-    <article><h3>30 декабря · 10:00–16:00 мск</h3>
+    <article class="before-break"><h3>30 декабря · 10:00–16:00 мск</h3>
       <p>Выдаём только предоплаченные заказы. Заберите заказ сами или пришлите своего курьера. В корзине выберите «Самовывоз».</p></article>
-    <article><h3>31 декабря — 4 января включительно</h3>
-      <p>Заказы принимаем и в выходные. Сборку, самовывоз, доставку курьером и отправку СДЭК возобновим 5&nbsp;января.</p></article>
-    <aside>Перед поездкой или вызовом своего курьера дождитесь сообщения о готовности заказа.</aside>
+    <article class="holiday-wish"><p>Пусть в новом году за вашим столом чаще собираются любимые люди!</p></article>
+    <article><h3>С 31&nbsp;декабря по 4&nbsp;января включительно у нас выходные</h3>
+      <p>Вернёмся к вашим заказам <strong>5&nbsp;января</strong>. А пока всем приятного отдыха и до новых встреч в&nbsp;новом году!</p></article>
+    <aside class="before-break">Перед поездкой или вызовом своего курьера дождитесь сообщения о готовности заказа.</aside>
     <form method="dialog"><button class="confirm-btn confirm-yes" autofocus>Понятно, спасибо</button></form>
   </section>
 </dialog>
@@ -6638,9 +6655,9 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
         </div>
         <fieldset class="pickup-plan" id="pickupPlan" oninput="updatePickupPlan()">
           <legend>Когда заберёте заказ?</legend>
-          <div class="pickup-inputs">
-            <label>Дата<span class="pickup-control"><input class="field-input" type="date" id="pickupDate" aria-describedby="pickupError"></span></label>
-            <label>Время (МСК)<span class="pickup-control pickup-clock"><input class="field-input" type="time" id="pickupTime" min="10:00" max="21:00" aria-describedby="pickupError"></span></label>
+          <div class="pickup-inputs" onchange="updatePickupPlan()">
+            <label>Дата<span class="pickup-control"><input class="field-input" type="date" id="pickupDate" aria-describedby="pickupError"><span class="pickup-value empty" aria-hidden="true">дд.мм.гггг</span></span></label>
+            <label>Время (МСК)<span class="pickup-control pickup-clock"><input class="field-input" type="time" id="pickupTime" min="10:00" max="21:00" aria-describedby="pickupError"><span class="pickup-value empty" aria-hidden="true">чч:мм</span></span></label>
           </div>
           <p id="pickupError" role="alert" tabindex="-1" hidden></p>
         </fieldset>
@@ -7257,7 +7274,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-31-v156');
+console.log('[Mr.Mouse] Версия скрипта: 2026-12-31-v161');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -8855,6 +8872,28 @@ function showHolidaySchedule() {
   if (scheduleShown) return true;
   const dialog = document.getElementById('holidaySchedule');
   if (!dialog?.showModal) return false;
+  const breakStart = Date.parse('2026-12-31T00:00:00+03:00');
+  const newYear = Date.parse('2027-01-01T00:00:00+03:00');
+  let timer;
+  function refreshGreeting() {
+    clearTimeout(timer);
+    const time = nyNowMs();
+    if (!holidayHoursActive(time)) {
+      dialog.close();
+      return;
+    }
+    dialog.classList.toggle('on-break', time >= breakStart);
+    dialog.querySelector('#scheduleTitle').textContent = time < breakStart ? 'Новогодний график'
+      : time < newYear ? 'С наступающим, друзья!' : 'С Новым годом, друзья!';
+    const next = time < breakStart ? breakStart : time < newYear ? newYear : Date.parse('2027-01-05T00:00:00+03:00');
+    timer = setTimeout(refreshGreeting, next - time);
+  }
+  dialog.addEventListener('close', () => {
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', refreshGreeting);
+  }, {once:true});
+  document.addEventListener('visibilitychange', refreshGreeting);
+  refreshGreeting();
   dialog.showModal();
   dialog.scrollTop = 0;
   scheduleShown = true;
@@ -14552,7 +14591,7 @@ function showDispatchNote(node, method, now) {
   const day = pickupToday ? '30' : '5';
   const key = day + title + detail;
   if (node.dataset.content !== key) {
-    node.innerHTML = '<time aria-hidden="true"><span>' + (pickupToday ? 'ДЕК' : 'ЯНВ') + '</span>' + day + '</time><div><strong>' + title + '</strong>' + detail + '</div>';
+    node.innerHTML = '<time aria-hidden="true"><span>' + (pickupToday ? 'ДЕК' : 'ЯНВ') + '</span><b>' + day + '</b></time><div><strong>' + title + '</strong>' + detail + '</div>';
     node.dataset.content = key;
   }
   node.hidden = false;
@@ -14606,9 +14645,13 @@ function updatePickupPlan(submitted = false) {
   const date = document.getElementById('pickupDate');
   const now = mskNow(), today = localISODate(now);
   date.min = pickupAfterBreak(now) ? WINTER_RESUME : today;
+  if (pickupClosed(date.value) && pickupAfterBreak(now)) date.value = '';
   const time = document.getElementById('pickupTime');
   time.max = winterPickup() ? '16:00' : '21:00';
   time.disabled = pickupClosed(date.value) || (!!date.value && date.value < date.min);
+  if (time.disabled) time.value = '';
+  date.nextElementSibling.textContent = date.value ? date.value.split('-').reverse().join('.') : 'дд.мм.гггг';
+  time.nextElementSibling.textContent = time.disabled ? '—' : time.value || 'чч:мм';
   date.setCustomValidity(time.disabled ? 'Самовывоз в этот день недоступен.' : '');
   document.getElementById('pickupHours').textContent = winterPickup()
     ? '30 декабря · 10:00–16:00 мск. Только по предоплате. Можно прислать своего курьера.'
@@ -14625,6 +14668,7 @@ function updatePickupPlan(submitted = false) {
   const badDate = !!message && (!date.value || date.value < date.min || time.disabled);
   const badTime = !!message && !time.disabled && (!badDate || !time.value);
   for (const [field, invalid] of [[date,badDate],[time,badTime]]) {
+    field.nextElementSibling.classList.toggle('empty', !field.value);
     field.parentElement.classList.toggle('invalid', invalid);
     field.setAttribute('aria-invalid', String(invalid));
   }
