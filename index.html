@@ -6076,7 +6076,7 @@ body.manager-mode .manager-coupon { display: block; margin: 12px 0; }
 
 })();
 </script>
-<script src="photos.js?v=39570abe47" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
+<script src="photos.js?v=d7dd212f9d" onerror="window.PHOTO_CACHE = window.PHOTO_CACHE || {}"></script>
 <script src="banners.js?v=8160692ac0" onerror="window.BANNER_CACHE = window.BANNER_CACHE || []"></script>
 <!-- 08.10: гравюрные значки разделов (вариант D «Гравюра») -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="gravureIcons"><defs>
@@ -7274,7 +7274,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2026-12-31-v161');
+console.log('[Mr.Mouse] Версия скрипта: 2027-01-01-v162');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -24484,10 +24484,11 @@ function closeLogoVideo() {
     let rowan = null; const finches = [], crumbs = [], powder = [];
     function rowanBuild(w, h) {
       const S = L.S * 1.5, r = makeRng(5150), ax = w + 2, ay = h * 0.06;
+      const branchLength = Math.min(w * 0.24, h * 0.85);
       // ветка: от правого края влево-вниз, с отростками; точки — в локальных
       // координатах относительно точки крепления (для качания)
       const main = [], N = 7;
-      for (let i = 0; i <= N; i++) { const u = i / N; main.push([-u * w * 0.24, u * h * 0.05 + u * u * h * 0.07]); }
+      for (let i = 0; i <= N; i++) { const u = i / N; main.push([-u * branchLength, u * h * 0.05 + u * u * h * 0.07]); }
       const twigs = [], berries = [];
       // щитки ягод: короткая плодоножка от ветки, гроздь — плотный
       // полукупол из 20–30 ягод, верхние ягоды под снежной шапкой
@@ -24499,7 +24500,7 @@ function closeLogoVideo() {
       return { ax: ax, ay: ay, main: main, twigs: twigs, berries: berries, perches: perches, sw: 0 };
     }
     function rowanTick(dt, w, h) {
-      if (!rowan || rowan.w !== w) { rowan = rowanBuild(w, h); rowan.w = w; finches.length = 0;
+      if (!rowan || rowan.w !== w || rowan.h !== h) { rowan = rowanBuild(w, h); rowan.w = w; rowan.h = h; finches.length = 0;
         finches.push({ st: 'perch', i: 0, dir: -1, look: 0, t: 0, fem: false, next: 3 }, { st: 'perch', i: 2, dir: 1, look: 0, t: 0, fem: true, next: 5 }); }
       const R = rowan, S = L.S * 1.5, sw = Math.sin(t * 0.9) * 0.012 + wind.get() * 0.01 + (R.kick || 0);
       R.kick = (R.kick || 0) * Math.max(0, 1 - dt * 3);
@@ -24692,12 +24693,16 @@ function closeLogoVideo() {
       '  gl_FragColor = vec4(outc, A);',
       '}'].join('\n');
     const GDj = { st: {}, fr: null, t0: -1, d2: false };
-    function janFrostTex(w, h) {
-      const S3 = 3, c = document.createElement('canvas'); c.width = Math.ceil(w * S3); c.height = Math.ceil(h * S3);
-      const g = c.getContext('2d'); g.scale(S3, S3); const r = makeRng(7171), sc = Math.max(0.8, h / 242);
+    function janFrostTex(w, h, maxTextureSize) {
+      // Иней хранится в двух масках. Ограничиваем их размер до загрузки в GPU.
+      const scale = Math.min(3, maxTextureSize / Math.max(w, h), Math.sqrt(3000000 / (w * h)));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.floor(w * scale));
+      c.height = Math.max(1, Math.floor(h * scale));
+      const g = c.getContext('2d'); g.scale(c.width / w, c.height / h); const r = makeRng(7171), sc = Math.max(0.8, h / 242);
       const hz = function (x, y, rx, ry, a) { g.save(); g.translate(x, y); g.scale(rx, ry); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, 'rgba(0,0,0,' + a + ')'); gr.addColorStop(0.5, 'rgba(0,0,0,' + a * 0.45 + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.restore(); };
       hz(0, h, w * 0.15, h * 0.28, 0.85); hz(w, h, w * 0.13, h * 0.26, 0.8); hz(0, 0, w * 0.1, h * 0.16, 0.55);
-      const cc = document.createElement('canvas'); cc.width = c.width; cc.height = c.height; const q = cc.getContext('2d'); q.scale(S3, S3); q.lineCap = 'round'; q.lineJoin = 'round';
+      const cc = document.createElement('canvas'); cc.width = c.width; cc.height = c.height; const q = cc.getContext('2d'); q.scale(c.width / w, c.height / h); q.lineCap = 'round'; q.lineJoin = 'round';
       const frond = function (x, y, a, len, wd, depth) {
         if (len < 2 || depth > 2) return;
         const bend = (r() - 0.5) * 0.6, n = Math.max(3, Math.round(len / 3.2)), pts = [];
@@ -24718,7 +24723,17 @@ function closeLogoVideo() {
     function janGlass(dt, w, h, G, sn) {
       const gc = glassCtx; if (!gc) return;
       if (GDj.t0 < 0) GDj.t0 = t;
-      if (!GDj.fr || GDj.frW !== w || GDj.frH !== h) { GDj.fr = janFrostTex(w, h); GDj.frW = w; GDj.frH = h; GDj.frT = null; GDj.d2 = false; GDj.tiles = hglTiles([GDj.fr, GDj.fr.cryst], w, h, 8); }
+      if (G && GDj.limitContext !== G) {
+        GDj.limitContext = G;
+        GDj.textureLimit = G.gl.getParameter(G.gl.MAX_TEXTURE_SIZE);
+      }
+      const limit = Math.min(4096, GDj.textureLimit || 4096);
+      if (!GDj.fr || GDj.frW !== w || GDj.frH !== h || GDj.frLimit !== limit) {
+        GDj.fr = janFrostTex(w, h, limit);
+        GDj.frW = w; GDj.frH = h; GDj.frLimit = limit;
+        GDj.frT = null; GDj.d2 = false;
+        GDj.tiles = hglTiles([GDj.fr, GDj.fr.cryst], w, h, 8);
+      }
       // движок v2: иней — шейдером прямо в общий WebGL-кадр, размытая сцена — из SN
       const G3 = G && sn ? G : null;
       if (!G3) {
