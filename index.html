@@ -7274,7 +7274,7 @@ function replacePromoCodes(records) {
 }
 /* ======================================================= */
 
-console.log('[Mr.Mouse] Версия скрипта: 2027-01-01-v162');
+console.log('[Mr.Mouse] Версия скрипта: 2027-01-01-v163');
 
 // Отладочная консоль прямо на экране телефона — включается только по
 // ссылке с ?debug=1, обычные покупатели её никогда не увидят и не
@@ -24608,25 +24608,26 @@ function closeLogoVideo() {
       'uniform sampler2D nz; uniform vec2 res; uniform float t, yH, halo, S; uniform vec3 sun;',
       'float n2(vec2 x){ vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return texture2D(nz, (i + f + 0.5) / 256.0).r; }',
       'float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n2(p); p = p * 2.03 + 17.1; a *= 0.5; } return s / 0.97; }',
+      'float sq(float x){ return x * x; }',
       'void main(){',
       '  vec2 px = uv * res; float v = clamp(px.y / yH, 0.0, 1.0);',
       '  vec3 c = mix(vec3(0.05, 0.2, 0.56), vec3(0.2, 0.45, 0.8), smoothstep(0.0, 0.62, v));',
       '  c = mix(c, vec3(0.84, 0.89, 0.94), pow(smoothstep(0.42, 1.0, v), 1.6));',
       '  vec2 d2 = px - sun.xy; float d = length(d2);',
-      '  c *= 1.0 - 0.07 * smoothstep(halo, halo * 0.55, d);',
+      '  c *= 1.0 - 0.07 * (1.0 - smoothstep(halo * 0.55, halo, d));',
       '  c += vec3(1.0, 0.84, 0.6) * exp(-d / (res.y * 0.5)) * 0.32 + vec3(1.0, 0.95, 0.84) * exp(-d / (res.y * 0.1)) * 0.45;',
       '  float hd = d - halo;',
-      '  c += vec3(0.95, 0.42, 0.22) * exp(-pow((hd + 1.6 * S) / (1.3 * S), 2.0)) * 0.11 + vec3(1.0, 0.98, 0.9) * exp(-pow((hd - 0.6 * S) / (2.2 * S), 2.0)) * 0.1 + vec3(0.55, 0.72, 1.0) * exp(-pow((hd - 4.0 * S) / (3.2 * S), 2.0)) * 0.05;',
+      '  c += vec3(0.95, 0.42, 0.22) * exp(-sq((hd + 1.6 * S) / (1.3 * S))) * 0.11 + vec3(1.0, 0.98, 0.9) * exp(-sq((hd - 0.6 * S) / (2.2 * S))) * 0.1 + vec3(0.55, 0.72, 1.0) * exp(-sq((hd - 4.0 * S) / (3.2 * S))) * 0.05;',
       '  for (int k = 0; k < 2; k++) { float sd = k == 0 ? -1.0 : 1.0; vec2 p = px - vec2(sun.x + sd * halo * 1.03, sun.y); float o = p.x * sd;',
-      '    float e = exp(-pow(p.x / (2.6 * S), 2.0) - pow(p.y / (5.0 * S), 2.0));',
+      '    float e = exp(-sq(p.x / (2.6 * S)) - sq(p.y / (5.0 * S)));',
       '    c += mix(vec3(1.0, 0.5, 0.3), vec3(0.95, 0.97, 1.0), smoothstep(-2.0 * S, 2.5 * S, o)) * e * 0.5;',
-      '    c += vec3(1.0) * step(0.0, o) * exp(-abs(p.y) / (1.3 * S)) * exp(-o / (16.0 * S)) * 0.1; }',
-      '  c += vec3(1.0) * exp(-pow((px.y - sun.y) / (1.0 * S), 2.0)) * 0.03 * smoothstep(halo * 0.8, halo * 1.2, abs(d2.x));',
+      '    c += vec3(1.0) * step(0.0, o) * exp(-abs(p.y) / (1.3 * S)) * exp(-max(o, 0.0) / (16.0 * S)) * 0.1; }',
+      '  c += vec3(1.0) * exp(-sq((px.y - sun.y) / (1.0 * S))) * 0.03 * smoothstep(halo * 0.8, halo * 1.2, abs(d2.x));',
       '  c += vec3(1.0, 0.9, 0.74) * exp(-abs(d2.x) / (2.2 * S)) * exp(-abs(d2.y) / (res.y * 0.16)) * 0.16;',
       '  float cl = fbm(vec2(px.x * 0.0035 + t * 0.002 + px.y * 0.007, px.y * 0.028 + 3.0)); cl = smoothstep(0.56, 0.82, cl) * (1.0 - smoothstep(0.45, 0.95, v));',
       '  vec3 cc = mix(vec3(0.78, 0.86, 0.98), vec3(1.0, 0.95, 0.84), exp(-d / (res.y * 0.45)));',
       '  c = mix(c, cc, cl * 0.38);',
-      '  c = mix(c, vec3(1.0, 0.99, 0.96), smoothstep(sun.z, sun.z * 0.7, d)); c += vec3(1.0, 0.98, 0.92) * exp(-d / (sun.z * 1.3)) * 0.55;',
+      '  c = mix(c, vec3(1.0, 0.99, 0.96), 1.0 - smoothstep(sun.z * 0.7, sun.z, d)); c += vec3(1.0, 0.98, 0.92) * exp(-d / (sun.z * 1.3)) * 0.55;',
       '  c += (texture2D(nz, px / 256.0).g - 0.5) / 180.0;',
       '  gl_FragColor = vec4(c, 1.0);',
       '}'].join('\n');
